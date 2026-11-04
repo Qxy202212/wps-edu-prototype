@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>在线考试 · 办公软件高级应用</title>
+  <style>
+    :root {
+      --text: #1d2129; --text-2: #4e5969; --text-3: #86909c; --line: #e5e6eb;
+      --blue: #3370ff; --blue-soft: #e8f3ff; --green: #00b42a; --red: #f53f3f;
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: var(--font); color: var(--text); background: #f5f7fb; }
+    button, a, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .app { height: 100%; height: 100dvh; display: flex; min-width: 0; }
+    .nav { width: 220px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+    .nav-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; }
+    .back, .top-back, .menu { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); display: grid; place-items: center; padding: 0; }
+    .nav-course { font-size: 14px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cover { margin: 4px 14px 12px; height: 108px; border-radius: 10px; position: relative; overflow: hidden; background: radial-gradient(circle at 70% 40%, rgba(255,255,255,.45), transparent 28%), linear-gradient(145deg, #5b4dff, #3a7bff 55%, #67d2ff); }
+    .cover::after { content: ""; position: absolute; width: 74px; height: 54px; right: 16px; bottom: 18px; border-radius: 6px; background: linear-gradient(#e8f1ff, #fff); }
+    .cover span { position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 12px; background: rgba(0,0,0,.18); border-radius: 999px; padding: 2px 8px; }
+    .nav-list { padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-list a { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 8px; font-size: 14px; }
+    .nav-list a:hover { background: #f7f8fa; }
+    .nav-list a.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #f5f7fb; }
+    .top { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .top-back, .top-split, .menu { display: none; }
+    .page { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 12px 16px calc(16px + var(--safe-b)); }
+    .panel { background: #fff; border-radius: 8px; padding: 12px 14px 8px; min-width: 0; max-width: 100%; }
+    .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .search, .sel, .field input, .field select, .field textarea {
+      height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--text); font-size: 13px; padding: 0 10px;
+    }
+    .search { width: 180px; }
+    .sel { width: 140px; }
+    .qbtn, .rbtn { height: 32px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line); background: #fff; font-size: 13px; }
+    .qbtn { color: var(--blue); border-color: #bed4ff; }
+    .moref, .linkish { border: 0; background: transparent; color: var(--blue); font-size: 13px; padding: 0 4px; height: 32px; }
+    .grow { margin-left: auto; }
+    .primary { height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; font-size: 13px; }
+    .ghost { height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 13px; }
+    .extra { display: none; width: 100%; gap: 8px; }
+    .tools.open .extra { display: flex; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1080px; }
+    th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #f2f3f5; white-space: nowrap; vertical-align: middle; }
+    th { color: var(--text-3); font-weight: 500; background: #fafbfc; }
+    .clip { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+    .who { display: inline-flex; align-items: center; gap: 6px; }
+    .av { width: 22px; height: 22px; border-radius: 50%; background: #f2f3f5; color: #c9cdd4; display: inline-grid; place-items: center; flex: none; }
+    .plus { margin-left: 4px; color: var(--blue); font-size: 12px; }
+    .ops { display: flex; gap: 10px; }
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0 4px; color: var(--text-3); font-size: 13px; flex-wrap: wrap; }
+    .pages { display: flex; align-items: center; gap: 6px; }
+    .pages button, .pages input { min-width: 28px; height: 28px; border: 1px solid var(--line); background: #fff; border-radius: 4px; }
+    .pages button.on { color: var(--blue); border-color: var(--blue); }
+    .pages input { width: 40px; text-align: center; }
+    .set-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+    .set-head { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .set-label { flex: none; }
+    #setName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .set-nav { display: flex; gap: 8px; flex: none; }
+    .badge { height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; display: inline-flex; align-items: center; flex: none; }
+    .badge.on { color: var(--green); background: #e8ffea; }
+    .badge.off { color: #ff7d00; background: #fff7e8; }
+    .mode { color: var(--text-2); font-size: 13px; flex: none; white-space: nowrap; }
+    .steps { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 4px 10px; color: var(--text-3); font-size: 14px; overflow-x: auto; flex-wrap: nowrap; }
+    .steps button { border: 0; background: transparent; color: inherit; font-size: 14px; white-space: nowrap; padding: 0 0 6px; height: auto; flex: none; border-bottom: 2px solid transparent; }
+    .steps button.on { color: var(--blue); font-weight: 600; border-bottom-color: var(--blue); }
+    .steps i { font-style: normal; color: #c9cdd4; flex: none; }
+    .doc li { overflow-wrap: anywhere; }
+    .step { display: none; }
+    .step.on { display: block; }
+    .form { max-width: 760px; margin: 0 auto; padding: 8px 8px 24px; }
+    .form h2 { margin: 8px 0 14px; font-size: 16px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 13px; }
+    .req::before { content: "*"; color: var(--red); margin-right: 4px; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .field textarea { height: 88px; padding: 8px 10px; resize: vertical; }
+    .range { display: flex; align-items: center; gap: 8px; }
+    .range input { flex: 1; min-width: 0; }
+    .hint { margin: 6px 0 0; font-size: 12px; color: var(--text-3); }
+    .editor { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+    .toolbar span { min-width: 24px; height: 24px; display: inline-grid; place-items: center; color: var(--text-2); font-size: 12px; }
+    .doc { padding: 12px 14px 18px; font-size: 13px; line-height: 1.7; }
+    .doc h3 { margin: 12px 0 6px; font-size: 14px; }
+    .doc ol { margin: 0; padding-left: 20px; }
+    .red { color: var(--red); }
+    .green { color: var(--green); }
+    .child td:first-child { padding-left: 28px; }
+    .mask { display: none; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(29,33,41,.9); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 8px; opacity: 0; pointer-events: none; z-index: 50; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 720px) {
+      .menu, .top-back { display: grid; }
+      .top-split { display: block; width: 1px; height: 16px; background: var(--line); }
+      .top { padding: 0 10px; }
+      .nav { position: fixed; inset: 0 auto 0 0; width: min(84vw, 280px); z-index: 40; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 8px 0 24px rgba(0,0,0,.12); }
+      .nav.open { transform: none; }
+      .mask.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 35; }
+      .page { padding: 10px; }
+      #listView .search, #listView .sel, #listView .qbtn, #listView .rbtn { width: 100%; }
+      #listView .grow { margin-left: 0; width: 100%; }
+      #setBack, .set-label { display: none; }
+      .set-bar { flex-wrap: wrap; }
+      .set-head { flex: 1 1 100%; }
+      .set-nav { width: 100%; justify-content: flex-end; }
+      .steps { justify-content: flex-start; }
+      #setView .search, #setView .sel { width: 100%; max-width: none; }
+      #setView .qbtn, #setView .rbtn { flex: 1; }
+      .form { padding: 0 0 16px; }
+      .pager { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav" id="nav">
+      <div class="nav-head">
+        <a class="back" href="teacher-my-courses.html" aria-label="返回我的课程"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav-course" title="办公软件高级应用">办公软件高级应用</div>
+      </div>
+      <div class="cover" aria-hidden="true"><span>课程介绍</span></div>
+      <nav class="nav-list">
+        <a href="teacher-course.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/></svg>课程介绍</a>
+        <a href="teacher-course.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3.5h4.2L9 5.2H13.5v7.3H3V3.5z" stroke="currentColor" stroke-width="1.4"/></svg>课程学习</a>
+        <a href="teacher-course.html#quiz"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2.5" width="10" height="11" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M6 8l1.3 1.3L10.5 6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>实训测验</a>
+        <a class="active" href="teacher-exam.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 5.5V8l2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>在线考试</a>
+        <a href="teacher-course.html#monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 8s2.2-3.5 5.5-3.5S13.5 8 13.5 8 11.3 11.5 8 11.5 2.5 8 2.5 8z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.4" stroke="currentColor" stroke-width="1.3"/></svg>监考管理</a>
+        <a href="teacher-learning.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5V4.2L8 2.5l5 1.7v8.3L8 14.2 3 12.5z" stroke="currentColor" stroke-width="1.3"/></svg>学习统计</a>
+        <a href="teacher-course.html#score"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5l3-3.2 2.2 2 4.3-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>成绩管理</a>
+        <a href="teacher-course.html#class"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 12.2c.5-1.6 1.8-2.4 3.2-2.4s2.7.8 3.2 2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>课程班级</a>
+      </nav>
+    </aside>
+    <div class="mask" id="mask"></div>
+    <section class="main">
+      <header class="top">
+        <a class="top-back" href="teacher-my-courses.html" aria-label="返回我的课程"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4.2 6.2 9 11 13.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <span class="top-split" aria-hidden="true"></span>
+        <button class="menu" id="menu" type="button" aria-label="展开左侧栏"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1.6" y="2.1" width="14.8" height="13.8" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M12.35 2.1v13.8" stroke="currentColor" stroke-width="1.35"/><path d="M4.7 8.35h3.15V6.7L11.15 9 7.85 11.3V9.65H4.7z" fill="currentColor"/></svg></button>
+        <h1 id="title">在线考试</h1>
+      </header>
+      <div class="page">
+        <div id="listView">
+          <div class="panel">
+            <div class="tools" id="listTools">
+              <input class="search" id="qName" type="search" placeholder="输入考试名称" aria-label="考试名称" />
+              <select class="sel" id="qOwner" aria-label="创建人"><option value="">创建人 全部</option></select>
+              <select class="sel" id="qPhase" aria-label="考试状态"><option value="">考试状态 全部</option><option>未开始</option><option>进行中</option><option>已结束</option></select>
+              <select class="sel" id="qPub" aria-label="发布状态"><option value="">发布状态 全部</option><option value="1">已发布</option><option value="0">未发布</option></select>
+              <button class="qbtn" id="query" type="button">查询</button>
+              <button class="rbtn" id="reset" type="button">重置</button>
+              <button class="moref" id="expand" type="button" aria-expanded="false">展开</button>
+              <div class="extra">
+                <input class="search" id="qStart" type="text" placeholder="开始日期" aria-label="开始日期" />
+                <input class="search" id="qEnd" type="text" placeholder="结束日期" aria-label="结束日期" />
+              </div>
+              <button class="primary grow" type="button" data-toast="创建考试为示意" style="margin-left:auto">创建考试</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>考试名称</th><th>考试开始时间</th><th>考试结束时间</th><th>考试时长</th><th>参加考试班级</th><th>考生人数</th><th>创建者</th><th>操作</th></tr></thead>
+                <tbody id="examBody"></tbody>
+              </table>
+            </div>
+            <div class="pager"><span id="examCount"></span><div class="pages"><button class="on" type="button">1</button><span>20条/页</span><span>前往</span><input value="1" aria-label="页码" /></div></div>
+          </div>
+        </div>
+        <div id="setView" hidden>
+          <div class="panel">
+            <div class="set-bar">
+              <button class="moref" id="setBack" type="button">返回</button>
+              <div class="set-head">
+                <b class="set-label">考试设置</b>
+                <span id="setName"></span>
+                <span class="badge" id="setBadge"></span>
+                <span class="mode">统一考试</span>
+              </div>
+              <div class="set-nav">
+                <button class="ghost" id="prevStep" type="button">上一步</button>
+                <button class="primary" id="nextStep" type="button">下一步</button>
+              </div>
+            </div>
+            <div class="steps" id="steps"></div>
+            <div class="step on" data-step="0">
+              <div class="tools">
+                <input class="search" type="search" placeholder="请输入试卷名称" aria-label="试卷名称" />
+                <select class="sel" aria-label="卷库来源"><option>卷库来源 全部</option><option>校本试卷</option></select>
+                <select class="sel" aria-label="组卷方案"><option>组卷方案 全部</option></select>
+                <select class="sel" aria-label="是否已使用"><option>是否已使用 全部</option><option>未使用</option><option>已使用</option></select>
+                <button class="qbtn" type="button" data-toast="已按当前条件查询">查询</button>
+                <button class="rbtn" type="button" data-toast="已重置">重置</button>
+                <button class="moref grow" type="button" data-toast="导出考卷为示意" style="margin-left:auto">导出考卷</button>
+              </div>
+              <div class="table-wrap" id="paperTable"></div>
+            </div>
+            <div class="step" data-step="1">
+              <div class="form">
+                <h2>基础信息</h2>
+                <div class="field"><label class="req">考试名称</label><input id="fName" type="text" /></div>
+                <div class="field"><label>考试模式</label><select><option>统一考试</option></select></div>
+                <div class="field"><label class="req">考试时间范围</label><div class="range"><input id="fStart" type="text" /><span>-</span><input id="fEnd" type="text" /></div><p class="hint">考试发布后不允许修改开始时间</p></div>
+                <div class="field">
+                  <label>考试须知</label>
+                  <div class="editor">
+                    <div class="toolbar" aria-hidden="true"><span>Normal</span><span>14</span><span>B</span><span>I</span><span>U</span><span>A</span><span>列表</span></div>
+                    <div class="doc">
+                      <h3>考试纪律</h3>
+                      <ol>
+                        <li>考生应当本人参加考试并独立自行作答，不得由他人冒名顶替参加考试或协助进行考试；</li>
+                        <li>考生在考试时不得携带和使用书籍、笔记、纸张、报刊、电子设备、手机及其他通讯工具等，不得携带和使用任何除考试使用的电脑外的任何存储设备（包括移动硬盘、光盘、U盘、MP3、掌上电脑等）；</li>
+                        <li>考生在考试时应保证自己用于考试的电脑仅打开并运行考试系统及 WPS 365 教育版，不得运行和使用任何其他软件，包括但不限于浏览器、即时通讯软件（包括但不限于 QQ、微信、钉钉等）、远程协作软件等软件，考试系统将会全程监测，如系统监测到打开有关软件，则相应考试将会中断（中断时间计入考试时间内），考生需按照提示关闭相应软件后方可继续考试（考试结束时间不因中断而延长）；</li>
+                        <li>考生在考试过程中，不得通过任何诸如截屏、拍照、录像等方式记录试题，并不得通过任何方式泄露试题。</li>
+                      </ol>
+                      <h3>作答须知</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step" data-step="2">
+              <div class="tools">
+                <input class="search" type="search" placeholder="场次名称" aria-label="场次名称" />
+                <input class="search" type="search" placeholder="考场代码" aria-label="考场代码" />
+                <input class="search" type="search" placeholder="考场名称" aria-label="考场名称" />
+                <select class="sel" aria-label="开考状态"><option>开考状态 全部</option><option>已结束</option></select>
+                <select class="sel" aria-label="监考老师"><option>监考老师 全部</option><option>何荣迎</option><option>何惠甜</option></select>
+                <button class="qbtn" type="button" data-toast="已按当前条件查询">查询</button>
+                <button class="rbtn" type="button" data-toast="已重置">重置</button>
+                <button class="primary" type="button" data-toast="新增场次为示意" style="margin-left:auto">新增场次</button>
+              </div>
+              <div class="table-wrap" id="roomTable"></div>
+              <div class="pager"><span>第 1-1 条 / 共 1 条</span><div class="pages"><button class="on" type="button">1</button><span>20条/页</span></div></div>
+            </div>
+            <div class="step" data-step="3">
+              <div class="tools">
+                <select class="sel" aria-label="班级"><option>选择班级 全部</option><option>何惠甜备课测试班</option></select>
+                <input class="search" type="search" placeholder="搜索姓名" aria-label="姓名" />
+                <input class="search" type="search" placeholder="搜索学号" aria-label="学号" />
+                <input class="search" type="search" placeholder="搜索 WPS ID" aria-label="WPS ID" />
+                <select class="sel" aria-label="场次"><option>场次 全部</option><option>001</option></select>
+                <select class="sel" aria-label="考场"><option>考场 全部</option><option>507 (007)</option></select>
+                <select class="sel" aria-label="到考状态"><option>到考状态 全部</option><option>缺考</option><option>已到考</option></select>
+                <button class="qbtn" type="button" data-toast="已按当前条件查询">查询</button>
+                <button class="rbtn" type="button" data-toast="已重置">重置</button>
+                <button class="moref" type="button" data-toast="更多筛选项为示意">展开</button>
+                <button class="primary" type="button" data-toast="批量导入为示意" style="margin-left:auto">批量导入</button>
+              </div>
+              <div class="table-wrap" id="stuTable"></div>
+              <div class="pager"><span>第 1-1 条 / 共 1 条</span><div class="pages"><button class="on" type="button">1</button><span>20条/页</span><span>前往</span><input value="1" aria-label="页码" /></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (function () {
+      var nav = document.getElementById("nav");
+      var mask = document.getElementById("mask");
+      var menu = document.getElementById("menu");
+      menu.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        mask.classList.toggle("show", open);
+        menu.setAttribute("aria-label", open ? "收起左侧栏" : "展开左侧栏");
+      });
+      mask.addEventListener("click", function () { nav.classList.remove("open"); mask.classList.remove("show"); });
+      var toast = document.getElementById("toast");
+      var timer;
+      document.body.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-toast]");
+        if (!btn) return;
+        toast.textContent = btn.getAttribute("data-toast");
+        toast.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.classList.remove("show"); }, 1400);
+      });
+
+      var NOW = "2026-11-04 16:00:00";
+      var exams = [
+        ["高应用wps文字一（随堂考试）", "2026-10-31 17:42:45", "2026-12-31 17:42:54", "30分钟", "何惠甜备课测试班", 0, 1, "何惠甜", true],
+        ["WPS文字单元测试", "2026-10-29 14:10:55", "2026-10-29 16:58:59", "80分钟", "法学2510", 0, 13, "麦权杰", true],
+        ["WPS文字单元测试", "2026-10-29 10:17:57", "2026-10-29 14:00:00", "90分钟", "法学2511", 0, 1, "麦权杰", true],
+        ["WPS文字单元测试", "2026-10-29 13:56:00", "2026-10-29 15:35:00", "90分钟", "法学2510", 1, 50, "余权杰", true],
+        ["WPS文字单元测试", "2026-10-29 09:55:00", "2026-10-29 11:40:00", "90分钟", "法学2511", 1, 51, "麦权杰", true],
+        ["wps单元测试", "2026-10-26 08:45:56", "2026-12-31 08:47:38", "90分钟", "", 0, 0, "何惠甜", false],
+        ["见附件", "2026-10-22 11:07:38", "2026-10-31 00:00:00", "90分钟", "", 0, 0, "贺琳", false],
+        ["wps文字单元测试", "2026-10-21 11:55:12", "2026-10-21 18:30:00", "60分钟", "法学2506", 0, 43, "周高毅", true],
+        ["wps文字单元测试", "2026-10-21 10:43:34", "2026-10-21 12:38:00", "60分钟", "法学2505", 0, 49, "周高毅", true],
+        ["WPS文字随堂测试_HL", "2026-10-21 10:00:00", "2026-10-21 16:00:00", "70分钟", "国贸2501", 1, 104, "贺琳", true],
+        ["wps高级应用文字处理单元测试", "2026-10-19 11:00:00", "2026-10-20 17:30:20", "90分钟", "何惠甜备课测试班", 0, 1, "何惠甜", true],
+        ["word单元测试", "2026-10-12 08:15:00", "2026-10-12 15:35:00", "90分钟", "法学2503", 2, 110, "涂兰芬", true],
+        ["随堂考试1", "2026-09-20 00:00:00", "2026-09-21 23:00:00", "90分钟", "何惠甜备课测试班", 0, 1, "何惠甜", true],
+        ["测试", "2026-09-16 22:00:00", "2026-09-17 00:00:00", "90分钟", "办公试课测试", 0, 2, "贺琳", true]
+      ];
+      function phase(e) { return e[1] > NOW ? "未开始" : (e[2] < NOW ? "已结束" : "进行中"); }
+      var owners = [];
+      exams.forEach(function (e) { if (owners.indexOf(e[7]) < 0) owners.push(e[7]); });
+      owners.forEach(function (name) {
+        var op = document.createElement("option");
+        op.textContent = name;
+        document.getElementById("qOwner").appendChild(op);
+      });
+      function person(name) {
+        return '<span class="who"><span class="av" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="4.2" r="1.7" stroke="currentColor"/><path d="M2.4 9.6c.5-1.4 1.6-2 3.6-2s3.1.6 3.6 2" stroke="currentColor" stroke-linecap="round"/></svg></span>' + name + "</span>";
+      }
+      function paint() {
+        var name = document.getElementById("qName").value.trim();
+        var owner = document.getElementById("qOwner").value;
+        var ph = document.getElementById("qPhase").value;
+        var pub = document.getElementById("qPub").value;
+        var start = document.getElementById("qStart").value.trim();
+        var end = document.getElementById("qEnd").value.trim();
+        var rows = exams.filter(function (e) {
+          if (name && e[0].indexOf(name) < 0) return false;
+          if (owner && e[7] !== owner) return false;
+          if (ph && phase(e) !== ph) return false;
+          if (pub === "1" && !e[8]) return false;
+          if (pub === "0" && e[8]) return false;
+          if (start && e[1].slice(0, 10) < start) return false;
+          if (end && e[2].slice(0, 10) > end) return false;
+          return true;
+        });
+        document.getElementById("examBody").innerHTML = rows.map(function (e) {
+          var idx = exams.indexOf(e);
+          var cls = e[4] ? e[4] + (e[5] ? '<span class="plus">+' + e[5] + "</span>" : "") : "-";
+          var act = e[8] ? "取消发布" : "发布考试";
+          return "<tr><td class=\"clip\" title=\"" + e[0] + "\">" + e[0] + "</td><td>" + e[1] + "</td><td>" + e[2] + "</td><td>" + e[3] + "</td><td>" + cls + "</td><td>" + e[6] + "</td><td>" + person(e[7]) + "</td><td><div class=\"ops\"><button class=\"linkish\" type=\"button\" data-toast=\"" + act + "为示意\">" + act + "</button><button class=\"linkish\" type=\"button\" data-set=\"" + idx + "\">设置</button><button class=\"linkish\" type=\"button\" data-toast=\"详情为示意\">详情</button></div></td></tr>";
+        }).join("") || '<tr><td colspan="8">暂无考试</td></tr>';
+        document.getElementById("examCount").textContent = "第 1-" + rows.length + " 条 / 共 " + rows.length + " 条";
+      }
+      document.getElementById("query").addEventListener("click", paint);
+      document.getElementById("qName").addEventListener("keydown", function (ev) { if (ev.key === "Enter") paint(); });
+      document.getElementById("reset").addEventListener("click", function () {
+        ["qName", "qOwner", "qPhase", "qPub", "qStart", "qEnd"].forEach(function (id) { document.getElementById(id).value = ""; });
+        paint();
+      });
+      document.getElementById("expand").addEventListener("click", function () {
+        var open = document.getElementById("listTools").classList.toggle("open");
+        this.textContent = open ? "收起" : "展开";
+        this.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      paint();
+
+      var step = 0;
+      var current = 0;
+      var labels = ["选择考卷", "考试设置", "考场与监考设置", "考生名单"];
+      function showStep(n) {
+        step = n;
+        document.querySelectorAll(".step").forEach(function (el, i) { el.classList.toggle("on", i === n); });
+        document.getElementById("steps").innerHTML = labels.map(function (label, i) {
+          return (i ? '<i> › </i>' : "") + '<button type="button" data-go="' + i + '" class="' + (i === n ? "on" : "") + '">' + label + "</button>";
+        }).join("");
+        document.getElementById("prevStep").hidden = n === 0;
+        document.getElementById("nextStep").hidden = n === 3;
+        var currentStep = document.querySelector(".steps button.on");
+        if (currentStep && currentStep.scrollIntoView) currentStep.scrollIntoView({ inline: "center", block: "nearest" });
+      }
+      function openSet(idx) {
+        current = idx;
+        var e = exams[idx];
+        document.getElementById("listView").hidden = true;
+        document.getElementById("setView").hidden = false;
+        document.getElementById("title").textContent = "考试设置";
+        document.getElementById("setName").textContent = e[0];
+        document.getElementById("setName").title = e[0];
+        var badge = document.getElementById("setBadge");
+        badge.textContent = e[8] ? "已发布" : "未发布";
+        badge.className = "badge " + (e[8] ? "on" : "off");
+        document.getElementById("fName").value = e[0];
+        document.getElementById("fStart").value = e[1];
+        document.getElementById("fEnd").value = e[2];
+        var detail = idx === 0;
+        document.getElementById("paperTable").innerHTML = detail
+          ? '<table><thead><tr><th>考卷名称</th><th>试卷总分</th><th>题目数</th><th>考卷来源</th><th>组卷方案</th><th>是否已使用</th><th>试卷抽卷几率</th><th>绑定状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody><tr><td class="clip" title="办公软件高级应用-电子表格-实训测验">办公软件高级应用-电子表格-实训测验</td><td>100</td><td>1</td><td>校本试卷</td><td>-</td><td>未使用</td><td>100%</td><td class="green">绑定成功</td><td>2026-10-31 17:42:24</td><td><button class="linkish" type="button" data-toast="预览为示意">预览</button><button class="linkish" type="button" data-toast="导出为示意">导出</button></td></tr></tbody></table>'
+          : '<table><thead><tr><th>考卷名称</th><th>试卷总分</th><th>题目数</th><th>操作</th></tr></thead><tbody><tr><td colspan="4">暂无考卷</td></tr></tbody></table>';
+        document.getElementById("roomTable").innerHTML = detail
+          ? '<table><thead><tr><th>场次名称/考场名称</th><th>开考时间</th><th>结束时间</th><th>状态</th><th>考生总数</th><th>监考老师</th><th>操作</th></tr></thead><tbody><tr><td>001 (ac-1)</td><td>2026-10-31 18:00:00</td><td>2026-10-31 18:30:00</td><td class="red">已结束</td><td>1</td><td>何荣迎</td><td><button class="linkish" type="button" data-toast="添加考场为示意">添加考场</button><button class="linkish" type="button" data-toast="编辑为示意">编辑</button><button class="linkish" type="button" data-toast="删除为示意">删除</button></td></tr><tr class="child"><td>507 (007)</td><td>-</td><td>-</td><td>-</td><td>1</td><td>何惠甜</td><td><button class="linkish" type="button" data-toast="编辑为示意">编辑</button><button class="linkish" type="button" data-toast="删除为示意">删除</button></td></tr></tbody></table>'
+          : '<table><thead><tr><th>场次名称/考场名称</th><th>开考时间</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td colspan="4">暂无场次</td></tr></tbody></table>';
+        document.getElementById("stuTable").innerHTML = detail
+          ? '<table><thead><tr><th>姓名</th><th>所属课程班级</th><th>学号</th><th>WPS ID</th><th>场次名称</th><th>考场名称</th><th>到考状态</th><th>交卷状态</th><th>添加时间</th><th>操作</th></tr></thead><tbody><tr><td>' + person("何惠甜") + '</td><td>何惠甜备课测试班</td><td>-</td><td>1844982602</td><td>001</td><td>507 (007)</td><td class="red">缺考</td><td>未提交</td><td>2026-10-31 17:46:16</td><td><button class="linkish" type="button" data-toast="编辑为示意">编辑</button><button class="linkish" type="button" data-toast="改考为示意">改考</button><button class="linkish" type="button" data-toast="删除为示意">删除</button></td></tr></tbody></table>'
+          : '<table><thead><tr><th>姓名</th><th>所属课程班级</th><th>到考状态</th><th>操作</th></tr></thead><tbody><tr><td colspan="4">暂无考生</td></tr></tbody></table>';
+        showStep(0);
+      }
+      document.getElementById("examBody").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-set]");
+        if (!btn) return;
+        openSet(+btn.getAttribute("data-set"));
+      });
+      function closeSet() {
+        document.getElementById("setView").hidden = true;
+        document.getElementById("listView").hidden = false;
+        document.getElementById("title").textContent = "在线考试";
+      }
+      document.getElementById("setBack").addEventListener("click", closeSet);
+      document.querySelector(".top-back").addEventListener("click", function (ev) {
+        if (!document.getElementById("setView").hidden) {
+          ev.preventDefault();
+          closeSet();
+        }
+      });
+      document.getElementById("nextStep").addEventListener("click", function () { if (step < 3) showStep(step + 1); });
+      document.getElementById("prevStep").addEventListener("click", function () { if (step > 0) showStep(step - 1); });
+      document.getElementById("steps").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-go]");
+        if (btn) showStep(+btn.getAttribute("data-go"));
+      });
+      var opened = location.hash.match(/^#set(\d)?$/);
+      if (opened) {
+        openSet(0);
+        if (opened[1]) showStep(+opened[1]);
+      }
+    })();
+  </script>
+</body>
+</html>
