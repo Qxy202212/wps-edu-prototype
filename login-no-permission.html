@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四六级 · 登录与权限引导</title>
+  <style>
+    :root {
+      --blue: #417ff9;
+      --blue-hover: #5b91fa;
+      --blue-press: #2f6ce8;
+      --text: #0d0d0d;
+      --text-2: #6b6b6b;
+      --text-3: rgba(13, 13, 13, 0.46);
+      --header: #3a96fc;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: #f3f5f8;
+    }
+    button { font-family: inherit; cursor: pointer; }
+
+    .app { min-height: 100%; display: flex; flex-direction: column; }
+    .header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--header);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .who-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #3ec6b0; display: grid; place-items: center;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px 24px 24px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(31, 35, 41, 0.04);
+    }
+    .panel h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .panel .desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-2);
+    }
+    .scenes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .scene {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid #e6e8eb;
+      background: #fff;
+      color: #3d4757;
+      font-size: 13px;
+    }
+    .scene.is-on {
+      border-color: #b9d6fb;
+      background: #e8f3ff;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .state-line {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .cap {
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      padding: 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(31, 35, 41, 0.04);
+      text-align: left;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .cap:hover { box-shadow: 0 6px 20px rgba(31, 105, 224, 0.08); }
+    .cap-practice {
+      background:
+        radial-gradient(120% 90% at 100% 0%, #e8f3ff 0%, transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    }
+    .cap-wrong {
+      background:
+        radial-gradient(120% 90% at 100% 0%, #fff1e4 0%, transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+    }
+    .cap-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center;
+    }
+    .cap-ico.blue { background: #e8f3ff; color: #2b7de9; }
+    .cap-ico.warm { background: #fff3e8; color: #e08a3c; }
+    .cap h2 { margin: 16px 0 0; font-size: 17px; font-weight: 600; }
+    .cap p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-3); max-width: 70%; }
+    .cap .go {
+      margin-top: auto;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid #7eb6f7;
+      background: #fff;
+      color: #2b7de9;
+      font-size: 13px;
+    }
+
+    .mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(13, 13, 13, 0.36);
+      backdrop-filter: blur(2px);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .mask[hidden] { display: none; }
+
+    .dialog {
+      width: 420px;
+      max-width: calc(100vw - 32px);
+      padding: 20px 24px 24px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(13, 13, 13, 0.18);
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+    .close {
+      width: 28px; height: 28px;
+      display: grid; place-items: center;
+      border: 0; border-radius: 6px;
+      background: transparent; color: #8a8a8a;
+    }
+    .close:hover { background: rgba(13, 13, 13, 0.06); color: #3d3d3d; }
+    .tip {
+      margin: 14px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-2);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .account {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #f7f8fa;
+      text-align: left;
+      color: inherit;
+    }
+    .account:hover { background: #f2f3f5; }
+    .account.is-recommend {
+      background: #edf4ff;
+      border-color: #d6e6ff;
+    }
+    .account.is-recommend:hover { background: #e6f0ff; }
+    .account.is-on { box-shadow: inset 0 0 0 1px #c9dcff; }
+
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .avatar.corp { background: #3b97fc; }
+    .avatar.person { background: linear-gradient(145deg, #7ad4c4 0%, #3ec6b0 100%); }
+    .corp-badge {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid #fff; background: var(--blue);
+      color: #fff; font-size: 9px; font-weight: 600;
+      line-height: 12px; text-align: center;
+    }
+    .meta { flex: 1; min-width: 0; }
+    .name-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .name {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 14px; font-weight: 600; line-height: 20px;
+    }
+    .pill {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center;
+      height: 18px; padding: 0 6px; border-radius: 4px;
+      font-size: 12px; font-weight: 500; line-height: 18px;
+    }
+    .pill-rec { background: #dcebff; color: #417ff9; }
+    .pill-cur { background: #ececed; color: #6b6b6b; }
+    .status { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--text-3); }
+    .check {
+      width: 20px; height: 20px; flex-shrink: 0;
+      color: var(--blue); opacity: 0;
+    }
+    .account.is-on .check { opacity: 1; }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-ghost { background: #f2f3f5; color: #3d3d3d; }
+    .btn-ghost:hover { background: #e8e9eb; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:disabled { background: #a8c4fb; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 36px;
+      transform: translateX(-50%);
+      z-index: 30;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: rgba(13, 13, 13, 0.88);
+      color: #fff;
+      font-size: 13px;
+    }
+    .toast[hidden] { display: none; }
+
+    @media (max-width: 720px) {
+      .cap-grid { grid-template-columns: 1fr; }
+      .cap p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4 7.2h7.1l4.9 17.6H9.2L4 7.2z" fill="#fff" opacity=".95"/>
+          <path d="M12.2 7.2h7.4L24.8 24.8h-7.1L12.2 7.2z" fill="#fff" opacity=".75"/>
+          <path d="M20.6 7.2H28L23.2 24.8h-7.2L20.6 7.2z" fill="#fff"/>
+        </svg>
+        WPS实训室
+      </div>
+      <div class="who" id="headerWho">
+        <span class="who-avatar" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>
+        </span>
+        <span id="headerName">未登录</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="panel">
+        <h1>登录与权限引导（原型）</h1>
+        <p class="desc">先切换下方登录态，再点击能力卡片。未登录会调起登录弹窗；个人账号无权益时按鉴权结果分别引导切换 / 登录 / 暂无权限。</p>
+        <div class="scenes" id="scenes">
+          <button type="button" class="scene is-on" data-scene="guest">未登录</button>
+          <button type="button" class="scene" data-scene="switch">a. 有权益账号已登录</button>
+          <button type="button" class="scene" data-scene="login">b. 有权益账号未登录</button>
+          <button type="button" class="scene" data-scene="none">c. 全无权益账号</button>
+          <button type="button" class="scene" data-scene="ok">已登录有权益</button>
+        </div>
+        <div class="state-line" id="stateLine"></div>
+      </section>
+
+      <div class="cap-grid">
+        <button type="button" class="cap cap-practice" data-card="practice">
+          <div class="cap-ico blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>
+          </div>
+          <h2>套题练习</h2>
+          <p>按真题整卷作答，覆盖写作、听力、阅读、翻译。</p>
+          <span class="go">立即练习</span>
+        </button>
+        <button type="button" class="cap cap-wrong" data-card="wrongs">
+          <div class="cap-ico warm" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg>
+          </div>
+          <h2>错题巩固</h2>
+          <p>按题型回看错题与收藏题，把失分点再做一遍。</p>
+          <span class="go">立即练习</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div class="mask" id="mask" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="head">
+        <h2 class="title" id="dlgTitle">登录账号</h2>
+        <button type="button" class="close" id="closeBtn" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="tip" id="dlgTip"></p>
+      <div class="list" id="dlgList"></div>
+      <div class="actions" id="dlgActions"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    var SCENES = {
+      guest: {
+        label: "未登录",
+        header: "未登录",
+        gate: "guest"
+      },
+      switch: {
+        label: "个人账号登录中；鉴权下另有已登录企业账号具备四六级权益",
+        header: "Qxy",
+        gate: "switch"
+      },
+      login: {
+        label: "个人账号登录中；鉴权下有企业账号具备四六级权益，但尚未登录",
+        header: "Qxy",
+        gate: "login"
+      },
+      none: {
+        label: "个人账号登录中；鉴权下没有任何具备四六级权益的账号",
+        header: "Qxy",
+        gate: "none"
+      },
+      ok: {
+        label: "当前为企业账号，已有四六级权益，可直接进入",
+        header: "邱雪茵",
+        gate: "ok"
+      }
+    };
+
+    var CORP = {
+      id: "corp",
+      name: "邱雪茵",
+      short: "雪茵",
+      type: "corp",
+      statusHas: "已有权限，可直接打开",
+      statusLogin: "企业账号，已有四六级权益"
+    };
+    var PERSON = {
+      id: "person",
+      name: "Qxy",
+      short: "Qxy",
+      type: "person",
+      status: "个人账号，暂无权限"
+    };
+
+    var scene = "guest";
+    var selected = "";
+    var pendingCard = "";
+    var toastTimer;
+
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.hidden = true; }, 1800);
+    }
+
+    function setScene(key) {
+      scene = key;
+      document.querySelectorAll(".scene").forEach(function (btn) {
+        btn.classList.toggle("is-on", btn.dataset.scene === key);
+      });
+      document.getElementById("headerName").textContent = SCENES[key].header;
+      document.getElementById("stateLine").textContent = "当前态：" + SCENES[key].label;
+      closeDialog();
+    }
+
+    function accountHtml(acc, opts) {
+      opts = opts || {};
+      var pill = opts.pill
+        ? '<span class="pill ' + opts.pillClass + '">' + opts.pill + "</span>"
+        : "";
+      var badge = acc.type === "corp" ? '<span class="corp-badge">企</span>' : "";
+      var avatarClass = acc.type === "corp" ? "corp" : "person";
+      var avatarInner = acc.type === "corp"
+        ? acc.short
+        : '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>';
+      var cls = "account"
+        + (opts.recommend ? " is-recommend" : "")
+        + (opts.on ? " is-on" : "");
+      return (
+        '<button type="button" class="' + cls + '" data-account="' + acc.id + '" role="option" aria-selected="' + (!!opts.on) + '">'
+        + '<div class="avatar-wrap"><div class="avatar ' + avatarClass + '">' + avatarInner + "</div>" + badge + "</div>"
+        + '<div class="meta"><div class="name-row"><span class="name">' + acc.name + "</span>" + pill + "</div>"
+        + '<div class="status">' + opts.status + "</div></div>"
+        + '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>'
+        + "</button>"
+      );
+    }
+
+    function openDialog(cfg) {
+      document.getElementById("dlgTitle").textContent = cfg.title;
+      document.getElementById("dlgTip").textContent = cfg.tip;
+      document.getElementById("dlgList").innerHTML = cfg.listHtml || "";
+      document.getElementById("dlgActions").innerHTML = cfg.actionsHtml || "";
+      document.getElementById("mask").hidden = false;
+      selected = cfg.selected || "";
+      bindDialogEvents(cfg);
+      syncSelection(cfg);
+    }
+
+    function closeDialog() {
+      document.getElementById("mask").hidden = true;
+      pendingCard = "";
+    }
+
+    function syncSelection(cfg) {
+      document.querySelectorAll("#dlgList .account").forEach(function (el) {
+        var on = el.dataset.account === selected;
+        el.classList.toggle("is-on", on);
+        el.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      var primary = document.getElementById("primaryBtn");
+      if (primary && cfg && cfg.disablePrimaryWhen) {
+        primary.disabled = selected === cfg.disablePrimaryWhen;
+      }
+    }
+
+    function bindDialogEvents(cfg) {
+      document.querySelectorAll("#dlgList .account").forEach(function (el) {
+        el.onclick = function () {
+          selected = el.dataset.account;
+          syncSelection(cfg);
+        };
+      });
+      var later = document.getElementById("laterBtn");
+      if (later) later.onclick = function () {
+        toast("已取消");
+        closeDialog();
+      };
+      var primary = document.getElementById("primaryBtn");
+      if (primary) primary.onclick = function () {
+        if (cfg.onPrimary) cfg.onPrimary();
+      };
+    }
+
+    function showGuestDialog() {
+      openDialog({
+        title: "登录账号",
+        tip: "使用四六级练习前，请先登录账号",
+        listHtml: "",
+        actionsHtml:
+          '<button type="button" class="btn btn-ghost" id="laterBtn">暂不登录</button>'
+          + '<button type="button" class="btn btn-primary" id="primaryBtn">立即登录</button>',
+        onPrimary: function () {
+          toast("已调起登录");
+          setScene("switch");
+        }
+      });
+    }
+
+    function showSwitchDialog() {
+      openDialog({
+        title: "切换账号",
+        tip: "检测到如下账号已有四六级权益，请切换账号使用",
+        listHtml:
+          accountHtml(CORP, { recommend: true, pill: "推荐", pillClass: "pill-rec", status: CORP.statusHas })
+          + accountHtml(PERSON, { on: true, pill: "当前账号", pillClass: "pill-cur", status: PERSON.status }),
+        selected: "person",
+        disablePrimaryWhen: "person",
+        actionsHtml:
+          '<button type="button" class="btn btn-ghost" id="laterBtn">暂不登录</button>'
+          + '<button type="button" class="btn btn-primary" id="primaryBtn">立即登录</button>',
+        onPrimary: function () {
+          if (selected !== "corp") {
+            toast("请选择有权益的企业账号");
+            return;
+          }
+          toast("已切换至企业账号");
+          setScene("ok");
+          if (pendingCard) enterCard(pendingCard);
+        }
+      });
+    }
+
+    function showLoginDialog() {
+      openDialog({
+        title: "登录账号",
+        tip: "检测到如下账号已有四六级权益，建议登录账号使用",
+        listHtml: accountHtml(CORP, {
+          recommend: true,
+          on: true,
+          pill: "推荐",
+          pillClass: "pill-rec",
+          status: CORP.statusLogin
+        }),
+        selected: "corp",
+        actionsHtml:
+          '<button type="button" class="btn btn-ghost" id="laterBtn">暂不登录</button>'
+          + '<button type="button" class="btn btn-primary" id="primaryBtn">立即登录</button>',
+        onPrimary: function () {
+          toast("正在登录企业账号…");
+          setScene("ok");
+          if (pendingCard) enterCard(pendingCard);
+        }
+      });
+    }
+
+    function showNoneDialog() {
+      openDialog({
+        title: "暂无权限",
+        tip: "当前账号暂无权限，请切换至有权限的企业账号",
+        listHtml: accountHtml(PERSON, {
+          on: true,
+          pill: "当前账号",
+          pillClass: "pill-cur",
+          status: PERSON.status
+        }),
+        selected: "person",
+        actionsHtml:
+          '<button type="button" class="btn btn-ghost" id="laterBtn">暂不登录</button>'
+          + '<button type="button" class="btn btn-primary" id="primaryBtn">立即登录</button>',
+        onPrimary: function () {
+          toast("请切换至有权限的企业账号后再试");
+        }
+      });
+    }
+
+    function enterCard(card) {
+      pendingCard = "";
+      closeDialog();
+      toast(card === "practice" ? "进入套题练习" : "进入错题巩固");
+    }
+
+    function gateCard(card) {
+      pendingCard = card;
+      var gate = SCENES[scene].gate;
+      if (gate === "guest") return showGuestDialog();
+      if (gate === "switch") return showSwitchDialog();
+      if (gate === "login") return showLoginDialog();
+      if (gate === "none") return showNoneDialog();
+      enterCard(card);
+    }
+
+    document.getElementById("scenes").addEventListener("click", function (e) {
+      var btn = e.target.closest(".scene");
+      if (btn) setScene(btn.dataset.scene);
+    });
+    document.querySelectorAll("[data-card]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        gateCard(el.dataset.card);
+      });
+    });
+    document.getElementById("closeBtn").addEventListener("click", closeDialog);
+    document.getElementById("mask").addEventListener("click", function (e) {
+      if (e.target === this) closeDialog();
+    });
+
+    setScene("guest");
+  </script>
+</body>
+</html>

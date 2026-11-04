@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>成绩管理 · 信息技术基础</title>
+  <style>
+    :root {
+      --blue: #1f69e0;
+      --blue-hover: #458bfa;
+      --text: #303133;
+      --text-2: #606266;
+      --text-3: #909399;
+      --line: #dcdfe6;
+      --line-soft: #f0f0f0;
+      --bg: #f7f8fa;
+      --low: #dd3332;
+      --warn: #ad6800;
+      --warn-bg: #fff7e6;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: #fff;
+      overflow: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    .app { height: 100%; display: flex; flex-direction: column; }
+    .topbar {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      height: 48px;
+      border-bottom: 1px solid var(--line-soft);
+      flex: none;
+    }
+    .topbar-course { display: flex; align-items: center; gap: 2px; padding: 0 8px 0 10px; min-width: 0; }
+    .course-name { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .topbar-title {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .icon-btn {
+      width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #333;
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+    }
+    .icon-btn:hover { background: rgba(13, 13, 13, 0.06); }
+    .body { flex: 1; display: flex; min-height: 0; }
+    .sider {
+      width: 200px; flex: none; border-right: 1px solid var(--line-soft);
+      display: flex; flex-direction: column; background: #fff;
+    }
+    .cover {
+      height: 104px; margin: 16px 16px 8px; border-radius: 8px; position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255,255,255,.38), transparent 42%),
+        linear-gradient(135deg, #7b6cff 0%, #4d7cff 52%, #6ec8ff 100%);
+    }
+    .cover::after {
+      content: ""; position: absolute; width: 86px; height: 86px; right: -12px; bottom: -24px;
+      border: 10px solid rgba(255,255,255,.28); border-radius: 18px; transform: rotate(18deg);
+    }
+    .cover span {
+      position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 13px; font-weight: 600;
+    }
+    .nav { padding: 8px 0 16px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 8px; padding: 0 10px;
+      border-radius: 6px; color: #3d4757; font-size: 14px;
+    }
+    .nav-item svg { flex: none; }
+    .nav-item.is-on { background: #e8f1ff; color: var(--blue); font-weight: 600; }
+    .nav-item:not(.is-on):hover { background: rgba(13, 13, 13, 0.04); }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .tabs {
+      display: flex; gap: 24px; height: 44px; align-items: flex-end; padding: 0 20px;
+      border-bottom: 1px solid var(--line-soft); flex: none;
+    }
+    .tab {
+      position: relative; height: 44px; padding: 0; border: 0; background: transparent;
+      color: var(--text-2); font-size: 14px;
+    }
+    .tab.is-on { color: var(--blue); font-weight: 600; }
+    .tab.is-on::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--blue);
+    }
+    .filters-wrap { padding: 12px 20px 10px; flex: none; }
+    .filters { display: flex; align-items: flex-start; gap: 8px; }
+    .filters-main { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+    .filters-side { display: flex; align-items: center; gap: 8px; flex: none; }
+    .field { position: relative; }
+    .field-item { width: 300px; }
+    .field-class { width: 248px; }
+    .field-key { width: 96px; }
+    .field-student { width: 180px; }
+    .select {
+      display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px;
+      border: 1px solid var(--line); border-radius: 4px; background: #fff; min-width: 0;
+    }
+    .select:hover { border-color: #c0c4cc; }
+    .field.is-open .select, .select:focus-visible { border-color: var(--blue); outline: none; box-shadow: 0 0 0 2px rgba(31, 105, 224, 0.12); }
+    .field.is-bad .select,
+    .field.is-bad .select:hover,
+    .field.is-bad.is-open .select,
+    .field.is-bad .select:focus-visible { border-color: var(--low); box-shadow: 0 0 0 2px rgba(221, 51, 50, 0.12); }
+    .field.is-bad .menu { top: 36px; }
+    .field-error { margin: 4px 0 0; color: var(--low); font-size: 12px; line-height: 18px; }
+    .query-error { margin: 8px 0 0; }
+    .select-label { color: var(--text-3); font-size: 13px; flex: none; }
+    .select-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text); }
+    .select-value .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .count-hint { color: var(--text-3); font-weight: 400; }
+    .placeholder { color: #c0c4cc; }
+    .caret { flex: none; color: #c0c4cc; display: inline-flex; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 2px; max-width: 148px; height: 22px; padding: 0 4px 0 6px;
+      border-radius: 4px; background: #f2f3f5; color: #333; min-width: 0;
+    }
+    .tag.more { max-width: none; padding: 0 6px; color: var(--text-2); cursor: default; }
+    .tag-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .tag-x, .value-x {
+      width: 16px; height: 16px; border: 0; border-radius: 50%; background: transparent; color: #909399;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; font-size: 12px; line-height: 1;
+    }
+    .tag-x:hover, .value-x:hover { background: rgba(13, 13, 13, 0.08); color: #333; }
+    .date-range {
+      display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px;
+      border: 1px solid var(--line); border-radius: 4px; background: #fff;
+    }
+    .date-range.is-bad { border-color: var(--low); }
+    .date-field { position: relative; display: flex; align-items: center; }
+    .date-field span {
+      position: absolute; left: 2px; color: #c0c4cc; font-size: 13px; pointer-events: none; white-space: nowrap;
+    }
+    .date-field:focus-within span, .date-field:not(.is-empty) span { opacity: 0; }
+    .date-field input {
+      border: 0; width: 118px; height: 28px; padding: 0; background: transparent; color: var(--text); font-size: 13px;
+    }
+    .date-field input:focus { outline: none; }
+    .date-field.is-empty:not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
+    .sep { color: #c0c4cc; }
+    .btn {
+      height: 32px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line); background: #fff;
+      color: var(--text); font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: #c0c4cc; color: var(--blue); }
+    .btn-primary { border-color: var(--blue); background: var(--blue); color: #fff; padding: 0 16px; }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
+    .btn-text { height: 32px; padding: 0 10px; border: 0; background: transparent; color: var(--blue); font-size: 13px; border-radius: 4px; }
+    .btn-text:hover { background: rgba(31, 105, 224, 0.06); }
+    .more-btn, .ghost-icon {
+      width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .more-btn { border: 1px solid var(--line); background: #fff; }
+    .more-btn:hover, .ghost-icon:hover { background: rgba(13, 13, 13, 0.06); color: var(--blue); }
+    .menu {
+      position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; width: 320px;
+      background: #fff; border-radius: 8px; padding: 8px 0 0;
+      box-shadow: 0 8px 24px rgba(13, 13, 13, 0.12), 0 0 1px rgba(13, 13, 13, 0.16);
+    }
+    .menu-sm { width: 160px; }
+    .menu-right { left: auto; right: 0; width: 148px; }
+    .menu-search-wrap { padding: 0 8px 8px; }
+    .menu-search {
+      width: 100%; height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font-size: 13px;
+    }
+    .menu-search:focus { outline: none; border-color: var(--blue); }
+    .menu-list { max-height: 260px; overflow: auto; }
+    .menu-option {
+      display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 8px 12px; border: 0;
+      background: transparent; text-align: left; color: var(--text); font-size: 13px;
+    }
+    .menu-option:hover { background: #f5f7fa; }
+    .menu-option.is-on { color: var(--blue); background: #f3f7ff; font-weight: 600; }
+    .menu-option.is-check.is-on { color: var(--text); font-weight: 400; background: #f3f7ff; }
+    .opt-body { flex: 1; min-width: 0; }
+    .opt-main { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .opt-sub { display: block; margin-top: 2px; color: var(--text-3); font-size: 12px; font-weight: 400; white-space: normal; line-height: 1.4; }
+    .menu-option.is-on .opt-sub { color: #7aa2e3; }
+    .menu-option.is-check.is-on .opt-sub { color: var(--text-3); }
+    .box, .radio {
+      width: 14px; height: 14px; margin-top: 2px; border: 1px solid #c0c4cc; background: #fff;
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+    }
+    .box { border-radius: 2px; }
+    .radio { border-radius: 50%; }
+    .box.is-on { background: var(--blue); border-color: var(--blue); }
+    .box.is-on::after {
+      content: ""; width: 3px; height: 6px; border: solid #fff; border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+    .radio.is-on { border-color: var(--blue); }
+    .radio.is-on::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .check { flex: none; margin-top: 2px; color: var(--blue); }
+    .menu-empty { padding: 20px 12px; text-align: center; color: var(--text-3); font-size: 13px; }
+    .menu-foot { padding: 8px 12px 10px; border-top: 1px solid var(--line-soft); color: var(--text-3); font-size: 12px; line-height: 1.5; }
+    .menu-foot p { margin: 0; }
+    .menu-widen { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--blue); font-size: 12px; }
+    .menu-widen:hover { text-decoration: underline; }
+    .notice {
+      margin-top: 8px; padding: 6px 10px; border-radius: 4px; background: var(--warn-bg); color: var(--warn);
+      font-size: 12px; line-height: 18px;
+    }
+    .table-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 20px; }
+    table { width: 100%; min-width: 1180px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0 12px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; font-size: 13px; font-weight: 400; }
+    th {
+      height: 40px; background: var(--bg); color: #8a9099; text-align: left; position: sticky; top: 0; z-index: 2;
+    }
+    td { height: 48px; color: var(--text); }
+    tbody tr:hover td { background: #f7faff; }
+    .clip { display: inline-block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+    .clip-wide { max-width: 168px; }
+    .dash { color: #c0c4cc; }
+    .score.is-low { color: var(--low); }
+    .ops-th { position: sticky; top: 0; }
+    .ops-head { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+    .ops-th .menu { right: 0; left: auto; width: 180px; padding-bottom: 8px; }
+    .col-line { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; color: var(--text); }
+    .link { border: 0; background: none; color: var(--blue); font-size: 13px; padding: 0; }
+    .link:hover { color: var(--blue-hover); }
+    .empty { height: 180px; text-align: center; color: var(--text-3); }
+    .pager {
+      flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      padding: 10px 20px 16px; color: var(--text-2); font-size: 13px;
+    }
+    .pager button {
+      min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid #e6e6e6; background: #fff; border-radius: 4px; color: var(--text);
+    }
+    .pager button.is-on { border-color: var(--blue); color: var(--blue); }
+    .pager button:disabled { color: #ccc; cursor: not-allowed; }
+    .pager .gap { border: 0; min-width: 16px; background: transparent; }
+    .page-size { height: 28px; border: 1px solid #e6e6e6; border-radius: 4px; padding: 0 6px; color: var(--text); background: #fff; }
+    .mask { position: fixed; inset: 0; background: rgba(13, 13, 13, 0.35); z-index: 40; }
+    .drawer {
+      position: fixed; top: 0; right: 0; z-index: 41; width: 380px; height: 100%; background: #fff;
+      box-shadow: -8px 0 24px rgba(13, 13, 13, 0.08); display: flex; flex-direction: column;
+    }
+    .drawer header {
+      height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+      border-bottom: 1px solid var(--line-soft); font-size: 16px; font-weight: 600;
+    }
+    .drawer .drawer-body { padding: 16px 20px 28px; overflow: auto; }
+    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 12px; margin: 0; font-size: 13px; }
+    .kv dt { color: var(--text-3); }
+    .kv dd { margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { height: 24px; padding: 0 8px; border-radius: 4px; background: #f5f6f8; font-size: 12px; line-height: 24px; }
+    .chip.is-on { background: #e8f1ff; color: var(--blue); }
+    #selftest {
+      position: fixed; left: 8px; bottom: 8px; z-index: 50; max-height: 36vh; overflow: auto; margin: 0;
+      padding: 8px 10px; background: #111; color: #b6f5c2; font-size: 12px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <script>
+    var classes = [
+      { id: "c1", name: "26级大数据管理1班" },
+      { id: "c2", name: "26国贸(1)金融班" },
+      { id: "c3", name: "智能制造工程1班" },
+      { id: "c4", name: "26级会计(3)班" }
+    ];
+
+    var quizzes = [
+      { id: "q25", name: "WPS Office作业", publishAt: "2026-10-12 08:00:00", classIds: ["c1", "c2"] },
+      { id: "q1", name: "WPS Office演示文稿", publishAt: "2026-09-18 09:00:00", classIds: ["c1", "c4"] },
+      { id: "q2", name: "WPS Office电子表格", publishAt: "2026-10-08 14:30:00", classIds: ["c2", "c3"] },
+      { id: "q3", name: "WPS office文字处理-单元测验", publishAt: "2026-10-15 10:00:00", classIds: ["c1", "c2", "c4"] },
+      { id: "q4", name: "WPS office演示文稿-单元测验", publishAt: "2026-10-20 09:00:00", classIds: ["c3"] },
+      { id: "q0", name: "信息安全（未发放）", publishAt: "", classIds: [] }
+    ];
+
+    var exams = [
+      { id: "e1", name: "期中考试", publishAt: "2026-10-10 10:41:46", classIds: ["c1", "c2"] },
+      { id: "e2", name: "期末考试", publishAt: "2026-10-20 09:00:00", classIds: ["c3", "c4"] },
+      { id: "e3", name: "随堂练习", publishAt: "2026-09-28 15:00:00", classIds: ["c1"] },
+      { id: "e0", name: "补考（未发放）", publishAt: "", classIds: [] }
+    ];
+
+    var students = [
+      { id: "a1", name: "管理员业务账号", no: "", wps: "1607318345", classId: "c1" },
+      { id: "a2", name: "文静", no: "1615133589", wps: "1615133589", classId: "c1" },
+      { id: "a3", name: "宁亚元", no: "", wps: "1905672951", classId: "c1" },
+      { id: "a4", name: "朱建兴", no: "1615860756", wps: "1615860756", classId: "c1" },
+      { id: "a5", name: "宋占军", no: "1614902713", wps: "1614902713", classId: "c1" },
+      { id: "a6", name: "杨静节", no: "1615133586", wps: "1615133586", classId: "c1" },
+      { id: "a7", name: "陈思思", no: "1740954969", wps: "1740954969", classId: "c1" },
+      { id: "b1", name: "李明", no: "1622001101", wps: "1622001101", classId: "c2" },
+      { id: "b2", name: "周倩", no: "1622001102", wps: "1622001188", classId: "c2" },
+      { id: "b3", name: "吴迪", no: "1622001103", wps: "1622001103", classId: "c2" },
+      { id: "b4", name: "郑凯", no: "1622001104", wps: "1622001104", classId: "c2" },
+      { id: "d1", name: "孙悦", no: "1633002101", wps: "1633002101", classId: "c3" },
+      { id: "d2", name: "马琳", no: "1633002102", wps: "1633002190", classId: "c3" },
+      { id: "d3", name: "黄磊", no: "1633002103", wps: "1633002103", classId: "c3" },
+      { id: "e1", name: "何静", no: "1644003101", wps: "1644003101", classId: "c4" },
+      { id: "e2", name: "罗斌", no: "1644003102", wps: "1644003102", classId: "c4" },
+      { id: "e3", name: "谢芳", no: "1644003103", wps: "1644003186", classId: "c4" },
+      { id: "e4", name: "唐宇", no: "1644003104", wps: "1644003104", classId: "c4" }
+    ];
+
+    var presets = {
+      "a1|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:07:06", lastAt: "2026-10-19 15:10:18" },
+      "a2|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:11:24", lastAt: "2026-10-19 15:16:40" },
+      "a3|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:18:02", lastAt: "2026-10-19 15:21:33" },
+      "a4|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:22:10", lastAt: "2026-10-19 15:27:55" },
+      "a5|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:30:08", lastAt: "2026-10-19 15:34:19" },
+      "a6|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:36:42", lastAt: "2026-10-19 15:40:01" },
+      "a7|q25": { score: null, best: null, last: null, firstAt: "2026-10-19 15:41:27", lastAt: "2026-10-19 15:46:53" }
+    };
+
+    var COLUMNS = [
+      { key: "name", title: "姓名", lock: true, align: "left" },
+      { key: "no", title: "学号" },
+      { key: "wps", title: "WPSID" },
+      { key: "class", title: "所属班级" },
+      { key: "item", title: "" },
+      { key: "score", title: "成绩", align: "center" },
+      { key: "best", title: "最高分", align: "center" },
+      { key: "last", title: "最后一次分数", align: "center" },
+      { key: "firstAt", title: "首次作答时间" },
+      { key: "lastAt", title: "最后作答时间" },
+      { key: "ops", title: "操作", align: "right", lock: true }
+    ];
+
+    var FIELD_LABEL = { name: "姓名", no: "学号", wps: "WPSID" };
+
+    function firstClassId() {
+      return classes.length ? classes[0].id : "";
+    }
+    function firstItemId(items, classId) {
+      var found = items.filter(function (item) {
+        return item.classIds.indexOf(classId) !== -1;
+      })[0];
+      return found ? found.id : "";
+    }
+    function snapshotFilters(source) {
+      return {
+        itemIds: (source.itemIds || []).slice(),
+        classIds: asList(source.classIds).slice(),
+        studentId: source.studentId || "",
+        dateStart: source.dateStart || "",
+        dateEnd: source.dateEnd || ""
+      };
+    }
+    function createTabs() {
+      var classId = firstClassId();
+      var quizId = firstItemId(quizzes, classId);
+      var examId = firstItemId(exams, classId);
+      function tabState(itemId) {
+        var filters = { itemIds: itemId ? [itemId] : [], classIds: classId ? [classId] : [], studentId: "", field: "name", dateStart: "", dateEnd: "", page: 1, pageSize: 10 };
+        filters.applied = snapshotFilters(filters);
+        return filters;
+      }
+      return { quiz: tabState(quizId), exam: tabState(examId) };
+    }
+
+    var tab = "quiz";
+    var tabs = createTabs();
+    var notice = "";
+    var queryAlert = false;
+    var hiddenCols = {};
+    var state = { menu: null, menuQuery: "", detailKey: "" };
+    var composing = false;
+    var refocusSearch = null;
+    var tableScrollTop = 0;
+
+    function cur() { return tabs[tab]; }
+    function noun() { return tab === "quiz" ? "测验" : "考试"; }
+    function currentItems() { return tab === "quiz" ? quizzes : exams; }
+    function className(id) {
+      var found = classes.find(function (c) { return c.id === id; });
+      return found ? found.name : "";
+    }
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+      });
+    }
+    function hash(text) {
+      var h = 0;
+      for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+      return h;
+    }
+    function setNotice(text) { notice = text || ""; }
+    function clearNotice() { notice = ""; }
+
+    function asList(value) {
+      if (value == null || value === "" || value === "all") return [];
+      if (typeof value === "string") return [value];
+      return value;
+    }
+    function overlaps(left, right) {
+      var picked = asList(right);
+      if (!picked.length) return true;
+      return asList(left).some(function (id) { return picked.indexOf(id) !== -1; });
+    }
+    function itemsForClass(items, classIds) {
+      return items.filter(function (item) {
+        if (!item.classIds.length) return false;
+        return overlaps(item.classIds, classIds);
+      });
+    }
+
+    function classesForItems(classList, items, itemIds) {
+      var ids = {};
+      var picked = {};
+      (itemIds || []).forEach(function (id) { picked[id] = true; });
+      var hasPick = itemIds && itemIds.length;
+      items.forEach(function (item) {
+        if (!item.classIds.length) return;
+        if (hasPick && !picked[item.id]) return;
+        item.classIds.forEach(function (id) { ids[id] = true; });
+      });
+      return classList.filter(function (c) { return ids[c.id]; });
+    }
+
+    function reconcileAfterClassChange(itemIds, classIds, items) {
+      var source = itemIds || [];
+      var picked = asList(classIds).slice();
+      if (!picked.length) return { itemIds: source.slice(), classIds: [], removed: [] };
+      var removed = [];
+      var nextIds = [];
+      source.forEach(function (itemId) {
+        var item = items.find(function (i) { return i.id === itemId; });
+        if (item && overlaps(item.classIds, picked)) nextIds.push(itemId);
+        else if (item) removed.push(item);
+      });
+      return { itemIds: nextIds, classIds: picked, removed: removed };
+    }
+
+    function reconcileAfterItemsChange(itemIds, classIds, items) {
+      var source = (itemIds || []).slice();
+      var picked = asList(classIds).slice();
+      if (!source.length || !picked.length) return { itemIds: source, classIds: picked, removedClasses: [] };
+      var allowed = {};
+      classesForItems(classes, items, source).forEach(function (c) { allowed[c.id] = true; });
+      var nextClasses = [];
+      var removedClasses = [];
+      picked.forEach(function (id) {
+        if (allowed[id]) nextClasses.push(id);
+        else {
+          var found = classes.find(function (c) { return c.id === id; });
+          if (found) removedClasses.push(found);
+        }
+      });
+      return { itemIds: source, classIds: nextClasses, removedClasses: removedClasses };
+    }
+
+    function buildRows(items, studentList, classList, itemIds, classIds, getAttempt) {
+      var rows = [];
+      var picked = {};
+      var classPick = asList(classIds);
+      (itemIds || []).forEach(function (id) { picked[id] = true; });
+      var hasPick = itemIds && itemIds.length;
+      if (!hasPick && !classPick.length) return rows;
+      itemsForClass(items, classPick).forEach(function (item) {
+        if (hasPick && !picked[item.id]) return;
+        item.classIds.forEach(function (cid) {
+          if (classPick.length && classPick.indexOf(cid) === -1) return;
+          var klass = classList.find(function (c) { return c.id === cid; });
+          studentList.forEach(function (student) {
+            if (student.classId !== cid) return;
+            rows.push({
+              student: student,
+              className: klass ? klass.name : "",
+              item: item,
+              attempt: getAttempt(student.id, item.id)
+            });
+          });
+        });
+      });
+      return rows;
+    }
+
+    function applyFilters(rows, filters) {
+      return rows.filter(function (row) {
+        if (filters.studentId && row.student.id !== filters.studentId) return false;
+        var day = (row.item.publishAt || "").slice(0, 10);
+        if (filters.dateStart && day < filters.dateStart) return false;
+        if (filters.dateEnd && day > filters.dateEnd) return false;
+        return true;
+      });
+    }
+
+    function generatedAttempt(studentId, itemId) {
+      var key = studentId + "|" + itemId;
+      if (presets[key]) return presets[key];
+      var item = quizzes.concat(exams).find(function (i) { return i.id === itemId; });
+      var publishAt = item && item.publishAt ? item.publishAt : "2026-10-01 00:00:00";
+      var n = hash(key);
+      var mode = n % 7;
+      if (mode === 0) return null;
+      var day = publishAt.slice(0, 10);
+      var hh = 8 + (n % 10);
+      var mm = n % 60;
+      var pad = function (num) { return (num < 10 ? "0" : "") + num; };
+      var firstAt = day + " " + pad(hh) + ":" + pad(mm) + ":06";
+      var lastAt = day + " " + pad(hh) + ":" + pad((mm + 4) % 60) + ":18";
+      if (mode === 1) return { score: null, best: null, last: null, firstAt: firstAt, lastAt: lastAt };
+      var last = 48 + (n % 53);
+      var best = Math.min(100, last + (n % 9));
+      return { score: best, best: best, last: last, firstAt: firstAt, lastAt: lastAt };
+    }
+
+    function viewAttempt(attempt) {
+      var dash = function (value) {
+        return value === null || value === undefined || value === "" ? "-" : String(value);
+      };
+      if (!attempt) return { score: "-", best: "-", last: "-", firstAt: "-", lastAt: "-", scoreNum: null };
+      return {
+        score: dash(attempt.score),
+        best: dash(attempt.best),
+        last: dash(attempt.last),
+        firstAt: dash(attempt.firstAt),
+        lastAt: dash(attempt.lastAt),
+        scoreNum: typeof attempt.score === "number" ? attempt.score : null
+      };
+    }
+
+    function dateInvalid() {
+      var t = cur();
+      return !!(t.dateStart && t.dateEnd && t.dateStart > t.dateEnd);
+    }
+
+    function scopeRows() {
+      var t = cur();
+      return buildRows(currentItems(), students, classes, t.itemIds, t.classIds, generatedAttempt);
+    }
+
+    function currentRows() {
+      var applied = cur().applied || { itemIds: [], classIds: [], studentId: "", dateStart: "", dateEnd: "" };
+      var rows = buildRows(currentItems(), students, classes, applied.itemIds, applied.classIds, generatedAttempt);
+      var bad = applied.dateStart && applied.dateEnd && applied.dateStart > applied.dateEnd;
+      return applyFilters(rows, {
+        studentId: applied.studentId,
+        dateStart: bad ? "" : applied.dateStart,
+        dateEnd: bad ? "" : applied.dateEnd
+      });
+    }
+
+    function ensurePair() {
+      var t = cur();
+      var items = currentItems();
+      var published = {};
+      items.forEach(function (item) {
+        if (item.classIds.length) published[item.id] = true;
+      });
+      t.itemIds = (t.itemIds || []).filter(function (id) { return published[id]; });
+      var known = {};
+      classesForItems(classes, items, []).forEach(function (c) { known[c.id] = true; });
+      t.classIds = asList(t.classIds).filter(function (id) { return known[id]; });
+      var next = reconcileAfterClassChange(t.itemIds, t.classIds, items);
+      t.itemIds = next.itemIds;
+      t.classIds = next.classIds;
+    }
+
+    function ensureStudent() {
+      var t = cur();
+      if (!t.studentId) return;
+      var exists = scopeRows().some(function (row) { return row.student.id === t.studentId; });
+      if (!exists) t.studentId = "";
+    }
+
+    function syncStudent(note) {
+      var t = cur();
+      if (!t.studentId) return note || "";
+      var exists = scopeRows().some(function (row) { return row.student.id === t.studentId; });
+      if (exists) return note || "";
+      var student = students.find(function (s) { return s.id === t.studentId; });
+      t.studentId = "";
+      var extra = "学生「" + (student ? student.name : "") + "」不在新的查询范围内，已清空。";
+      return note ? note + extra : extra;
+    }
+
+    function selectedItems() {
+      var map = {};
+      currentItems().forEach(function (item) { map[item.id] = item; });
+      return (cur().itemIds || []).map(function (id) { return map[id]; }).filter(Boolean);
+    }
+    function joinNames(list) {
+      if (list.length <= 2) return list.join("、");
+      return list[0] + " 等 " + list.length + " 个";
+    }
+
+    function visibleColumns() {
+      return COLUMNS.filter(function (col) { return col.lock || !hiddenCols[col.key]; });
+    }
+
+    function svg(path, size) {
+      var s = size || 16;
+      return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + "</svg>";
+    }
+    var iconBack = svg('<path d="M15 6l-6 6 6 6"/>', 18);
+    var iconGrid = svg('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>', 16);
+    var iconCaret = svg('<path d="M6 9l6 6 6-6"/>', 14);
+    var iconCheck = svg('<path d="M5 12l5 5L20 7"/>', 14);
+    var iconDownload = svg('<path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/>', 14);
+    var iconSliders = svg('<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="17" r="2" fill="#fff"/>', 14);
+    var NAV = [
+      ["课程介绍", svg('<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/>')],
+      ["课程学习", svg('<circle cx="12" cy="12" r="8"/><path d="M10 9l6 3-6 3z"/>')],
+      ["实训测验", svg('<path d="M5 19l2-6L16 4l4 4L11 17z"/><path d="M13 6l4 4"/>')],
+      ["在线考试", svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>')],
+      ["监考管理", svg('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')],
+      ["学习统计", svg('<path d="M5 19V10M12 19V5M19 19v-7"/>')],
+      ["成绩管理", svg('<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>')],
+      ["课程班级", svg('<circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2"/><path d="M4 19c1-3 3-4 5-4s4 1 5 4M14 19c.4-2 1.6-3 3-3 1 0 2 .4 3 2"/>')]
+    ];
+
+    function studentPrimary(student, field) {
+      if (field === "no") return student.no || "-";
+      if (field === "wps") return student.wps || "-";
+      return student.name;
+    }
+    function studentSecondary(student, field) {
+      if (field === "name") return (student.no || "无学号") + " · " + student.wps;
+      return student.name;
+    }
+    function studentsInScope() {
+      var seen = {};
+      var list = [];
+      scopeRows().forEach(function (row) {
+        if (seen[row.student.id]) return;
+        seen[row.student.id] = true;
+        list.push(row.student);
+      });
+      return list;
+    }
+    function matchQuery(text) {
+      var q = state.menuQuery.trim().toLowerCase();
+      if (!q) return true;
+      return String(text).toLowerCase().indexOf(q) !== -1;
+    }
+
+    function itemFoot() {
+      var classIds = asList(cur().classIds);
+      var all = itemsForClass(currentItems(), []);
+      var visible = itemsForClass(currentItems(), classIds);
+      var hidden = all.length - visible.length;
+      if (classIds.length) {
+        return {
+          text: "可多选。已按所选班级带出 " + visible.length + " 个" + noun() + (hidden ? "，其余 " + hidden + " 个未发放到这些班级" : ""),
+          hidden: hidden,
+          action: "widen-items",
+          label: "清空班级，查看已发放" + noun()
+        };
+      }
+      return { text: "可多选。勾选后，班级只带出这些" + noun() + "已发布的班级。未发放的不出现", hidden: 0 };
+    }
+    function classFoot() {
+      var itemIds = cur().itemIds || [];
+      var all = classesForItems(classes, currentItems(), []);
+      var visible = classesForItems(classes, currentItems(), itemIds);
+      var hidden = all.length - visible.length;
+      var picked = selectedItems();
+      if (picked.length) {
+        return {
+          text: "可多选。已按所选" + noun() + "带出 " + visible.length + " 个发布班级" + (hidden ? "，已隐藏 " + hidden + " 个" : "") + "。多个" + noun() + "取班级并集",
+          hidden: 0
+        };
+      }
+      return { text: "可多选。选定后，" + noun() + "只带出发放到这些班级的" + noun(), hidden: 0 };
+    }
+
+    function menuFoot(foot) {
+      return '<div class="menu-foot"><p>' + esc(foot.text) + "</p>" +
+        (foot.hidden ? '<button type="button" class="menu-widen" data-action="' + foot.action + '">' + esc(foot.label) + "</button>" : "") +
+        "</div>";
+    }
+    function optionHtml(action, id, main, sub, on, mode) {
+      mode = mode || "mark";
+      var left = "";
+      if (mode === "check") left = '<span class="box' + (on ? " is-on" : "") + '"></span>';
+      if (mode === "radio") left = '<span class="radio' + (on ? " is-on" : "") + '"></span>';
+      var right = mode === "mark" && on ? '<span class="check">' + iconCheck + "</span>" : "";
+      var cls = "menu-option" + (on ? " is-on" : "") + (mode === "check" ? " is-check" : "") + (mode === "radio" ? " is-radio" : "");
+      return '<button type="button" class="' + cls + '" data-action="' + action + '" data-id="' + esc(id) + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
+        left +
+        '<span class="opt-body"><span class="opt-main">' + esc(main) + "</span>" +
+        (sub ? '<span class="opt-sub">' + esc(sub) + "</span>" : "") +
+        "</span>" + right + "</button>";
+    }
+    function searchBox(placeholder) {
+      return '<div class="menu-search-wrap"><input class="menu-search" placeholder="' + esc(placeholder) + '" value="' + esc(state.menuQuery) + '" autocomplete="off" /></div>';
+    }
+
+    function itemMenuHtml() {
+      var t = cur();
+      var picked = {};
+      (t.itemIds || []).forEach(function (id) { picked[id] = true; });
+      var classIds = asList(t.classIds);
+      var list = itemsForClass(currentItems(), classIds).filter(function (item) { return matchQuery(item.name); });
+      var body = list.length ? list.map(function (item) {
+        var covered = classIds.length ? item.classIds.filter(function (id) { return classIds.indexOf(id) !== -1; }) : item.classIds;
+        var sub = classIds.length ? "发放到 " + covered.map(className).join("、") : "已发放至 " + item.classIds.map(className).join("、");
+        return optionHtml("toggle-item", item.id, item.name, sub, !!picked[item.id], "check");
+      }).join("") : '<div class="menu-empty">' + (state.menuQuery ? "没有匹配的" + noun() : "所选班级还没有已发放的" + noun()) + "</div>";
+      return '<div class="menu" role="listbox" aria-multiselectable="true">' + searchBox("请搜索" + noun()) + '<div class="menu-list">' + body + "</div>" + menuFoot(itemFoot()) + "</div>";
+    }
+    function classMenuHtml() {
+      var t = cur();
+      var selected = {};
+      asList(t.classIds).forEach(function (id) { selected[id] = true; });
+      var list = classesForItems(classes, currentItems(), t.itemIds).filter(function (c) { return matchQuery(c.name); });
+      var picked = t.itemIds || [];
+      var body = list.length ? list.map(function (c) {
+          var published = currentItems().filter(function (item) { return item.classIds.indexOf(c.id) !== -1; });
+          var hit = published.filter(function (item) { return !picked.length || picked.indexOf(item.id) !== -1; });
+          var sub = !picked.length
+            ? "已发放 " + published.length + " 个" + noun()
+            : picked.length === 1
+              ? "已发布该" + noun()
+              : "覆盖 " + hit.length + " / " + picked.length + " 个所选" + noun();
+          return optionHtml("toggle-class", c.id, c.name, sub, !!selected[c.id], "check");
+        }).join("") : '<div class="menu-empty">' + (state.menuQuery ? "没有匹配的班级" : "没有可选择的班级") + "</div>";
+      return '<div class="menu" role="listbox" aria-multiselectable="true">' + searchBox("请搜索班级") + '<div class="menu-list">' + body + "</div>" + menuFoot(classFoot()) + "</div>";
+    }
+    function fieldMenuHtml() {
+      var t = cur();
+      var body = ["name", "no", "wps"].map(function (key) {
+        return optionHtml("pick-field", key, FIELD_LABEL[key], "", t.field === key);
+      }).join("");
+      return '<div class="menu menu-sm" role="listbox"><div class="menu-list">' + body + "</div></div>";
+    }
+    function studentMenuHtml() {
+      var t = cur();
+      var list = studentsInScope().filter(function (s) {
+        return matchQuery(s.name) || matchQuery(s.no) || matchQuery(s.wps);
+      });
+      var body = list.length ? list.map(function (s) {
+        return optionHtml("pick-student", s.id, studentPrimary(s, t.field), studentSecondary(s, t.field), s.id === t.studentId);
+      }).join("") : '<div class="menu-empty">' + (state.menuQuery ? "没有匹配的学生" : "当前范围内没有学生") + "</div>";
+      return '<div class="menu" role="listbox">' + searchBox("搜索学生") + '<div class="menu-list">' + body + "</div>" +
+        '<div class="menu-foot"><p>只列出当前' + noun() + "和班级范围内的学生</p></div></div>";
+    }
+    function colsMenuHtml() {
+      var lines = COLUMNS.filter(function (col) { return !col.lock; }).map(function (col) {
+        var title = col.key === "item" ? noun() + "名称" : col.title;
+        var checked = hiddenCols[col.key] ? "" : " checked";
+        return '<label class="col-line"><input type="checkbox" class="col-check" data-col="' + col.key + '"' + checked + " />" + esc(title) + "</label>";
+      }).join("");
+      return '<div class="menu">' + lines + "</div>";
+    }
+
+    function tagValueHtml(list, removeAction) {
+      var first = list[0];
+      var more = list.length - 1;
+      var rest = list.slice(1).map(function (item) { return item.name; }).join("、");
+      var html = '<span class="tag" title="' + esc(first.name) + '"><span class="tag-text">' + esc(first.name) + "</span>" +
+        '<button type="button" class="tag-x" data-action="' + removeAction + '" data-id="' + esc(first.id) + '" aria-label="取消' + esc(first.name) + '">×</button></span>';
+      if (more > 0) html += '<span class="tag more" title="' + esc(rest) + '">+' + more + "</span>";
+      return html;
+    }
+    function itemValueHtml() {
+      var picked = selectedItems();
+      if (!picked.length) return "";
+      return tagValueHtml(picked, "remove-item");
+    }
+    function classValueHtml() {
+      var picked = asList(cur().classIds).map(function (id) {
+        return classes.find(function (c) { return c.id === id; });
+      }).filter(Boolean);
+      if (!picked.length) return '<span class="placeholder">请选择</span>';
+      return tagValueHtml(picked, "remove-class");
+    }
+    function studentValueHtml() {
+      var t = cur();
+      if (!t.studentId) return '<span class="placeholder">请搜索学生</span>';
+      var student = students.find(function (s) { return s.id === t.studentId; });
+      if (!student) return '<span class="placeholder">请搜索学生</span>';
+      var text = studentPrimary(student, t.field);
+      return '<span class="text" title="' + esc(text) + '">' + esc(text) + "</span>" +
+        '<button type="button" class="value-x" data-action="clear-student" aria-label="清除学生">×</button>';
+    }
+
+    function scoreHtml(text, num) {
+      if (num === null || num === undefined) return '<span class="dash">-</span>';
+      return '<span class="score' + (num < 60 ? " is-low" : "") + '">' + esc(text) + "</span>";
+    }
+    function cellHtml(col, row) {
+      var student = row.student;
+      var attempt = viewAttempt(row.attempt);
+      var align = col.align ? ' style="text-align:' + col.align + '"' : "";
+      var inner = "";
+      if (col.key === "name") inner = '<span class="clip" title="' + esc(student.name) + '">' + esc(student.name) + "</span>";
+      else if (col.key === "no") inner = esc(student.no || "-");
+      else if (col.key === "wps") inner = esc(student.wps || "-");
+      else if (col.key === "class") inner = '<span class="clip" title="' + esc(row.className) + '">' + esc(row.className) + "</span>";
+      else if (col.key === "item") inner = '<span class="clip clip-wide" title="' + esc(row.item.name) + '">' + esc(row.item.name) + "</span>";
+      else if (col.key === "score") inner = scoreHtml(attempt.score, attempt.scoreNum);
+      else if (col.key === "best") inner = attempt.best === "-" ? '<span class="dash">-</span>' : esc(attempt.best);
+      else if (col.key === "last") inner = attempt.last === "-" ? '<span class="dash">-</span>' : esc(attempt.last);
+      else if (col.key === "firstAt") inner = attempt.firstAt === "-" ? '<span class="dash">-</span>' : esc(attempt.firstAt);
+      else if (col.key === "lastAt") inner = attempt.lastAt === "-" ? '<span class="dash">-</span>' : esc(attempt.lastAt);
+      else if (col.key === "ops") inner = '<button type="button" class="link" data-action="detail" data-key="' + esc(student.id + "|" + row.item.id) + '">详情</button>';
+      return "<td" + align + ">" + inner + "</td>";
+    }
+    function headHtml(col) {
+      var title = col.key === "item" ? noun() + "名称" : col.title;
+      var align = col.align ? ' style="text-align:' + col.align + '"' : "";
+      if (col.key !== "ops") return "<th" + align + ">" + esc(title) + "</th>";
+      return '<th class="ops-th"' + align + '><div class="ops-head"><span>' + esc(title) + "</span>" +
+        '<button type="button" class="ghost-icon" data-action="toggle-menu" data-menu="cols" aria-label="设置列">' + iconSliders + "</button></div>" +
+        (state.menu === "cols" ? colsMenuHtml() : "") + "</th>";
+    }
+
+    function pagerHtml(total, page, pages) {
+      var html = '<div class="pager"><span>共 ' + total + " 条</span>";
+      html += '<button type="button" data-action="page" data-delta="-1"' + (page <= 1 ? " disabled" : "") + ' aria-label="上一页">‹</button>';
+      var list = pageList(page, pages);
+      list.forEach(function (item) {
+        if (item === "...") html += '<button type="button" class="gap" disabled>…</button>';
+        else html += '<button type="button" data-action="page" data-page="' + item + '"' + (item === page ? ' class="is-on"' : "") + ">" + item + "</button>";
+      });
+      html += '<button type="button" data-action="page" data-delta="1"' + (page >= pages ? " disabled" : "") + ' aria-label="下一页">›</button>';
+      html += '<select class="page-size" id="pageSize" aria-label="每页条数">' +
+        [10, 20, 50].map(function (size) {
+          return '<option value="' + size + '"' + (size === cur().pageSize ? " selected" : "") + ">" + size + " 条/页</option>";
+        }).join("") + "</select></div>";
+      return html;
+    }
+    function pageList(page, pages) {
+      if (pages <= 7) {
+        var all = [];
+        for (var i = 1; i <= pages; i++) all.push(i);
+        return all;
+      }
+      var raw = [1, pages, page - 1, page, page + 1].filter(function (n, idx, arr) {
+        return n >= 1 && n <= pages && arr.indexOf(n) === idx;
+      }).sort(function (a, b) { return a - b; });
+      var out = [];
+      raw.forEach(function (n, idx) {
+        if (idx && n - raw[idx - 1] > 1) out.push("...");
+        out.push(n);
+      });
+      return out;
+    }
+
+    function detailHtml() {
+      if (!state.detailKey) return "";
+      var row = currentRows().find(function (item) { return item.student.id + "|" + item.item.id === state.detailKey; });
+      if (!row) return "";
+      var attempt = viewAttempt(row.attempt);
+      var chips = row.item.classIds.map(function (id) {
+        return '<span class="chip' + (id === row.student.classId ? " is-on" : "") + '">' + esc(className(id)) + "</span>";
+      }).join("");
+      var n = noun();
+      return '<div class="mask" data-action="close-detail"></div>' +
+        '<aside class="drawer" role="dialog" aria-label="作答详情"><header><span>作答详情</span>' +
+        '<button type="button" class="icon-btn" data-action="close-detail" aria-label="关闭">×</button></header>' +
+        '<div class="drawer-body"><dl class="kv">' +
+        kv("姓名", row.student.name) + kv("学号", row.student.no || "-") + kv("WPSID", row.student.wps || "-") +
+        kv("所属班级", row.className) + kv(n + "名称", row.item.name) + kv("发放时间", row.item.publishAt || "-") +
+        kv("成绩", attempt.score) + kv("最高分", attempt.best) + kv("最后一次分数", attempt.last) +
+        kv("首次作答时间", attempt.firstAt) + kv("最后作答时间", attempt.lastAt) +
+        '<dt>发布班级</dt><dd><div class="chips">' + chips + "</div></dd></dl></div></aside>";
+    }
+    function kv(label, value) {
+      return "<dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd>";
+    }
+
+    function render() {
+      var scroller = document.querySelector(".table-scroll");
+      if (scroller) tableScrollTop = scroller.scrollTop;
+      ensurePair();
+      ensureStudent();
+      var rows = currentRows();
+      var t = cur();
+      var pages = Math.max(1, Math.ceil(rows.length / t.pageSize) || 1);
+      if (t.page > pages) t.page = pages;
+      if (t.page < 1) t.page = 1;
+      var pageRows = rows.slice((t.page - 1) * t.pageSize, t.page * t.pageSize);
+      var cols = visibleColumns();
+      if (state.detailKey && !currentRows().some(function (row) { return row.student.id + "|" + row.item.id === state.detailKey; })) {
+        state.detailKey = "";
+      }
+      var nav = NAV.map(function (item) {
+        var on = item[0] === "成绩管理";
+        return '<div class="nav-item' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ">" + item[1] + "<span>" + item[0] + "</span></div>";
+      }).join("");
+      var field = function (name, cls, control, menu) {
+        return '<div class="field ' + cls + (state.menu === name ? " is-open" : "") + '">' + control + (state.menu === name ? menu : "") + "</div>";
+      };
+      var fieldBad = queryAlert ? " is-bad" : "";
+      var filters = '<div class="filters"><div class="filters-main">' +
+        field("class", "field-class" + fieldBad, '<div class="select" data-action="toggle-menu" data-menu="class" tabindex="0" role="combobox" aria-expanded="' + (state.menu === "class") + '" aria-invalid="' + (queryAlert ? "true" : "false") + '" aria-label="选择班级，可多选"><span class="select-label">选择班级</span><span class="select-value" data-role="class-value">' + classValueHtml() + '</span><span class="caret">' + iconCaret + "</span></div>", classMenuHtml()) +
+        field("item", "field-item" + fieldBad, '<div class="select" data-action="toggle-menu" data-menu="item" tabindex="0" role="combobox" aria-expanded="' + (state.menu === "item") + '" aria-invalid="' + (queryAlert ? "true" : "false") + '" aria-label="' + noun() + '名称，可多选"><span class="select-label">' + noun() + '名称</span><span class="select-value" data-role="item-value">' + itemValueHtml() + '</span><span class="caret">' + iconCaret + "</span></div>", itemMenuHtml()) +
+        field("field", "field-key", '<div class="select" data-action="toggle-menu" data-menu="field" tabindex="0" role="combobox" aria-label="搜索字段"><span class="select-value"><span class="text">' + FIELD_LABEL[t.field] + '</span></span><span class="caret">' + iconCaret + "</span></div>", fieldMenuHtml()) +
+        field("student", "field-student", '<div class="select" data-action="toggle-menu" data-menu="student" tabindex="0" role="combobox" aria-label="搜索学生"><span class="select-value">' + studentValueHtml() + '</span><span class="caret">' + iconCaret + "</span></div>", studentMenuHtml()) +
+        '<div class="date-range' + (dateInvalid() ? " is-bad" : "") + '">' +
+          '<label class="date-field' + (t.dateStart ? "" : " is-empty") + '"><span>发布开始时间</span><input type="date" id="dateStart" aria-label="发布开始时间" value="' + esc(t.dateStart) + '" /></label>' +
+          '<span class="sep">-</span>' +
+          '<label class="date-field' + (t.dateEnd ? "" : " is-empty") + '"><span>发布结束时间</span><input type="date" id="dateEnd" aria-label="发布结束时间" value="' + esc(t.dateEnd) + '" /></label>' +
+        "</div>" +
+        '<button type="button" class="btn btn-primary" data-action="query">查询</button>' +
+        '<button type="button" class="btn-text" data-action="reset">重置</button>' +
+        "</div><div class=\"filters-side\">" +
+        '<div class="field' + (state.menu === "more" ? " is-open" : "") + '"><button type="button" class="more-btn" data-action="toggle-menu" data-menu="more" aria-label="更多">···</button>' +
+        (state.menu === "more" ? '<div class="menu menu-right"><button type="button" class="menu-option" data-action="refresh"><span class="opt-main">刷新</span></button></div>' : "") +
+        "</div>" +
+        '<button type="button" class="btn" data-action="export">' + iconDownload + "导出成绩</button></div></div>";
+
+      var table = pageRows.length
+        ? pageRows.map(function (row) { return "<tr>" + cols.map(function (col) { return cellHtml(col, row); }).join("") + "</tr>"; }).join("")
+        : '<tr><td class="empty" colspan="' + cols.length + '">当前范围内没有成绩</td></tr>';
+
+      document.getElementById("app").innerHTML =
+        '<header class="topbar"><div class="topbar-course"><button type="button" class="icon-btn" aria-label="返回">' + iconBack + "</button>" +
+        '<span class="course-name">信息技术基础</span><button type="button" class="icon-btn" aria-label="课程应用">' + iconGrid + "</button></div>" +
+        '<h1 class="topbar-title">成绩管理</h1></header><div class="body"><aside class="sider"><div class="cover"><span>信息技术基础</span></div><nav class="nav">' + nav + "</nav></aside>" +
+        '<main class="main"><div class="tabs" role="tablist">' +
+        '<button type="button" class="tab' + (tab === "exam" ? " is-on" : "") + '" data-action="tab" data-tab="exam" role="tab">考试成绩</button>' +
+        '<button type="button" class="tab' + (tab === "quiz" ? " is-on" : "") + '" data-action="tab" data-tab="quiz" role="tab">测验成绩</button>' +
+        '</div><div class="filters-wrap">' + filters +
+        (queryAlert ? '<p class="field-error query-error" role="alert">' + esc(selectionNote()) + "</p>" : "") +
+        (notice ? '<div class="notice" role="status">' + esc(notice) + "</div>" : "") +
+        "</div>" +
+        '<div class="table-scroll"><table><thead><tr>' + cols.map(headHtml).join("") + "</tr></thead><tbody>" + table + "</tbody></table></div>" +
+        pagerHtml(rows.length, t.page, pages) + "</main></div>" + detailHtml();
+
+      var nextScroller = document.querySelector(".table-scroll");
+      if (nextScroller) nextScroller.scrollTop = tableScrollTop;
+      if (refocusSearch !== null) {
+        var input = document.querySelector(".menu-search");
+        if (input) {
+          input.focus();
+          var pos = refocusSearch;
+          input.setSelectionRange(pos, pos);
+        }
+        refocusSearch = null;
+      }
+    }
+
+    function rememberSearch(menuName) {
+      var input = document.querySelector(".menu-search");
+      if (state.menu === menuName && input) refocusSearch = input.selectionStart || 0;
+    }
+    function applyItemIds(nextIds, note) {
+      var t = cur();
+      var next = reconcileAfterItemsChange(nextIds, t.classIds, currentItems());
+      t.itemIds = next.itemIds;
+      t.classIds = next.classIds;
+      if (next.removedClasses.length) {
+        var extra = "「" + next.removedClasses.map(function (c) { return c.name; }).join("」「") + "」不在所选" + noun() + "的发布班级里，已取消。";
+        note = note ? note + extra : extra;
+      }
+      if (hasQuerySelection()) queryAlert = false;
+      note = syncStudent(note);
+      if (note) setNotice(note);
+      else clearNotice();
+      rememberSearch("item");
+      render();
+    }
+    function selectionNote() {
+      return "请至少选择一个班级或" + noun();
+    }
+    function hasQuerySelection() {
+      var t = cur();
+      return !!((t.itemIds && t.itemIds.length) || asList(t.classIds).length);
+    }
+    function toggleItem(id) {
+      var t = cur();
+      var items = currentItems();
+      var item = items.find(function (i) { return i.id === id; });
+      if (!item || !item.classIds.length) return;
+      if (asList(t.classIds).length && !overlaps(item.classIds, t.classIds)) return;
+      var nextIds = t.itemIds.slice();
+      var index = nextIds.indexOf(id);
+      if (index === -1) nextIds.push(id);
+      else nextIds.splice(index, 1);
+      applyItemIds(nextIds, "");
+    }
+    function removeItem(id) {
+      var t = cur();
+      if (t.itemIds.indexOf(id) === -1) return;
+      applyItemIds(t.itemIds.filter(function (itemId) { return itemId !== id; }), "");
+    }
+    function applyClassIds(nextIds, note) {
+      var t = cur();
+      var items = currentItems();
+      var allowed = {};
+      classesForItems(classes, items, t.itemIds).forEach(function (c) { allowed[c.id] = true; });
+      nextIds = asList(nextIds).filter(function (id) { return allowed[id]; });
+      var next = reconcileAfterClassChange(t.itemIds, nextIds, items);
+      if (next.removed.length && next.itemIds.length) {
+        note = "「" + next.removed.map(function (item) { return item.name; }).join("」「") + "」未发放到所选班级，已取消；仍查询「" +
+          next.itemIds.map(function (itemId) {
+            var found = items.find(function (item) { return item.id === itemId; });
+            return found ? found.name : itemId;
+          }).join("」「") + "」。";
+      } else if (next.removed.length) {
+        note = "「" + next.removed.map(function (item) { return item.name; }).join("」「") + "」未发放到所选班级，已取消，并查询这些班级已发放的" + noun() + "。";
+      }
+      t.itemIds = next.itemIds;
+      t.classIds = next.classIds;
+      if (hasQuerySelection()) queryAlert = false;
+      note = syncStudent(note);
+      if (note) setNotice(note);
+      else clearNotice();
+      rememberSearch("class");
+      render();
+    }
+    function toggleClass(id) {
+      var t = cur();
+      if (!classesForItems(classes, currentItems(), t.itemIds).some(function (c) { return c.id === id; })) return;
+      var nextIds = asList(t.classIds).slice();
+      var index = nextIds.indexOf(id);
+      if (index === -1) nextIds.push(id);
+      else nextIds.splice(index, 1);
+      applyClassIds(nextIds, "");
+    }
+    function removeClass(id) {
+      var t = cur();
+      if (asList(t.classIds).indexOf(id) === -1) return;
+      applyClassIds(asList(t.classIds).filter(function (classId) { return classId !== id; }), "");
+    }
+    function pickField(field) {
+      if (!FIELD_LABEL[field]) return;
+      cur().field = field;
+      state.menu = null;
+      state.menuQuery = "";
+      render();
+    }
+    function pickStudent(id) {
+      cur().studentId = id || "";
+      cur().page = 1;
+      state.menu = null;
+      render();
+    }
+    function widenItems() {
+      cur().classIds = [];
+      cur().page = 1;
+      state.menu = "item";
+      state.menuQuery = "";
+      setNotice(syncStudent("已清空班级，可选择课程内已发放的" + noun() + "。"));
+      render();
+    }
+    function widenClasses() {
+      state.menu = "class";
+      render();
+    }
+    function toggleMenu(name) {
+      if (state.menu === name) state.menu = null;
+      else {
+        state.menu = name;
+        state.menuQuery = "";
+      }
+      render();
+    }
+    function switchTab(next) {
+      if (next !== "quiz" && next !== "exam") return;
+      if (tab === next) return;
+      tab = next;
+      state.menu = null;
+      state.menuQuery = "";
+      state.detailKey = "";
+      queryAlert = false;
+      clearNotice();
+      render();
+    }
+    function query() {
+      state.menu = null;
+      var t = cur();
+      if (!hasQuerySelection()) {
+        queryAlert = true;
+        t.applied = snapshotFilters({ itemIds: [], classIds: [], studentId: "", dateStart: "", dateEnd: "" });
+        t.page = 1;
+        if (notice === "发布开始时间不能晚于结束时间") clearNotice();
+      } else if (dateInvalid()) {
+        queryAlert = false;
+        setNotice("发布开始时间不能晚于结束时间");
+      } else {
+        queryAlert = false;
+        if (notice === "发布开始时间不能晚于结束时间") clearNotice();
+        t.applied = snapshotFilters(t);
+        t.page = 1;
+      }
+      render();
+    }
+    function resetFilters() {
+      var size = cur().pageSize;
+      var classId = firstClassId();
+      var itemIds = (cur().itemIds || []).filter(function (id) {
+        var item = currentItems().find(function (i) { return i.id === id; });
+        return item && item.classIds.indexOf(classId) !== -1;
+      });
+      if (!itemIds.length) {
+        var firstId = firstItemId(currentItems(), classId);
+        if (firstId) itemIds = [firstId];
+      }
+      tabs[tab] = { itemIds: itemIds, classIds: classId ? [classId] : [], studentId: "", field: "name", dateStart: "", dateEnd: "", page: 1, pageSize: size };
+      tabs[tab].applied = snapshotFilters(tabs[tab]);
+      state.menu = null;
+      state.menuQuery = "";
+      state.detailKey = "";
+      queryAlert = false;
+      setNotice(itemIds.length ? "已重置，并选中第一个班级「" + className(classId) + "」。" : selectionNote());
+      render();
+    }
+    function onDate(which, value) {
+      cur()[which] = value;
+      if (dateInvalid()) setNotice("发布开始时间不能晚于结束时间");
+      else if (notice === "发布开始时间不能晚于结束时间") clearNotice();
+      render();
+    }
+    function goPage(page) {
+      var total = currentRows().length;
+      var pages = Math.max(1, Math.ceil(total / cur().pageSize) || 1);
+      cur().page = Math.min(pages, Math.max(1, page));
+      state.menu = null;
+      tableScrollTop = 0;
+      render();
+    }
+    function exportCsv() {
+      var rows = currentRows();
+      if (!rows.length) {
+        setNotice("当前没有可导出的成绩");
+        render();
+        return;
+      }
+      var n = noun();
+      var headers = ["姓名", "学号", "WPSID", "所属班级", n + "名称", "成绩", "最高分", "最后一次分数", "首次作答时间", "最后作答时间", "发放时间"];
+      var lines = [headers.join(",")];
+      rows.forEach(function (row) {
+        var attempt = viewAttempt(row.attempt);
+        var cols = [row.student.name, row.student.no || "-", row.student.wps, row.className, row.item.name, attempt.score, attempt.best, attempt.last, attempt.firstAt, attempt.lastAt, row.item.publishAt || "-"];
+        lines.push(cols.map(function (value) {
+          var text = String(value);
+          return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        }).join(","));
+      });
+      var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "信息技术基础-" + n + "成绩.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+      setNotice("已导出 " + rows.length + " 条成绩");
+      state.menu = null;
+      render();
+    }
+    function openDetail(key) {
+      state.detailKey = key;
+      state.menu = null;
+      render();
+    }
+    function closeDetail() {
+      state.detailKey = "";
+      render();
+    }
+    function refresh() {
+      state.menu = null;
+      if (!notice) setNotice("已按当前" + noun() + "和班级重新查询");
+      render();
+    }
+
+    function handle(el) {
+      if (!el || el.disabled) return;
+      var action = el.dataset.action;
+      if (action === "toggle-menu") toggleMenu(el.dataset.menu);
+      else       if (action === "remove-item") removeItem(el.dataset.id);
+      else if (action === "clear-student") pickStudent("");
+      else if (action === "toggle-item") toggleItem(el.dataset.id);
+      else if (action === "toggle-class") toggleClass(el.dataset.id);
+      else if (action === "remove-class") removeClass(el.dataset.id);
+      else if (action === "pick-field") pickField(el.dataset.id);
+      else if (action === "pick-student") pickStudent(el.dataset.id);
+      else if (action === "widen-items") widenItems();
+      else if (action === "widen-classes") widenClasses();
+      else if (action === "query") query();
+      else if (action === "reset") resetFilters();
+      else if (action === "export") exportCsv();
+      else if (action === "refresh") refresh();
+      else if (action === "tab") switchTab(el.dataset.tab);
+      else if (action === "detail") openDetail(el.dataset.key);
+      else if (action === "close-detail") closeDetail();
+      else if (action === "page") goPage(el.dataset.page ? Number(el.dataset.page) : cur().page + Number(el.dataset.delta || 0));
+    }
+
+    document.addEventListener("click", function (event) {
+      var actionEl = event.target.closest("[data-action]");
+      if (actionEl) {
+        handle(actionEl);
+        return;
+      }
+      if (!event.target.closest(".menu") && !event.target.closest(".select") && state.menu) {
+        state.menu = null;
+        render();
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        if (state.detailKey) closeDetail();
+        else if (state.menu) {
+          state.menu = null;
+          render();
+        }
+        return;
+      }
+      if ((event.key === "Enter" || event.key === " ") && event.target.dataset && event.target.dataset.action === "toggle-menu") {
+        event.preventDefault();
+        handle(event.target);
+      }
+    });
+    document.addEventListener("input", function (event) {
+      if (composing || !event.target.classList || !event.target.classList.contains("menu-search")) return;
+      refocusSearch = event.target.selectionStart;
+      state.menuQuery = event.target.value;
+      render();
+    });
+    document.addEventListener("compositionstart", function (event) {
+      if (event.target.classList && event.target.classList.contains("menu-search")) composing = true;
+    });
+    document.addEventListener("compositionend", function (event) {
+      if (!event.target.classList || !event.target.classList.contains("menu-search")) return;
+      composing = false;
+      refocusSearch = event.target.selectionStart;
+      state.menuQuery = event.target.value;
+      render();
+    });
+    document.addEventListener("change", function (event) {
+      var target = event.target;
+      if (target.id === "pageSize") {
+        cur().pageSize = Number(target.value);
+        cur().page = 1;
+        render();
+      } else if (target.id === "dateStart" || target.id === "dateEnd") {
+        onDate(target.id, target.value);
+      } else if (target.classList && target.classList.contains("col-check")) {
+        hiddenCols[target.dataset.col] = !target.checked;
+        render();
+      }
+    });
+
+    function restoreDemo() {
+      tab = "quiz";
+      tabs = createTabs();
+      notice = "";
+      queryAlert = false;
+      state.menu = null;
+      state.menuQuery = "";
+      state.detailKey = "";
+    }
+
+    function runSelfTest() {
+      var log = [];
+      function assert(name, cond) { log.push((cond ? "PASS" : "FAIL") + " | " + name); }
+      function load(itemIds, classIds, which) {
+        tab = which || "quiz";
+        var t = cur();
+        t.itemIds = itemIds.slice();
+        t.classIds = asList(classIds).slice();
+        t.studentId = "";
+        t.dateStart = "";
+        t.dateEnd = "";
+        t.applied = snapshotFilters(t);
+        t.page = 1;
+        notice = "";
+        queryAlert = false;
+        state.menu = null;
+        state.menuQuery = "";
+      }
+      try {
+        assert("draft hidden", itemsForClass(quizzes, []).every(function (i) { return i.id !== "q0"; }));
+        assert("class first options", itemsForClass(quizzes, ["c3"]).map(function (i) { return i.id; }).join(",") === "q2,q4");
+        assert("multi class quiz union", itemsForClass(quizzes, ["c1", "c3"]).map(function (i) { return i.id; }).join(",") === "q25,q1,q2,q3,q4");
+        assert("quiz first classes", classesForItems(classes, quizzes, ["q4"]).map(function (c) { return c.id; }).join(",") === "c3");
+        assert("multi quiz class union", classesForItems(classes, quizzes, ["q25", "q4"]).map(function (c) { return c.id; }).join(",") === "c1,c2,c3");
+        var reconciled = reconcileAfterClassChange(["q25"], ["c3"], quizzes);
+        assert("class change clears quiz", reconciled.itemIds.length === 0 && reconciled.classIds.join(",") === "c3" && reconciled.removed[0].id === "q25");
+        var reconciledItems = reconcileAfterItemsChange(["q4"], ["c1"], quizzes);
+        assert("quiz change drops class", reconciledItems.itemIds.join(",") === "q4" && reconciledItems.classIds.length === 0 && reconciledItems.removedClasses[0].id === "c1");
+        var kept = reconcileAfterItemsChange(["q4"], ["c1", "c3"], quizzes);
+        assert("quiz keeps covered class", kept.classIds.join(",") === "c3" && kept.removedClasses[0].id === "c1");
+        load([], ["c3"]);
+        assert("class first rows", currentRows().length === 6);
+        render();
+        var broughtQuizzes = document.querySelector("[data-role=item-value]");
+        assert("class brings quiz label", !!(broughtQuizzes && broughtQuizzes.textContent.trim() === ""));
+        state.menuQuery = "";
+        var quizHtml = itemMenuHtml();
+        assert("class brings quizzes", quizHtml.indexOf("WPS Office电子表格") !== -1 && quizHtml.indexOf("WPS office演示文稿-单元测验") !== -1 && quizHtml.indexOf("WPS Office作业") === -1 && quizHtml.indexOf("box") !== -1);
+        load(["q4"], []);
+        assert("quiz first rows", currentRows().length === 3);
+        render();
+        var broughtClasses = document.querySelector("[data-role=class-value]");
+        assert("quiz brings class placeholder", !!(broughtClasses && broughtClasses.textContent.indexOf("请选择") !== -1 && broughtClasses.textContent.indexOf("全部") === -1));
+        state.menuQuery = "";
+        var classHtml = classMenuHtml();
+        assert("quiz brings classes", classHtml.indexOf(className("c3")) !== -1 && classHtml.indexOf(className("c1")) === -1 && classHtml.indexOf("box") !== -1 && classHtml.indexOf("radio") === -1 && classHtml.indexOf("全部") === -1);
+        load(["q25"], ["c1"]);
+        toggleClass("c3");
+        assert("hidden class ignored", cur().classIds.join(",") === "c1" && cur().itemIds.join(",") === "q25");
+        load(["q25", "q4"], []);
+        toggleClass("c3");
+        assert("class trims quizzes", cur().classIds.join(",") === "c3" && cur().itemIds.join(",") === "q4" && notice.indexOf("未发放") !== -1 && notice.indexOf("仍查询") !== -1);
+        assert("rows wait for query", currentRows().length === 14);
+        query();
+        assert("rows follow remaining quiz", currentRows().length === 3);
+        state.menu = "item";
+        toggleItem("q2");
+        assert("add published quiz keeps class", state.menu === "item" && cur().itemIds.join(",") === "q4,q2" && cur().classIds.join(",") === "c3" && currentRows().length === 3);
+        query();
+        assert("query applies added quiz", currentRows().length === 6);
+        toggleItem("q25");
+        assert("outside quiz ignored", cur().itemIds.join(",") === "q4,q2" && cur().classIds.join(",") === "c3");
+        load([], ["c1"]);
+        toggleItem("q25");
+        toggleItem("q1");
+        assert("class first multi waits", cur().itemIds.join(",") === "q25,q1" && cur().classIds.join(",") === "c1" && currentRows().length === 21);
+        query();
+        assert("class first multi", cur().itemIds.join(",") === "q25,q1" && cur().classIds.join(",") === "c1" && currentRows().length === 14);
+        render();
+        assert("multi tag", document.querySelector("[data-role=item-value]").textContent.indexOf("+1") !== -1);
+        removeItem("q25");
+        query();
+        assert("remove one keeps class", cur().itemIds.join(",") === "q1" && cur().classIds.join(",") === "c1" && currentRows().length === 7);
+        removeItem("q1");
+        assert("clear last quiz waits", cur().itemIds.length === 0 && cur().classIds.join(",") === "c1" && currentRows().length === 7 && !queryAlert);
+        query();
+        assert("clear last quiz keeps class", cur().itemIds.length === 0 && cur().classIds.join(",") === "c1" && currentRows().length === 21 && !queryAlert);
+        load(["q25"], []);
+        toggleItem("q25");
+        assert("clear both stays quiet", cur().itemIds.length === 0 && cur().classIds.length === 0 && currentRows().length === 11 && !queryAlert && !document.querySelector(".query-error"));
+        query();
+        assert("query requires class or quiz", queryAlert && currentRows().length === 0 && document.querySelectorAll(".is-bad .select").length === 2 && document.querySelector(".query-error").textContent === "请至少选择一个班级或测验" && !document.querySelector(".notice"));
+        toggleClass("c1");
+        assert("selection clears alert", cur().classIds.join(",") === "c1" && !queryAlert && !document.querySelector(".query-error") && currentRows().length === 0);
+        query();
+        assert("query after class", currentRows().length === 21);
+        load([], ["c1", "c2"]);
+        render();
+        assert("class multi tag", document.querySelector("[data-role=class-value]").textContent.indexOf("+1") !== -1 && document.querySelector("[data-role=class-value]").textContent.indexOf("全部") === -1);
+        load(["q25"], ["c1"]);
+        cur().studentId = "a2";
+        assert("student waits for query", currentRows().length === 7);
+        query();
+        assert("student narrows rows", currentRows().length === 1 && currentRows()[0].student.name === "文静");
+        toggleClass("c2");
+        toggleClass("c1");
+        assert("student cleared outside class", cur().itemIds.join(",") === "q25" && cur().classIds.join(",") === "c2" && cur().studentId === "" && notice.indexOf("文静") !== -1);
+        load(["q25"], []);
+        cur().dateStart = "2026-10-13";
+        assert("date waits for query", currentRows().length === 11);
+        query();
+        assert("date excludes quiz", currentRows().length === 0);
+        cur().dateStart = "2026-10-12";
+        cur().dateEnd = "2026-10-12";
+        query();
+        assert("date includes quiz", currentRows().length === 11);
+        cur().dateEnd = "2026-10-01";
+        query();
+        assert("inverted date ignored", dateInvalid() && notice === "发布开始时间不能晚于结束时间" && currentRows().length === 11);
+        tab = "exam";
+        assert("exam follows same link", itemsForClass(exams, ["c1"]).map(function (i) { return i.id; }).join(",") === "e1,e3");
+        assert("exam unpublished hidden", itemsForClass(exams, []).every(function (i) { return i.id !== "e0"; }));
+        assert("empty quiz rows", buildRows(quizzes, students, classes, [], [], function () { return null; }).length === 0);
+      } catch (error) {
+        log.push("FAIL | exception " + (error && error.message ? error.message : error));
+      } finally {
+        restoreDemo();
+      }
+      render();
+      var itemValue = document.querySelector("[data-role=item-value]");
+      var classValue = document.querySelector("[data-role=class-value]");
+      assert("dom student", document.body.textContent.indexOf("文静") !== -1);
+      var labels = Array.prototype.map.call(document.querySelectorAll(".filters-main .select-label"), function (el) { return el.textContent; });
+      assert("class before quiz", labels[0] === "选择班级" && labels[1] === "测验名称");
+      assert("dom quiz", !!(itemValue && itemValue.textContent.indexOf("WPS Office作业") !== -1));
+      assert("dom first class", !!(classValue && classValue.textContent.indexOf("26级大数据管理1班") !== -1 && classValue.textContent.indexOf("请选择") === -1 && classValue.textContent.indexOf("全部") === -1));
+      assert("no scope line", !document.querySelector(".scope"));
+      state.menu = "class";
+      state.menuQuery = "";
+      render();
+      assert("dom class multi", document.querySelectorAll(".menu .box").length === 2 && document.querySelectorAll(".menu .radio").length === 0);
+      var menuText = document.querySelector(".menu").textContent;
+      assert("dom class no all", menuText.indexOf("全部") === -1);
+      assert("dom class filtered", menuText.indexOf("智能制造工程1班") === -1 && menuText.indexOf("26国贸(1)金融班") !== -1);
+      state.menu = null;
+      render();
+      log.push(log.some(function (line) { return line.indexOf("FAIL") === 0; }) ? "RESULT FAIL" : "RESULT PASS");
+      return log;
+    }
+
+    render();
+    if (location.hash === "#test") {
+      var results = runSelfTest();
+      window.__selftest = results.join("\n");
+      var pre = document.createElement("pre");
+      pre.id = "selftest";
+      pre.textContent = window.__selftest;
+      document.body.appendChild(pre);
+    }
+  </script>
+</body>
+</html>

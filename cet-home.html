@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的主页 · WPS实训室</title>
+  <style>
+    :root {
+      --header: #3a96fc;
+      --blue: #2b7de9;
+      --text: #1f2329;
+      --text-2: #646a73;
+      --text-3: #8f959e;
+      --line: #f0f1f3;
+      --page: #f3f5f8;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: var(--page);
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid #8ebefa;
+      outline-offset: 1px;
+    }
+
+    .app { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .header {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 16px;
+      background: var(--header);
+      color: #fff;
+      position: relative;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+    .header-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .header-right { display: flex; align-items: center; height: 100%; position: relative; z-index: 1; }
+    .who { display: flex; align-items: center; gap: 8px; margin-right: 10px; font-size: 13px; }
+    .avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #3ec6b0;
+      display: grid; place-items: center;
+    }
+    .win { display: flex; align-self: stretch; }
+    .win i { width: 46px; display: grid; place-items: center; font-style: normal; opacity: 0.92; }
+
+    .body { flex: 1; display: flex; min-height: 0; }
+    .sider {
+      width: 188px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #eef0f3;
+      padding-top: 4px;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      margin: 10px 12px 6px;
+      padding: 0 10px;
+      border: 1px solid #e6e8eb;
+      border-radius: 6px;
+      color: #3d4757;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .back:hover { background: #f7f8fa; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: calc(100% - 16px);
+      height: 36px;
+      margin: 2px 8px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #3d4757;
+      font-size: 14px;
+      text-align: left;
+    }
+    .nav-item.sub { padding-left: 32px; }
+    .nav-item svg { flex-shrink: 0; }
+    .nav-item.is-on { background: #e8f3ff; color: var(--blue); font-weight: 600; }
+    .nav-item:hover:not(.is-on) { background: #f5f6f8; }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 16px 4px 20px;
+      color: #646a73;
+      font-size: 13px;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 16px 10px;
+      overflow: hidden;
+    }
+    .view[hidden] { display: none !important; }
+    .view:not([hidden]) {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+    }
+    .view-fill:not([hidden]) { overflow: hidden; }
+
+    .cap, .service, .sheet, .stat-row div {
+      background: var(--card);
+      border: 1px solid rgba(31, 35, 41, 0.04);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(31, 35, 41, 0.04);
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 340px));
+      gap: 16px;
+      justify-content: start;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .cap {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 300px;
+      width: 100%;
+      cursor: pointer;
+    }
+    .cap-practice {
+      background:
+        radial-gradient(120% 90% at 100% 0%, #e8f3ff 0%, transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    }
+    .cap-wrong {
+      background:
+        radial-gradient(120% 90% at 100% 0%, #fff1e4 0%, transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+    }
+    .cap-art {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 168px;
+      height: 148px;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+    .cap-body { position: relative; z-index: 1; max-width: 62%; }
+    .cap-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .cap-ico.blue { background: #e8f3ff; color: var(--blue); }
+    .cap-ico.warm { background: #fff3e8; color: #e08a3c; }
+    .cap h2 { margin: 18px 0 0; font-size: 18px; font-weight: 600; }
+    .cap-body p { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-3); }
+    .cap-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .cap-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid transparent;
+    }
+    .cap-practice .cap-tag { color: #3d6fb8; border-color: #d6e7fb; background: #f3f8ff; }
+    .cap-wrong .cap-tag { color: #c07a35; border-color: #f0d8bc; background: #fff7ef; }
+    .cap .btn { position: relative; z-index: 1; margin-top: auto; }
+
+    .name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+
+    .track { display: block; height: 6px; background: #eef1f4; border-radius: 99px; overflow: hidden; }
+    .track > span { display: block; height: 100%; background: #3b97fc; border-radius: 99px; }
+    .track-lg { width: 120px; }
+
+    .service { padding: 14px 12px 16px; flex-shrink: 0; }
+    .service h2 { margin: 0; text-align: center; font-size: 15px; font-weight: 600; }
+    .service-row { display: flex; justify-content: space-around; margin-top: 8px; }
+    .service-row button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      color: #3d4757;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .service-row button:hover { background: #f5f7fa; }
+    .service-row svg { color: var(--text-3); }
+
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 28px; flex-shrink: 0; }
+    .page-head p { margin: 0; font-size: 13px; color: var(--text-2); }
+    .prog { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); white-space: nowrap; }
+    .prog b { color: var(--blue); font-weight: 600; }
+    .text-btn { border: 0; background: transparent; color: var(--blue); font-size: 13px; padding: 0; }
+    .text-btn:hover { text-decoration: underline; }
+
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex-shrink: 0; }
+    .stat-row div { padding: 12px 16px; }
+    .stat-row b { display: block; font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat-row span { font-size: 12px; color: var(--text-3); }
+
+    .sheet { display: flex; flex-direction: column; min-height: 0; }
+    .view-fill .sheet { flex: 1; }
+    .sheet-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 4px; flex-shrink: 0; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1px solid #e6e8eb;
+      background: #fff;
+      color: #4e5969;
+      font-size: 13px;
+    }
+    .chip.is-on { background: #e8f3ff; border-color: #b9d6fb; color: var(--blue); }
+    .search {
+      width: 220px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid #e6e8eb;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+    .search:focus { outline: none; border-color: #7eb6f7; }
+    .sheet-scroll { overflow: auto; }
+    .view-fill .sheet-scroll { flex: 1; min-height: 0; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fff;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-3);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid #f5f6f8; font-size: 13px; vertical-align: middle; }
+    th:first-child, td:first-child { padding-left: 18px; }
+    tbody tr:hover td { background: #f7faff; }
+    td.num { font-variant-numeric: tabular-nums; color: #3d4757; }
+    td.empty { text-align: center; color: var(--text-3); padding: 36px 12px; }
+    td.stem { line-height: 1.5; }
+    .sheet-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .sheet-scroll::-webkit-scrollbar-thumb { background: #d7dbe2; border-radius: 4px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid #7eb6f7;
+      background: #fff;
+      color: var(--blue);
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn:hover { background: #f5f9ff; border-color: var(--blue); }
+    .btn-xs { height: 28px; padding: 0 10px; border-radius: 4px; font-size: 12px; }
+    .btn-ghost { border-color: #e6e8eb; color: #4e5969; }
+    .btn-ghost:hover { border-color: #c9cdd4; background: #fafbfc; color: var(--text); }
+    .tag, .mini {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-4 { color: var(--blue); background: #f3f8ff; border-color: #d3e6fc; }
+    .tag-6 { color: #3d5bd9; background: #f4f6ff; border-color: #d9dffb; }
+    .mini { color: var(--blue); background: #e8f3ff; }
+    .st-done { color: #1f9d55; font-size: 12px; white-space: nowrap; }
+    .st-todo, .muted { color: var(--text-3); font-size: 12px; white-space: nowrap; }
+
+    .foot-links { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 16px; padding-top: 8px; }
+    .foot-links button { border: 0; background: transparent; color: #a8adb4; font-size: 12px; padding: 2px 0; }
+    .foot-links button:hover { color: #646a73; }
+    .tip {
+      position: absolute;
+      right: 16px;
+      bottom: 40px;
+      width: 340px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(31, 35, 41, 0.14);
+      padding: 14px 16px 12px;
+      z-index: 5;
+    }
+    .tip[hidden] { display: none; }
+    .tip-title { font-size: 14px; font-weight: 600; }
+    .tip ul { margin: 8px 0 0; padding-left: 18px; color: #3d4757; font-size: 13px; line-height: 1.7; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: rgba(31, 35, 41, 0.88);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      z-index: 40;
+    }
+    .toast[hidden] { display: none; }
+
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 112px;
+      padding: 22px 28px;
+      border-radius: 10px;
+      color: #fff;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 28%),
+        linear-gradient(125deg, rgba(255,255,255,.08) 32%, rgba(255,255,255,0) 48%),
+        linear-gradient(105deg, #2f7ff0 0%, #3b97fc 42%, #5aa8ff 100%);
+      box-shadow: 0 8px 24px rgba(47, 127, 240, 0.18);
+    }
+    .hero-banner::before,
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .hero-banner::before {
+      right: -40px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .hero-banner::after {
+      right: 120px;
+      bottom: -80px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .hero-seal {
+      position: relative;
+      z-index: 1;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08);
+    }
+    .hero-seal strong {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .hero-copy { position: relative; z-index: 1; min-width: 0; }
+    .hero-copy h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+    }
+    .hero-copy p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .hero-copy p span { margin: 0 8px; opacity: 0.55; }
+
+    .auth-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(13, 13, 13, 0.36);
+      backdrop-filter: blur(2px);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .auth-mask[hidden] { display: none; }
+    .auth-dialog {
+      width: 420px;
+      max-width: calc(100vw - 32px);
+      padding: 20px 24px 24px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(13, 13, 13, 0.18);
+    }
+    .auth-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .auth-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+    .auth-close {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border: 0; border-radius: 6px; background: transparent; color: #8a8a8a;
+    }
+    .auth-close:hover { background: rgba(13, 13, 13, 0.06); color: #3d3d3d; }
+    .auth-tip { margin: 14px 0 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+    .auth-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .auth-account {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 14px 16px; border: 1px solid transparent; border-radius: 10px;
+      background: #f7f8fa; text-align: left; color: inherit;
+    }
+    .auth-account:hover { background: #f2f3f5; }
+    .auth-account.is-recommend { background: #edf4ff; border-color: #d6e6ff; }
+    .auth-account.is-on { box-shadow: inset 0 0 0 1px #c9dcff; }
+    .auth-avatar-wrap { position: relative; flex-shrink: 0; }
+    .auth-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .auth-avatar.corp { background: #3b97fc; }
+    .auth-avatar.person { background: linear-gradient(145deg, #7ad4c4 0%, #3ec6b0 100%); }
+    .auth-corp-badge {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff;
+      background: #417ff9; color: #fff; font-size: 9px; font-weight: 600;
+      line-height: 12px; text-align: center;
+    }
+    .auth-meta { flex: 1; min-width: 0; }
+    .auth-name-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .auth-name {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 14px; font-weight: 600; line-height: 20px;
+    }
+    .auth-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center;
+      height: 18px; padding: 0 6px; border-radius: 4px;
+      font-size: 12px; font-weight: 500; line-height: 18px;
+    }
+    .auth-pill-rec { background: #dcebff; color: #417ff9; }
+    .auth-pill-cur { background: #ececed; color: #6b6b6b; }
+    .auth-status { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--text-3); }
+    .auth-check { width: 20px; height: 20px; flex-shrink: 0; color: #417ff9; opacity: 0; }
+    .auth-account.is-on .auth-check { opacity: 1; }
+    .auth-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .auth-btn {
+      flex: 1; height: 40px; border-radius: 8px; border: 0;
+      font-size: 14px; font-weight: 500;
+    }
+    .auth-btn-ghost { background: #f2f3f5; color: #3d3d3d; }
+    .auth-btn-ghost:hover { background: #e8e9eb; }
+    .auth-btn-primary { background: #417ff9; color: #fff; }
+    .auth-btn-primary:hover { background: #5b91fa; }
+    .auth-btn-primary:disabled { background: #a8c4fb; cursor: not-allowed; }
+
+    @media (max-width: 1100px) {
+      .stat-row { grid-template-columns: 1fr; }
+      .cap-body { max-width: 72%; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 720px) {
+      .cap-grid { gap: 10px; }
+      .cap { min-height: 240px; padding: 20px 16px 16px; }
+      .cap-body { max-width: 68%; }
+      .cap-art { width: 120px; height: 108px; opacity: 0.7; }
+      .hero-banner { padding: 18px 16px; gap: 14px; }
+      .hero-seal { width: 56px; height: 56px; }
+      .hero-seal strong { font-size: 11px; }
+      .hero-copy h2 { font-size: 20px; }
+      .hero-copy p { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4 7.2h7.1l4.9 17.6H9.2L4 7.2z" fill="#fff" opacity=".95"/>
+          <path d="M12.2 7.2h7.4L24.8 24.8h-7.1L12.2 7.2z" fill="#fff" opacity=".75"/>
+          <path d="M20.6 7.2H28L23.2 24.8h-7.2L20.6 7.2z" fill="#fff"/>
+        </svg>
+        WPS实训室
+      </div>
+      <h1 class="header-title">WPS实训室</h1>
+      <div class="header-right">
+        <div class="who">
+          <span class="avatar" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>
+          </span>
+          <span id="headerName">未登录</span>
+        </div>
+        <div class="win" aria-hidden="true"><i>—</i><i>□</i><i>×</i></div>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="sider">
+        <a class="back" href="cet-index.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6 9 12l6 6"/></svg>
+          返回首页
+        </a>
+        <button type="button" class="nav-item is-on" data-nav="home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+          我的主页
+        </button>
+        <div class="group">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>
+          练
+        </div>
+        <button type="button" class="nav-item sub" data-nav="practice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>
+          套题练习
+        </button>
+        <button type="button" class="nav-item sub" data-nav="records">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+          做题记录
+        </button>
+      </aside>
+
+      <main class="main">
+        <section class="hero-banner" aria-label="四六级备考">
+          <div class="hero-seal" aria-hidden="true">
+            <strong>CET<br>4/6</strong>
+          </div>
+          <div class="hero-copy">
+            <h2>大学英语四六级备考通</h2>
+            <p>历年真题<span>|</span>整卷模拟<span>|</span>听力阅读专项<span>|</span>专业试题解析</p>
+          </div>
+        </section>
+        <section class="view" data-view="home">
+          <div class="cap-grid">
+            <article class="cap cap-practice" data-gate="practice">
+              <div class="cap-body">
+                <div class="cap-ico blue" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>
+                </div>
+                <h2>套题练习</h2>
+                <p>按真题整卷作答，覆盖写作、听力、阅读、翻译，熟悉题量和时间。</p>
+                <div class="cap-tags">
+                  <span class="cap-tag">写作</span>
+                  <span class="cap-tag">听力</span>
+                  <span class="cap-tag">阅读</span>
+                  <span class="cap-tag">翻译</span>
+                </div>
+              </div>
+              <button type="button" class="btn" data-gate="practice">立即练习</button>
+              <svg class="cap-art" viewBox="0 0 168 148" fill="none" aria-hidden="true">
+                <circle cx="126" cy="34" r="28" fill="#d9ebff"/>
+                <circle cx="146" cy="118" r="18" fill="#eef5ff"/>
+                <rect x="54" y="28" width="78" height="98" rx="8" fill="#fff" stroke="#b7d4f7" stroke-width="1.5"/>
+                <rect x="44" y="36" width="78" height="98" rx="8" fill="#fff" stroke="#8ebefa" stroke-width="1.5"/>
+                <rect x="54" y="48" width="40" height="6" rx="3" fill="#cfe3fb"/>
+                <rect x="54" y="62" width="54" height="5" rx="2.5" fill="#e8f1fc"/>
+                <rect x="54" y="74" width="48" height="5" rx="2.5" fill="#e8f1fc"/>
+                <rect x="54" y="86" width="52" height="5" rx="2.5" fill="#e8f1fc"/>
+                <rect x="54" y="104" width="22" height="16" rx="4" fill="#3b97fc"/>
+                <path d="M22 98c8-18 22-28 36-28" stroke="#9ec4f8" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="22" cy="98" r="5" fill="#9ec4f8"/>
+              </svg>
+            </article>
+
+            <article class="cap cap-wrong" data-gate="wrongs">
+              <div class="cap-body">
+                <div class="cap-ico warm" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg>
+                </div>
+                <h2>错题巩固</h2>
+                <p>按题型回看错题与收藏题，把失分点再做一遍，巩固薄弱环节。</p>
+                <div class="cap-tags">
+                  <span class="cap-tag">错题回炉</span>
+                  <span class="cap-tag">题型分类</span>
+                  <span class="cap-tag">再练一遍</span>
+                </div>
+              </div>
+              <button type="button" class="btn" data-gate="wrongs">立即练习</button>
+              <svg class="cap-art" viewBox="0 0 168 148" fill="none" aria-hidden="true">
+                <circle cx="128" cy="36" r="26" fill="#ffe6cc"/>
+                <circle cx="148" cy="116" r="16" fill="#fff2e6"/>
+                <rect x="48" y="34" width="72" height="90" rx="10" fill="#fff" stroke="#f0c49a" stroke-width="1.5"/>
+                <path d="M66 58h36M66 72h28M66 86h32" stroke="#f3d7b5" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="112" cy="104" r="18" fill="#fff7ef" stroke="#e8a86a" stroke-width="1.5"/>
+                <path d="M104 104a8 8 0 0 1 14-5.2" stroke="#e08a3c" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M118 98.5 120 104h-5.5" stroke="#e08a3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 92c10-16 24-24 40-24" stroke="#f0c49a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="24" cy="92" r="5" fill="#f0c49a"/>
+              </svg>
+            </article>
+          </div>
+
+          <section class="service">
+            <h2>一站式考生服务</h2>
+            <div class="service-row">
+              <button type="button" data-toast="原型未接入该链接">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V9h5.5"/></svg>
+                系统操作手册
+              </button>
+              <button type="button" data-toast="原型未接入该链接">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+                WPS 365教育版下载
+              </button>
+              <button type="button" data-toast="原型未接入该链接">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16.5 4 20l3.8-1.2A8 8 0 1 0 6 16.5z"/></svg>
+                WPS认证中心
+              </button>
+              <button type="button" data-toast="原型未接入该链接">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+                KOS证书查询
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="view view-fill" data-view="practice" hidden>
+          <div class="page-head">
+            <p>通过模拟套题，巩固四六级题型，熟悉题量和时间。</p>
+            <div class="prog" id="paperProgress"></div>
+          </div>
+          <div class="sheet">
+            <div class="sheet-tools">
+              <div class="chips" id="f-paper">
+                <button type="button" class="chip is-on" data-kind="paper" data-value="全部">全部</button>
+                <button type="button" class="chip" data-kind="paper" data-value="四级">四级</button>
+                <button type="button" class="chip" data-kind="paper" data-value="六级">六级</button>
+              </div>
+              <input id="q-paper" class="search" type="search" placeholder="请输入练习名称" autocomplete="off" />
+            </div>
+            <div class="sheet-scroll">
+              <table>
+                <colgroup>
+                  <col />
+                  <col style="width:88px" />
+                  <col style="width:72px" />
+                  <col style="width:108px" />
+                  <col style="width:108px" />
+                  <col style="width:88px" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>练习名称</th>
+                    <th>级别</th>
+                    <th>题量</th>
+                    <th>练习</th>
+                    <th>做题记录</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="paperRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view view-fill" data-view="records" hidden>
+          <div class="page-head">
+            <p id="recordSummary">已交卷的套题记录。</p>
+          </div>
+          <div class="stat-row" id="recordStats"></div>
+          <div class="sheet">
+            <div class="sheet-tools">
+              <div class="chips" id="f-record">
+                <button type="button" class="chip is-on" data-kind="record" data-value="全部">全部</button>
+                <button type="button" class="chip" data-kind="record" data-value="四级">四级</button>
+                <button type="button" class="chip" data-kind="record" data-value="六级">六级</button>
+              </div>
+              <input id="q-record" class="search" type="search" placeholder="请输入练习名称" autocomplete="off" />
+            </div>
+            <div class="sheet-scroll">
+              <table>
+                <colgroup>
+                  <col />
+                  <col style="width:88px" />
+                  <col style="width:160px" />
+                  <col style="width:110px" />
+                  <col style="width:88px" />
+                  <col style="width:108px" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>练习名称</th>
+                    <th>级别</th>
+                    <th>交卷时间</th>
+                    <th>用时</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="recordRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view view-fill" data-view="wrongs" hidden>
+          <div class="page-head">
+            <p>把做错的题按写作、听力、阅读、翻译再练一遍。</p>
+            <button type="button" class="text-btn" data-nav="home">返回我的主页</button>
+          </div>
+          <div class="sheet">
+            <div class="sheet-tools">
+              <div class="chips" id="f-wrong">
+                <button type="button" class="chip is-on" data-kind="wrong" data-value="全部">全部</button>
+                <button type="button" class="chip" data-kind="wrong" data-value="写作">写作</button>
+                <button type="button" class="chip" data-kind="wrong" data-value="听力">听力</button>
+                <button type="button" class="chip" data-kind="wrong" data-value="阅读">阅读</button>
+                <button type="button" class="chip" data-kind="wrong" data-value="翻译">翻译</button>
+              </div>
+              <input id="q-wrong" class="search" type="search" placeholder="请输入题目或套题" autocomplete="off" />
+            </div>
+            <div class="sheet-scroll">
+              <table>
+                <colgroup>
+                  <col style="width:88px" />
+                  <col />
+                  <col style="width:240px" />
+                  <col style="width:88px" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>题型</th>
+                    <th>题目</th>
+                    <th>来源套题</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="wrongRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div class="foot-links">
+          <button type="button" id="tipBtn">作答提示</button>
+          <button type="button" id="helpBtn">帮助反馈</button>
+        </div>
+        <div class="tip" id="tip" hidden>
+          <div class="tip-title">作答提示</div>
+          <ul>
+            <li>听力每段音频只播放一遍，建议先看选项再听。</li>
+            <li>写作和翻译在文本框里完成，交卷后到做题记录查看。</li>
+            <li>错题进入错题巩固，可按题型再练。</li>
+          </ul>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="auth-mask" id="authMask" hidden>
+    <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-head">
+        <h2 class="auth-title" id="authTitle">登录账号</h2>
+        <button type="button" class="auth-close" id="authClose" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="auth-tip" id="authTip"></p>
+      <div class="auth-list" id="authList"></div>
+      <div class="auth-actions" id="authActions"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    var EXAM = "wps-exam-ai-weekly-v2.html";
+    var SPARKE = "sparke-exam-page.html";
+    var SCORE = "cet-score-detail.html";
+    var VIEWS = ["home", "practice", "records", "wrongs"];
+    var TITLES = { home: "我的主页", practice: "套题练习", records: "做题记录", wrongs: "错题巩固" };
+
+    var PAPERS = [
+      { name: "2026年英语四级考试真题一", level: "四级", count: 57, done: false, demo: true, preview: 1, href: EXAM },
+      { name: "2026年6月四级真题 · 第一套", level: "四级", count: 57, done: false, preview: 2, href: EXAM },
+      { name: "2026年6月四级真题 · 第二套", level: "四级", count: 57, done: false, preview: 3, href: EXAM },
+      { name: "2026年6月四级真题 · 第三套", level: "四级", count: 57, done: false, href: EXAM },
+      { name: "2025年12月四级真题 · 第一套", level: "四级", count: 57, done: true, preview: 6, href: EXAM },
+      { name: "2025年12月四级真题 · 第三套", level: "四级", count: 57, done: true, preview: 7, href: SPARKE },
+      { name: "2025年6月四级真题 · 第二套", level: "四级", count: 57, done: true, href: EXAM },
+      { name: "2024年12月四级真题 · 第三套", level: "四级", count: 57, done: true, href: EXAM },
+      { name: "2026年6月六级真题 · 第一套", level: "六级", count: 57, done: false, preview: 4, href: EXAM },
+      { name: "2026年6月六级真题 · 第二套", level: "六级", count: 57, done: false, preview: 5, href: EXAM },
+      { name: "2025年12月六级真题 · 第一套", level: "六级", count: 57, done: false, href: EXAM },
+      { name: "2025年6月六级真题 · 第一套", level: "六级", count: 57, done: false, href: EXAM }
+    ];
+
+    var RECORDS = [
+      { name: "2025年12月四级真题 · 第一套", level: "四级", time: "2026-03-18 14:22", duration: "1小时52分" },
+      { name: "2025年12月四级真题 · 第三套", level: "四级", time: "2026-03-02 19:05", duration: "2小时01分" },
+      { name: "2025年12月四级真题 · 第一套", level: "四级", time: "2026-02-26 20:11", duration: "1小时58分" },
+      { name: "2025年6月四级真题 · 第二套", level: "四级", time: "2026-01-16 10:18", duration: "1小时47分" },
+      { name: "2025年6月四级真题 · 第二套", level: "四级", time: "2025-12-28 09:36", duration: "2小时05分" },
+      { name: "2024年12月四级真题 · 第三套", level: "四级", time: "2025-12-20 16:40", duration: "1小时56分" },
+      { name: "2024年12月四级真题 · 第三套", level: "四级", time: "2025-11-02 15:12", duration: "1小时49分" },
+      { name: "2025年12月四级真题 · 第三套", level: "四级", time: "2025-10-19 18:27", duration: "2小时08分" }
+    ];
+
+    var WRONGS = [
+      { type: "写作", kind: "writing", title: "建议信缺少结尾祝愿，段落没有分开", from: "2025年12月四级真题 · 第一套" },
+      { type: "写作", kind: "writing", title: "议论文只写了优点，没有让步段", from: "2025年6月四级真题 · 第二套" },
+      { type: "写作", kind: "writing", title: "图表作文的数据描述和结论对不上", from: "2024年12月四级真题 · 第三套" },
+      { type: "写作", kind: "writing", title: "书信称呼和落款格式不正确", from: "2025年12月四级真题 · 第三套" },
+      { type: "听力", kind: "listening", title: "短篇新闻数字题，经费听成了年份", from: "2025年12月四级真题 · 第一套" },
+      { type: "听力", kind: "listening", title: "短篇新闻地点题，选成了出现过的另一处", from: "2025年12月四级真题 · 第三套" },
+      { type: "听力", kind: "listening", title: "长对话把女士的计划听成已经做完", from: "2025年6月四级真题 · 第二套" },
+      { type: "听力", kind: "listening", title: "长对话原因题，转折后的信息漏听", from: "2024年12月四级真题 · 第三套" },
+      { type: "听力", kind: "listening", title: "篇章主旨题选成了文中的一个细节", from: "2025年12月四级真题 · 第一套" },
+      { type: "听力", kind: "listening", title: "篇章推断题引申过度，原文没有这层意思", from: "2025年6月四级真题 · 第二套" },
+      { type: "阅读", kind: "cloze", title: "选词填空词性判断错误，副词填进了动词空", from: "2025年12月四级真题 · 第一套" },
+      { type: "阅读", kind: "cloze", title: "选词填空搭配不当，漏看了介词", from: "2025年12月四级真题 · 第三套" },
+      { type: "阅读", kind: "matching", title: "信息匹配把相邻两段的主旨看反了", from: "2025年6月四级真题 · 第二套" },
+      { type: "阅读", kind: "matching", title: "信息匹配没有对上同义替换", from: "2024年12月四级真题 · 第三套" },
+      { type: "阅读", kind: "careful", title: "仔细阅读态度题选成了文中的事实", from: "2025年12月四级真题 · 第一套" },
+      { type: "阅读", kind: "careful", title: "仔细阅读细节题定位到了下一段", from: "2025年6月四级真题 · 第二套" },
+      { type: "翻译", kind: "translation", title: "专有名词没有用约定译法", from: "2025年12月四级真题 · 第三套" },
+      { type: "翻译", kind: "translation", title: "时态跟原文不一致", from: "2024年12月四级真题 · 第三套" },
+      { type: "翻译", kind: "translation", title: "长句没有拆开，英文结构粘在一起", from: "2025年12月四级真题 · 第一套" },
+      { type: "翻译", kind: "translation", title: "文化负载词译得过直", from: "2025年6月四级真题 · 第二套" }
+    ];
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function tag(level) {
+      return '<span class="tag ' + (level === "六级" ? "tag-6" : "tag-4") + '">' + level + "</span>";
+    }
+    function paperTip(p) {
+      if (p.demo || p.href === SPARKE) return "";
+      return "原型作答页为 2026年英语四级考试真题一";
+    }
+    function kindHref(kind) {
+      return EXAM + "?kind=" + kind;
+    }
+    function chipOn(id) {
+      return document.querySelector("#" + id + " .chip.is-on").dataset.value;
+    }
+    function emptyRow(cols, text) {
+      return '<tr><td class="empty" colspan="' + cols + '">' + esc(text) + "</td></tr>";
+    }
+
+    function renderHome() {
+      var total = PAPERS.length;
+      var done = PAPERS.filter(function (p) { return p.done; }).length;
+      var pct = Math.round(done / total * 100);
+
+      document.getElementById("paperProgress").innerHTML = "<span>总进度（共 " + total + " 套，已做 " + done + " 套）</span><span class=\"track track-lg\"><span style=\"width:" + pct + "%\"></span></span><b>" + pct + "%</b>";
+      document.getElementById("recordSummary").textContent = done + " 套已完成，共 " + RECORDS.length + " 次交卷。最近一次 " + RECORDS[0].time.slice(0, 10) + "。";
+      document.getElementById("recordStats").innerHTML = [
+        [RECORDS.length, "交卷次数"],
+        [done, "完成套数"],
+        [RECORDS.filter(function (r) { return r.level === "四级"; }).length, "四级记录"],
+        [RECORDS.filter(function (r) { return r.level === "六级"; }).length, "六级记录"]
+      ].map(function (item) {
+        return "<div><b>" + item[0] + "</b><span>" + item[1] + "</span></div>";
+      }).join("");
+
+      var paperCount = { "全部": PAPERS.length, "四级": 0, "六级": 0 };
+      PAPERS.forEach(function (p) { paperCount[p.level] += 1; });
+      document.querySelectorAll("#f-paper .chip").forEach(function (chip) {
+        chip.textContent = chip.dataset.value + " " + paperCount[chip.dataset.value];
+      });
+      var recordCount = { "全部": RECORDS.length, "四级": 0, "六级": 0 };
+      RECORDS.forEach(function (r) { recordCount[r.level] += 1; });
+      document.querySelectorAll("#f-record .chip").forEach(function (chip) {
+        chip.textContent = chip.dataset.value + " " + recordCount[chip.dataset.value];
+      });
+      var wrongCount = { "全部": WRONGS.length, "写作": 0, "听力": 0, "阅读": 0, "翻译": 0 };
+      WRONGS.forEach(function (w) { wrongCount[w.type] += 1; });
+      document.querySelectorAll("#f-wrong .chip").forEach(function (chip) {
+        chip.textContent = chip.dataset.value + " " + wrongCount[chip.dataset.value];
+      });
+    }
+
+    function renderPapers() {
+      var q = document.getElementById("q-paper").value.trim();
+      var level = chipOn("f-paper");
+      var rows = PAPERS.filter(function (p) {
+        return (level === "全部" || p.level === level) && (!q || p.name.indexOf(q) !== -1);
+      });
+      document.getElementById("paperRows").innerHTML = rows.length ? rows.map(function (p) {
+        var tip = paperTip(p);
+        var record = p.done
+          ? '<a class="btn btn-xs btn-ghost" href="' + SCORE + '">点击查看</a>'
+          : '<span class="muted">暂无</span>';
+        return "<tr><td><div class=\"name\"><span class=\"name-text\" title=\"" + esc(p.name) + "\">" + esc(p.name) + "</span>" + (p.demo ? "<span class=\"mini\">演示</span>" : "") + "</div></td><td>" + tag(p.level) + "</td><td class=\"num\">" + p.count + "</td><td><a class=\"btn btn-xs\" href=\"" + esc(p.href) + "\"" + (tip ? " title=\"" + esc(tip) + "\"" : "") + ">开始作答</a></td><td>" + record + "</td><td class=\"" + (p.done ? "st-done" : "st-todo") + "\">" + (p.done ? "已完成" : "未作答") + "</td></tr>";
+      }).join("") : emptyRow(6, "没有匹配的套题");
+    }
+
+    function renderRecords() {
+      var q = document.getElementById("q-record").value.trim();
+      var level = chipOn("f-record");
+      var rows = RECORDS.filter(function (r) {
+        return (level === "全部" || r.level === level) && (!q || r.name.indexOf(q) !== -1);
+      });
+      var emptyText = q ? "没有匹配的记录" : (level === "六级" ? "六级套题还没有交卷记录" : "没有匹配的记录");
+      document.getElementById("recordRows").innerHTML = rows.length ? rows.map(function (r) {
+        return "<tr><td><span class=\"name-text\" title=\"" + esc(r.name) + "\">" + esc(r.name) + "</span></td><td>" + tag(r.level) + "</td><td class=\"num\">" + esc(r.time) + "</td><td>" + esc(r.duration) + "</td><td class=\"st-done\">已交卷</td><td><a class=\"btn btn-xs btn-ghost\" href=\"" + SCORE + "\">查看详情</a></td></tr>";
+      }).join("") : emptyRow(6, emptyText);
+    }
+
+    function renderWrongs() {
+      var q = document.getElementById("q-wrong").value.trim();
+      var type = chipOn("f-wrong");
+      var rows = WRONGS.filter(function (w) {
+        return (type === "全部" || w.type === type) && (!q || w.title.indexOf(q) !== -1 || w.from.indexOf(q) !== -1);
+      });
+      document.getElementById("wrongRows").innerHTML = rows.length ? rows.map(function (w) {
+        return "<tr><td>" + tag(w.type) + "</td><td class=\"stem\">" + esc(w.title) + "</td><td>" + esc(w.from) + "</td><td><a class=\"btn btn-xs\" href=\"" + kindHref(w.kind) + "\">再练</a></td></tr>";
+      }).join("") : emptyRow(4, "没有匹配的错题");
+    }
+
+    function show(view, fromHash) {
+      if (VIEWS.indexOf(view) === -1) view = "home";
+      document.querySelectorAll(".view").forEach(function (el) {
+        el.hidden = el.dataset.view !== view;
+      });
+      document.querySelectorAll(".nav-item").forEach(function (el) {
+        el.classList.toggle("is-on", el.dataset.nav === view);
+      });
+      document.querySelector(".hero-banner").hidden = view !== "home";
+      document.title = TITLES[view] + " · WPS实训室";
+      document.getElementById("tip").hidden = true;
+      if (!fromHash && location.hash.slice(1) !== view) location.hash = view;
+      if (fromHash && location.hash.slice(1) !== view) history.replaceState(null, "", "#" + view);
+    }
+
+    var toastTimer;
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.hidden = true; }, 2200);
+    }
+
+    var AUTH_SCENES = {
+      guest: { header: "未登录", gate: "guest" },
+      switch: { header: "Qxy", gate: "switch" },
+      login: { header: "Qxy", gate: "login" },
+      none: { header: "Qxy", gate: "none" },
+      ok: { header: "邱雪茵", gate: "ok" }
+    };
+    var authScene = "guest";
+    var authSelected = "";
+    var pendingGate = "";
+
+    function setAuthScene(key) {
+      authScene = key;
+      document.getElementById("headerName").textContent = AUTH_SCENES[key].header;
+      closeAuthDialog();
+    }
+
+    function authAccountHtml(opts) {
+      var badge = opts.corp ? '<span class="auth-corp-badge">企</span>' : "";
+      var avatarCls = opts.corp ? "corp" : "person";
+      var avatarInner = opts.corp
+        ? opts.short
+        : '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>';
+      var pill = opts.pill
+        ? '<span class="auth-pill ' + opts.pillClass + '">' + opts.pill + "</span>"
+        : "";
+      var cls = "auth-account"
+        + (opts.recommend ? " is-recommend" : "")
+        + (opts.on ? " is-on" : "");
+      return (
+        '<button type="button" class="' + cls + '" data-account="' + opts.id + '">'
+        + '<div class="auth-avatar-wrap"><div class="auth-avatar ' + avatarCls + '">' + avatarInner + "</div>" + badge + "</div>"
+        + '<div class="auth-meta"><div class="auth-name-row"><span class="auth-name">' + opts.name + "</span>" + pill + "</div>"
+        + '<div class="auth-status">' + opts.status + "</div></div>"
+        + '<svg class="auth-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>'
+        + "</button>"
+      );
+    }
+
+    function openAuthDialog(cfg) {
+      document.getElementById("authTitle").textContent = cfg.title;
+      document.getElementById("authTip").textContent = cfg.tip;
+      document.getElementById("authList").innerHTML = cfg.listHtml || "";
+      document.getElementById("authActions").innerHTML = cfg.actionsHtml || "";
+      document.getElementById("authMask").hidden = false;
+      authSelected = cfg.selected || "";
+      document.querySelectorAll("#authList .auth-account").forEach(function (el) {
+        el.onclick = function () {
+          authSelected = el.dataset.account;
+          syncAuthSelection(cfg);
+        };
+      });
+      var later = document.getElementById("authLater");
+      if (later) later.onclick = function () {
+        toast("已取消");
+        closeAuthDialog();
+      };
+      var primary = document.getElementById("authPrimary");
+      if (primary) primary.onclick = function () {
+        if (cfg.onPrimary) cfg.onPrimary();
+      };
+      syncAuthSelection(cfg);
+    }
+
+    function syncAuthSelection(cfg) {
+      document.querySelectorAll("#authList .auth-account").forEach(function (el) {
+        el.classList.toggle("is-on", el.dataset.account === authSelected);
+      });
+      var primary = document.getElementById("authPrimary");
+      if (primary && cfg && cfg.disableWhen) {
+        primary.disabled = authSelected === cfg.disableWhen;
+      }
+    }
+
+    function closeAuthDialog() {
+      document.getElementById("authMask").hidden = true;
+      pendingGate = "";
+    }
+
+    function passGate(view) {
+      pendingGate = "";
+      closeAuthDialog();
+      show(view);
+    }
+
+    function gateTo(view) {
+      pendingGate = view;
+      var gate = AUTH_SCENES[authScene].gate;
+      if (gate === "ok") {
+        passGate(view);
+        return;
+      }
+      if (gate === "guest") {
+        openAuthDialog({
+          title: "登录账号",
+          tip: "使用四六级练习前，请先登录账号",
+          actionsHtml:
+            '<button type="button" class="auth-btn auth-btn-ghost" id="authLater">暂不登录</button>'
+            + '<button type="button" class="auth-btn auth-btn-primary" id="authPrimary">立即登录</button>',
+          onPrimary: function () {
+            toast("已调起登录");
+            setAuthScene("switch");
+          }
+        });
+        return;
+      }
+      if (gate === "switch") {
+        openAuthDialog({
+          title: "切换账号",
+          tip: "检测到如下账号已有四六级权益，请切换账号使用",
+          listHtml:
+            authAccountHtml({
+              id: "corp", corp: true, short: "雪茵", name: "邱雪茵",
+              recommend: true, pill: "推荐", pillClass: "auth-pill-rec",
+              status: "已有权限，可直接打开"
+            })
+            + authAccountHtml({
+              id: "person", corp: false, name: "Qxy",
+              on: true, pill: "当前账号", pillClass: "auth-pill-cur",
+              status: "个人账号，暂无权限"
+            }),
+          selected: "person",
+          disableWhen: "person",
+          actionsHtml:
+            '<button type="button" class="auth-btn auth-btn-ghost" id="authLater">暂不登录</button>'
+            + '<button type="button" class="auth-btn auth-btn-primary" id="authPrimary">立即登录</button>',
+          onPrimary: function () {
+            if (authSelected !== "corp") {
+              toast("请选择有权益的企业账号");
+              return;
+            }
+            toast("已切换至企业账号");
+            setAuthScene("ok");
+            passGate(pendingGate || view);
+          }
+        });
+        return;
+      }
+      if (gate === "login") {
+        openAuthDialog({
+          title: "登录账号",
+          tip: "检测到如下账号已有四六级权益，建议登录账号使用",
+          listHtml: authAccountHtml({
+            id: "corp", corp: true, short: "雪茵", name: "邱雪茵",
+            recommend: true, on: true, pill: "推荐", pillClass: "auth-pill-rec",
+            status: "企业账号，已有四六级权益"
+          }),
+          selected: "corp",
+          actionsHtml:
+            '<button type="button" class="auth-btn auth-btn-ghost" id="authLater">暂不登录</button>'
+            + '<button type="button" class="auth-btn auth-btn-primary" id="authPrimary">立即登录</button>',
+          onPrimary: function () {
+            toast("正在登录企业账号…");
+            setAuthScene("ok");
+            passGate(pendingGate || view);
+          }
+        });
+        return;
+      }
+      openAuthDialog({
+        title: "暂无权限",
+        tip: "当前账号暂无权限，请切换至有权限的企业账号",
+        listHtml: authAccountHtml({
+          id: "person", corp: false, name: "Qxy",
+          on: true, pill: "当前账号", pillClass: "auth-pill-cur",
+          status: "个人账号，暂无权限"
+        }),
+        selected: "person",
+        actionsHtml:
+          '<button type="button" class="auth-btn auth-btn-ghost" id="authLater">暂不登录</button>'
+          + '<button type="button" class="auth-btn auth-btn-primary" id="authPrimary">立即登录</button>',
+        onPrimary: function () {
+          toast("请切换至有权限的企业账号后再试");
+        }
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      var gate = e.target.closest("[data-gate]");
+      if (gate) {
+        gateTo(gate.dataset.gate);
+        return;
+      }
+      var nav = e.target.closest("[data-nav]");
+      if (nav) {
+        show(nav.dataset.nav);
+        return;
+      }
+      var chip = e.target.closest(".chip");
+      if (chip) {
+        chip.parentElement.querySelectorAll(".chip").forEach(function (c) {
+          c.classList.toggle("is-on", c === chip);
+        });
+        if (chip.dataset.kind === "paper") renderPapers();
+        if (chip.dataset.kind === "record") renderRecords();
+        if (chip.dataset.kind === "wrong") renderWrongs();
+        return;
+      }
+      var toastBtn = e.target.closest("[data-toast]");
+      if (toastBtn) {
+        toast(toastBtn.dataset.toast);
+        return;
+      }
+      if (e.target.closest("#tipBtn")) {
+        var tip = document.getElementById("tip");
+        tip.hidden = !tip.hidden;
+        return;
+      }
+      if (e.target.closest("#helpBtn")) {
+        toast("当前为原型，反馈入口未接入。");
+        return;
+      }
+      if (!e.target.closest("#tip")) document.getElementById("tip").hidden = true;
+    });
+
+    document.getElementById("authClose").addEventListener("click", closeAuthDialog);
+    document.getElementById("authMask").addEventListener("click", function (e) {
+      if (e.target === this) closeAuthDialog();
+    });
+
+    document.getElementById("q-paper").addEventListener("input", renderPapers);
+    document.getElementById("q-record").addEventListener("input", renderRecords);
+    document.getElementById("q-wrong").addEventListener("input", renderWrongs);
+    window.addEventListener("hashchange", function () {
+      show(location.hash.slice(1) || "home", true);
+    });
+
+    renderHome();
+    renderPapers();
+    renderRecords();
+    renderWrongs();
+    setAuthScene("guest");
+    show(location.hash.slice(1) || "home", true);
+  </script>
+</body>
+</html>

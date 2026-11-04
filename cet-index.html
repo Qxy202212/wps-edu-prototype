@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四六级模考原型入口</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            header: "#2B7DE9",
+            primary: "#3F80F4",
+            page: "#F2F3F5",
+            ink: "#333333",
+          },
+          boxShadow: { card: "0 1px 4px rgba(0,0,0,.06)" },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { height: 100%; }
+    body { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    .entry-card { transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .entry-card:hover { border-color: #9EC4F8; box-shadow: 0 8px 24px rgba(63,128,244,.08); transform: translateY(-1px); }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col bg-page text-ink">
+  <header class="flex h-14 shrink-0 items-center bg-header px-5 text-white">
+    <svg class="h-8 w-8 shrink-0" viewBox="0 0 32 32" fill="none">
+      <path d="M4 7.2h7.1l4.9 17.6H9.2L4 7.2z" fill="#fff" opacity=".95"/>
+      <path d="M12.2 7.2h7.4L24.8 24.8h-7.1L12.2 7.2z" fill="#fff" opacity=".75"/>
+      <path d="M20.6 7.2H28L23.2 24.8h-7.2L20.6 7.2z" fill="#fff"/>
+    </svg>
+    <div class="ml-2 leading-tight">
+      <div class="text-[15px] font-semibold">WPS 教学平台</div>
+      <div class="text-[11px] text-white/85">四六级模考原型入口</div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-[1080px] flex-1 flex-col px-6 py-10">
+    <div>
+      <h1 class="text-[22px] font-bold">2026年英语四级考试真题一</h1>
+      <p class="mt-2 text-[13px] text-[#888]">57 题 · 满分 95 · 及格 57 · 写作 / 听力 / 阅读 / 翻译</p>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-[#999]">
+      <span>推荐路径</span>
+      <span class="text-[#D0D0D0]">·</span>
+      <span>试卷详情</span>
+      <span class="text-[#D0D0D0]">→</span>
+      <span>测验作答 / 考试作答</span>
+      <span class="text-[#D0D0D0]">→</span>
+      <span>成绩详情</span>
+    </div>
+
+    <a href="cet-home.html" class="entry-card mt-8 flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="text-[12px] font-semibold text-primary">学生练习台</div>
+        <h2 class="mt-1 text-[17px] font-medium">四六级卡片能力页</h2>
+        <p class="mt-2 max-w-[640px] text-[13px] leading-6 text-[#888]">实训室主页收起用户信息，只保留套题练习和错题巩固。侧栏保留套题练习、做题记录，不展示我的课程、进入考试和已结束考试。</p>
+      </div>
+      <span class="mt-4 inline-flex items-center text-[13px] text-primary sm:mt-0">打开页面
+        <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <a href="cet-paper-preview.html" class="entry-card flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">01</div>
+        <h2 class="mt-5 text-[17px] font-medium">试卷详情</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">只读整卷预览。按写作 → 听力 → 阅读 → 翻译展开，右侧试卷结构可跳转题号。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">打开页面
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="wps-exam-ai-weekly-v2.html" class="entry-card flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">02</div>
+        <h2 class="mt-5 text-[17px] font-medium">测验作答</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">原模考试室。听力/阅读分屏作答；可切「整卷模式」进入经典整卷页。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">进入测验
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="wps-exam-ai-weekly-v3.html" class="entry-card flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">02b</div>
+        <h2 class="mt-5 text-[17px] font-medium">测验作答（按题型）</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">从原测验作答复制。隐藏整卷模式；右侧答题卡按写作 / 听力理解 / 选词填空等题型分组。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">进入测验
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="cet-exam-system.html" class="entry-card flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">03</div>
+        <h2 class="mt-5 text-[17px] font-medium">考试作答</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">教学平台考试系统。白顶栏、绿倒计时、右侧答题卡；一次只做一题。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">进入考试
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="cet-score-detail.html" class="entry-card flex flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">04</div>
+        <h2 class="mt-5 text-[17px] font-medium">成绩详情</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">交卷后的得分总览。圆环总分、分项分卡、逐题得分表；写作 / 翻译点「查看详情」进入成绩报告单。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">查看成绩
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-[16px] font-medium">教师端</h2>
+      <p class="mt-1 text-[13px] text-[#888]">官方题库按知识点筛选。四六级以母题（听力材料 / 阅读篇章）成组，不拆成小题卡片。</p>
+      <a href="cet-question-bank.html" class="entry-card mt-4 flex max-w-[360px] flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">教</div>
+        <h2 class="mt-5 text-[17px] font-medium">官方题库</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">知识点目录末尾增加 CET4 / CET6。勾选后右侧展示写作、听力、选词填空、信息匹配、仔细阅读、翻译等母题。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">打开题库
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-[16px] font-medium">独立页面</h2>
+      <p class="mt-1 text-[13px] text-[#888]">不并入上方 01–04 主链路的对照页：星火整卷考场，以及写作 / 翻译提交后的成绩报告单。</p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
+      <a href="sparke-exam-page.html" class="entry-card flex max-w-[360px] flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">05</div>
+        <h2 class="mt-5 text-[17px] font-medium">星火整卷做题</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">2025年12月四级真题（卷3）。整卷上下滚动，Tab / 答题卡跳转；听力音频挂在母题，小题展示分值。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">打开独立页
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+      <a href="cet-score-report.html" class="entry-card flex max-w-[360px] flex-col rounded-lg border border-transparent bg-white p-6 shadow-card">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[#EBF3FF] text-[13px] font-semibold text-primary">06</div>
+        <h2 class="mt-5 text-[17px] font-medium">写作 / 翻译报告单</h2>
+        <p class="mt-2 flex-1 text-[13px] leading-6 text-[#888]">主观题提交后的成绩报告。页签为写作、客观题、翻译；客观题为左侧题目表 + 右侧题干/解析。</p>
+        <span class="mt-6 inline-flex items-center text-[13px] text-primary">打开报告单
+          <svg class="ml-1 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+      </div>
+    </section>
+
+    <p class="mt-4 text-[13px] text-[#888]">
+      也可直接打开
+      <a href="cet-exam-full.html" class="text-primary hover:underline">经典整卷模式</a>
+      （最早版：每题卡片 + 边框内容区，答题卡跳转）。
+    </p>
+
+    <section class="mt-12">
+      <h2 class="text-[16px] font-medium">题型作答</h2>
+      <p class="mt-1 text-[13px] text-[#888]">测验作答里六种题型的真实控件，各开一屏。</p>
+      <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <a href="wps-exam-ai-weekly-v2.html?kind=writing" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">写作</div>
+          <div class="mt-1 text-[14px] font-medium">文本框</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 17 · 15分</div>
+        </a>
+        <a href="wps-exam-ai-weekly-v2.html?kind=listening" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">听力</div>
+          <div class="mt-1 text-[14px] font-medium">音频 + 选项</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 1–2 · 分屏</div>
+        </a>
+        <a href="wps-exam-ai-weekly-v2.html?kind=cloze" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">选词填空</div>
+          <div class="mt-1 text-[14px] font-medium">空格 + 词库</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 26–34 · 分屏</div>
+        </a>
+        <a href="wps-exam-ai-weekly-v2.html?kind=matching" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">信息匹配</div>
+          <div class="mt-1 text-[14px] font-medium">段落 + 字母</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 36–37 · 分屏</div>
+        </a>
+        <a href="wps-exam-ai-weekly-v2.html?kind=careful" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">仔细阅读</div>
+          <div class="mt-1 text-[14px] font-medium">篇章 + 单选</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 46–47 · 分屏</div>
+        </a>
+        <a href="wps-exam-ai-weekly-v2.html?kind=translation" class="rounded-lg border border-[#EEE] bg-white px-4 py-4 shadow-card hover:border-[#9EC4F8]">
+          <div class="text-[12px] text-primary">翻译</div>
+          <div class="mt-1 text-[14px] font-medium">原文 + 译文</div>
+          <div class="mt-1 text-[12px] text-[#999]">题 16 · 15分</div>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

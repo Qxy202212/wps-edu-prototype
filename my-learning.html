@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>我的学习</title>
+  <style>
+    :root {
+      --bg: #f2f3f5;
+      --card: #ffffff;
+      --text: #1d2129;
+      --text-2: #4e5969;
+      --text-3: #86909c;
+      --line: #f0f1f3;
+      --line-2: #e5e6eb;
+      --blue: #3b7cff;
+      --blue-soft: #e8f1ff;
+      --teal: #2bbdb6;
+      --green: #00b42a;
+      --orange: #ff7d00;
+      --purple: #7b61ff;
+      --radius: 8px;
+      --shadow: 0 1px 2px rgba(29, 33, 41, 0.04);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100%;
+    }
+    button, a { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+
+    html, body { height: 100%; }
+    body { overflow: hidden; }
+    .app { height: 100%; height: 100dvh; display: flex; min-width: 0; }
+    .nav {
+      width: 220px; flex: none; background: #fff; border-right: 1px solid var(--line-2);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .nav-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; }
+    .nav-back {
+      width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+      display: grid; place-items: center;
+    }
+    .nav-back:hover { background: #f2f3f5; }
+    .nav-course { font-size: 14px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cover {
+      margin: 4px 14px 12px; height: 108px; border-radius: 10px; position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 70% 40%, rgba(255,255,255,.45), transparent 28%),
+        linear-gradient(145deg, #5b4dff 0%, #3a7bff 55%, #67d2ff 100%);
+    }
+    .cover::after {
+      content: ""; position: absolute; width: 74px; height: 54px; right: 16px; bottom: 18px;
+      border-radius: 6px; background: linear-gradient(#e8f1ff, #fff); box-shadow: 0 8px 16px rgba(20, 40, 120, .25);
+    }
+    .cover span {
+      position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 12px;
+      background: rgba(0,0,0,.18); border-radius: 999px; padding: 2px 8px;
+    }
+    .nav-list { padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-list a {
+      display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 8px;
+      color: var(--text); font-size: 14px; text-decoration: none;
+    }
+    .nav-list a:hover { background: #f7f8fa; }
+    .nav-list a.active { background: #e8f3ff; color: #3370ff; font-weight: 600; }
+    .main {
+      flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+      background:
+        radial-gradient(880px 260px at 92% -30px, rgba(186, 214, 255, .5), transparent 68%),
+        linear-gradient(180deg, #eef3fb 0%, #f3f5f8 280px);
+    }
+    .top {
+      height: auto; flex: none; background: transparent; border-bottom: 0;
+      display: flex; align-items: center; gap: 8px; padding: 18px 20px 0;
+    }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; min-width: 0; }
+    .top-back, .top-split, .menu { display: none; }
+    .top-back, .menu {
+      width: 28px; height: 32px; border: 0; padding: 0; background: transparent; color: var(--text);
+      place-items: center;
+    }
+    .mask { display: none; }
+    .page {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 20px calc(28px + var(--safe-b));
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-bottom: 12px;
+    }
+    .tabs { display: flex; gap: 22px; min-width: 0; overflow: auto; }
+    .tabs button {
+      border: 0; background: transparent; padding: 8px 0 10px; color: var(--text-2); font-size: 14px;
+      border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .tabs button[aria-selected="true"] { color: #3370ff; border-bottom-color: #3370ff; font-weight: 600; }
+    .note { margin: 0; font-size: 12px; color: var(--text-3); text-align: right; flex: none; }
+    .filters {
+      display: flex; align-items: center; gap: 28px; background: #fff; border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    .filters label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+    .filters select {
+      height: 32px; min-width: 180px; border: 1px solid var(--line-2); border-radius: 6px;
+      background: #fff; color: var(--text); padding: 0 10px; font-size: 13px;
+    }
+    .view-empty {
+      margin-top: 24px; background: #fff; border-radius: 8px; min-height: 240px;
+      display: grid; place-items: center; color: var(--text-3); font-size: 14px;
+    }
+    .empty {
+      min-height: 168px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; color: #c9cdd4; font-size: 13px;
+    }
+    .score-dash { font-size: 22px; font-weight: 500; color: var(--text); line-height: 1; }
+    .dash-row {
+      display: flex; justify-content: space-between; color: #c9cdd4; font-size: 13px; margin-top: -8px;
+    }
+
+    .block { margin-top: 14px; }
+    .block-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .kpi {
+      position: relative;
+      min-height: 108px;
+      padding: 14px 16px 16px;
+      border-radius: var(--radius);
+      background: #f5f8ff;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .kpi.practice { background: #f6f4ff; }
+    .kpi.exam { background: #f3f8ff; }
+    .kpi-label {
+      margin: 0;
+      padding-right: 44px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .kpi-num {
+      margin: 8px 0 0;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--green);
+    }
+    .kpi-icon {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.95fr;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #fff;
+    }
+    .card-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px 0;
+    }
+    .card-h h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .card-body { padding: 8px 16px 16px; }
+    .hint {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #c9cdd4;
+      color: #c9cdd4;
+      font-size: 10px;
+      line-height: 12px;
+      text-align: center;
+      font-style: normal;
+      flex: none;
+      cursor: help;
+    }
+    .chev {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-3);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .chev:hover { background: #f7f8fa; }
+    .chev svg { transition: transform 0.18s ease; }
+    .chev[aria-expanded="false"] svg { transform: rotate(-90deg); }
+
+    .donut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 148px;
+      padding: 6px 8px 4px;
+    }
+    .ring {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      flex: none;
+    }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 3.4; }
+    .ring-bg { stroke: #e8edf3; }
+    .ring-fg { stroke: var(--c, var(--blue)); stroke-linecap: round; }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-label span {
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.3;
+    }
+    .ring-label strong {
+      margin-top: 2px;
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend {
+      width: min(168px, 46%);
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
+    .legend div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .legend b {
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .blank-chart {
+      height: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      color: #c9cdd4;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .score-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 8px;
+      min-width: 0;
+    }
+    .score-main span { font-size: 13px; color: var(--text-2); min-width: 0; }
+    .score-main strong {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      flex: none;
+    }
+    .score-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .score-foot span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .score-foot b {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-foot .end { text-align: right; }
+    .score-panel[hidden] { display: none; }
+
+    .chart-card { margin-top: 12px; }
+    .chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .chart-tools {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #f2f3f5;
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      height: 28px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .seg button[aria-pressed="true"] {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(29, 33, 41, 0.08);
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .chart-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: 0;
+    }
+    .dot-practice { background: var(--blue); }
+    .dot-exam { background: var(--teal); }
+    .unit {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .chart {
+      position: relative;
+      margin-top: 4px;
+    }
+    .chart { overflow: hidden; max-width: 100%; }
+    .chart svg { display: block; width: 100%; max-width: 100%; height: 248px; }
+    .chart text { font-family: var(--font); }
+
+    .table-card { margin-top: 12px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-weight: 400;
+      color: var(--text-3);
+      font-size: 12px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    th:first-child, td:first-child { padding-left: 16px; }
+    th:last-child, td:last-child { padding-right: 16px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #fafbfc; }
+    .task-link {
+      color: var(--blue);
+      text-decoration: none;
+      display: inline-block;
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: bottom;
+    }
+    .task-link:hover { text-decoration: underline; }
+    .num, .center { text-align: center; }
+    th.num, th.center { text-align: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .pill.done { color: var(--green); background: #e8ffea; }
+    .pill.doing { color: var(--blue); background: #e8f3ff; }
+    .pill.todo { color: var(--orange); background: #fff7e8; }
+    .muted { color: var(--text-3); }
+
+    @media (max-width: 1024px) {
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .stat-grid .score-card { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 1100px) {
+      .table-wrap { overflow: visible; }
+      table, thead, tbody, tr { display: block; width: 100%; min-width: 0; }
+      thead { display: none; }
+      tbody tr {
+        padding: 12px 14px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      tbody tr:hover td { background: transparent; }
+      tbody tr:last-child { border-bottom: 0; }
+      td {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        padding: 5px 0;
+        border: 0;
+        white-space: normal;
+        text-align: right;
+      }
+      td::before {
+        content: attr(data-label);
+        color: var(--text-3);
+        font-size: 12px;
+        text-align: left;
+      }
+      td.task {
+        display: block;
+        padding: 0 0 6px;
+        text-align: left;
+      }
+      td.task .task-link { text-align: left; justify-self: start; }
+      td.task::before { content: none; }
+      .task-link {
+        display: block;
+        max-width: 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+      td > * { justify-self: end; }
+      td.num, td.center { text-align: right; }
+      .table-card .card-body { padding: 4px 0 6px; }
+    }
+
+    @media (max-width: 720px) {
+      .menu, .top-back { display: grid; }
+      .nav {
+        position: fixed; inset: 0 auto 0 0; width: min(84vw, 280px); z-index: 40;
+        transform: translateX(-105%); transition: transform .2s ease;
+        box-shadow: 8px 0 24px rgba(0,0,0,.12);
+      }
+      .nav.open { transform: none; }
+      .mask.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 35; }
+      .top { height: 52px; padding: 0 10px; gap: 6px; background: #fff; border-bottom: 1px solid var(--line-2); }
+      .top-split { display: block; width: 1px; height: 16px; background: var(--line-2); flex: none; }
+      .top h1 { font-size: 16px; font-weight: 700; }
+      .page { padding: 12px 12px calc(20px + var(--safe-b)); }
+      .tabs-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .note { text-align: left; line-height: 1.6; }
+      .filters { flex-direction: column; align-items: stretch; gap: 10px; }
+      .filters select { width: 100%; }
+      .kpi-grid, .stat-grid { grid-template-columns: 1fr; }
+      .stat-grid .score-card { grid-column: auto; }
+      .kpi { min-height: 0; }
+      .donut-row {
+        min-height: 0;
+        padding: 8px 0 4px;
+      }
+      .ring { width: 108px; height: 108px; }
+      .legend { width: auto; flex: 1; min-width: 0; }
+      .chart-head { flex-direction: column; align-items: stretch; }
+      .chart-tools {
+        width: 100%;
+        max-width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .seg { flex: none; }
+      .seg button { height: 32px; padding: 0 12px; }
+      .chart-legend { margin-left: auto; }
+      .chart svg { height: 210px; }
+      .score-main strong { font-size: 26px; }
+      .card-h, .card-body { padding-left: 14px; padding-right: 14px; }
+      .table-card .card-h { padding-bottom: 0; }
+    }
+
+    @media (max-width: 380px) {
+      .donut-row { flex-direction: column; align-items: flex-start; }
+      .legend { width: 100%; }
+      .chart-tools { flex-direction: column; align-items: stretch; }
+      .chart-legend { justify-content: flex-end; }
+      .score-main { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav" id="nav">
+      <div class="nav-head">
+        <button class="nav-back" type="button" aria-label="返回" onclick="history.back()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-course">办公软件高级应用</div>
+      </div>
+      <div class="cover" aria-hidden="true"><span>课程介绍 ›</span></div>
+      <nav class="nav-list">
+        <a href="course-learning.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3.5h4.2L9 5.2H13.5v7.3H3V3.5z" stroke="currentColor" stroke-width="1.4"/></svg>课程学习</a>
+        <a href="course-learning.html#quiz"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2.5" width="10" height="11" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M6 8l1.3 1.3L10.5 6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>实训测验</a>
+        <a href="course-learning.html#exam"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 5.5V8l2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>在线考试</a>
+        <a href="course-learning.html#monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 8s2.2-3.5 5.5-3.5S13.5 8 13.5 8 11.3 11.5 8 11.5 2.5 8 2.5 8z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.4" stroke="currentColor" stroke-width="1.3"/></svg>监考管理</a>
+        <a class="active" href="my-learning.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5V4.2L8 2.5l5 1.7v8.3L8 14.2 3 12.5z" stroke="currentColor" stroke-width="1.3"/></svg>学习统计</a>
+        <a href="course-learning.html#score"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5l3-3.2 2.2 2 4.3-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>成绩管理</a>
+        <a href="course-learning.html#class"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="7" r="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 12.2c.5-1.6 1.8-2.4 3.2-2.4s2.7.8 3.2 2.4M9.5 10c1.2 0 2.3.6 2.8 1.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>课程班级</a>
+      </nav>
+    </aside>
+    <div class="mask" id="mask"></div>
+    <section class="main">
+      <header class="top">
+        <button class="top-back" type="button" aria-label="返回" onclick="history.back()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4.2 6.2 9 11 13.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="top-split" aria-hidden="true"></span>
+        <button class="menu" id="menu" type="button" aria-label="展开左侧栏">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.6" y="2.1" width="14.8" height="13.8" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M12.35 2.1v13.8" stroke="currentColor" stroke-width="1.35"/><path d="M4.7 8.35h3.15V6.7L11.15 9 7.85 11.3V9.65H4.7z" fill="currentColor"/></svg>
+        </button>
+        <h1>学习统计</h1>
+      </header>
+      <main class="page">
+    <div class="tabs-row">
+      <div class="tabs" role="tablist" aria-label="学情视图">
+        <button type="button" role="tab" data-view="overview" aria-selected="false">总览学情</button>
+        <button type="button" role="tab" data-view="class" aria-selected="false">班级学情</button>
+        <button type="button" role="tab" data-view="student" aria-selected="true">学生学情</button>
+        <button type="button" role="tab" data-view="report" aria-selected="false">任务报告</button>
+      </div>
+      <p class="note">注：T+1数据展示，每日9:00前同步前一日数据</p>
+    </div>
+
+    <div id="studentView">
+    <div class="filters">
+      <label>班级
+        <select aria-label="班级">
+          <option>ZYJ办公测试</option>
+        </select>
+      </label>
+      <label>学生
+        <select aria-label="学生">
+          <option>郑希姣</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="block" aria-labelledby="overview-title">
+      <h2 class="block-title" id="overview-title">数据概览</h2>
+      <div class="kpi-grid">
+        <article class="kpi">
+          <p class="kpi-label">任务完成数</p>
+          <p class="kpi-num">13</p>
+          <p class="kpi-sub">完成率 100.0%</p>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="6" y="4.5" width="12" height="15" rx="2" stroke="#3b7cff" stroke-width="1.6"/>
+              <rect x="9" y="3" width="6" height="3" rx="1" fill="#3b7cff"/>
+              <path d="M9 11.5h6M9 14.5h4" stroke="#3b7cff" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </article>
+        <article class="kpi practice">
+          <p class="kpi-label">测验参与数</p>
+          <p class="kpi-num">13</p>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M7 4.5h7.2L18 8.2V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V6A1.5 1.5 0 0 1 7.5 4.5H7z" stroke="#7b61ff" stroke-width="1.6"/>
+              <path d="M14 4.8V8h3.2" stroke="#7b61ff" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M9 12.2l1.6 1.6 3.2-3.3" stroke="#7b61ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </article>
+        <article class="kpi exam">
+          <p class="kpi-label">考试参与数</p>
+          <p class="kpi-num">0</p>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M8 14.5V19l4-1.6L16 19v-4.5" stroke="#3b7cff" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="9" r="4.2" stroke="#3b7cff" stroke-width="1.6"/>
+              <path d="M12 7.2v2l1.4.8" stroke="#3b7cff" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </article>
+      </div>
+    </section>
+
+    <section class="block stat-grid" aria-label="完成情况">
+      <article class="card">
+        <div class="card-h">
+          <h3>任务完成情况 <i class="hint" title="按任务状态统计总体完成率">i</i></h3>
+        </div>
+        <div class="card-body">
+          <div class="donut-row">
+            <div class="ring" style="--c: #3b7cff">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="ring-bg" cx="18" cy="18" r="14"/>
+                <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96 0"/>
+              </svg>
+              <div class="ring-label">
+                <span>总体完成率</span>
+                <strong>100.0%</strong>
+              </div>
+            </div>
+            <div class="legend">
+              <div><span>所有任务</span><b>13</b></div>
+              <div><span>已完成</span><b>13</b></div>
+              <div><span>进行中</span><b>0</b></div>
+              <div><span>逾期/未完成</span><b>0</b></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h">
+          <h3>课程完成情况 <i class="hint" title="按课程学习进度统计">i</i></h3>
+        </div>
+        <div class="card-body">
+          <div class="empty">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="9" y="6" width="18" height="24" rx="2" stroke="#d5d8de" stroke-width="1.4"/>
+              <path d="M14 15h8M14 19h8M14 23h5" stroke="#d5d8de" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span>暂无数据</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card score-card">
+        <div class="card-h">
+          <h3>考试平均得分率</h3>
+          <strong class="score-dash">-</strong>
+        </div>
+        <div class="card-body">
+          <div class="blank-chart" aria-hidden="true">
+            <span>最高</span>
+            <span>最低</span>
+          </div>
+          <div class="dash-row" aria-hidden="true"><span>-</span><span>-</span></div>
+          <div class="score-main">
+            <span>测验平均得分率</span>
+            <strong>46.9%</strong>
+          </div>
+          <div class="score-foot">
+            <div>
+              <span>最高</span>
+              <b>100.00%</b>
+            </div>
+            <div class="end">
+              <span>最低</span>
+              <b>0.00%</b>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="trend-title">
+      <div class="card-h chart-head">
+        <div>
+          <h3 id="trend-title">测验/考试分数趋势图 <i class="hint" title="按测验或考试展示得分率">i</i></h3>
+          <p class="unit">得分率</p>
+        </div>
+        <div class="chart-tools">
+          <div class="seg" role="group" aria-label="分数类型">
+            <button type="button" data-range="all" aria-pressed="false">全部</button>
+            <button type="button" data-range="quiz" aria-pressed="true">测验</button>
+            <button type="button" data-range="exam" aria-pressed="false">考试</button>
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot-practice"></i>测验</span>
+            <span><i class="dot-exam"></i>考试</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart">
+          <svg id="trend" role="img" aria-label="测验得分率趋势"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="card table-card" aria-labelledby="tasks-title">
+      <div class="card-h">
+        <h3 id="tasks-title">任务完成情况 <i class="hint" title="含学习与作答记录">i</i></h3>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>任务名称</th>
+                <th>任务类型</th>
+                <th>开始学习时间</th>
+                <th>最近学习时间</th>
+                <th>完成状态</th>
+                <th class="num">学习/作答次数</th>
+                <th class="center">学习时长</th>
+                <th class="num">分数</th>
+                <th>成绩状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="task" data-label="任务名称"><a class="task-link" href="#task-1" title="办公软件高级应用_WPS表格基础操作实训">办公软件高级应用_WPS表格基础操作实训</a></td>
+                <td data-label="任务类型">实训测验</td>
+                <td data-label="开始学习时间">2026-10-06 15:49:59</td>
+                <td data-label="最近学习时间">2026-11-01 20:08:33</td>
+                <td data-label="完成状态"><span class="pill done">已完成</span></td>
+                <td class="num" data-label="学习/作答次数">2</td>
+                <td class="center muted" data-label="学习时长">-</td>
+                <td class="num" data-label="分数">100</td>
+                <td data-label="成绩状态">正常</td>
+              </tr>
+              <tr>
+                <td class="task" data-label="任务名称"><a class="task-link" href="#task-2" title="办公软件高级应用_WPS表格函数与图表实训">办公软件高级应用_WPS表格函数与图表实训</a></td>
+                <td data-label="任务类型">实训测验</td>
+                <td data-label="开始学习时间">2026-10-06 15:49:31</td>
+                <td data-label="最近学习时间">2026-10-26 20:24:56</td>
+                <td data-label="完成状态"><span class="pill done">已完成</span></td>
+                <td class="num" data-label="学习/作答次数">2</td>
+                <td class="center muted" data-label="学习时长">-</td>
+                <td class="num" data-label="分数">100</td>
+                <td data-label="成绩状态">正常</td>
+              </tr>
+              <tr>
+                <td class="task" data-label="任务名称"><a class="task-link" href="#task-3" title="办公软件高级应用_WPS文字排版实训">办公软件高级应用_WPS文字排版实训</a></td>
+                <td data-label="任务类型">实训测验</td>
+                <td data-label="开始学习时间">2026-10-17 15:35:46</td>
+                <td data-label="最近学习时间">2026-10-17 16:22:29</td>
+                <td data-label="完成状态"><span class="pill done">已完成</span></td>
+                <td class="num" data-label="学习/作答次数">1</td>
+                <td class="center muted" data-label="学习时长">-</td>
+                <td class="num" data-label="分数">100</td>
+                <td data-label="成绩状态">正常</td>
+              </tr>
+              <tr>
+                <td class="task" data-label="任务名称"><a class="task-link" href="#task-4" title="办公软件高级应用_WPS演示文稿制作实训">办公软件高级应用_WPS演示文稿制作实训</a></td>
+                <td data-label="任务类型">实训测验</td>
+                <td data-label="开始学习时间">2026-10-06 15:56:06</td>
+                <td data-label="最近学习时间">2026-10-17 17:13:58</td>
+                <td data-label="完成状态"><span class="pill done">已完成</span></td>
+                <td class="num" data-label="学习/作答次数">1</td>
+                <td class="center muted" data-label="学习时长">-</td>
+                <td class="num" data-label="分数">0</td>
+                <td data-label="成绩状态">正常</td>
+              </tr>
+              <tr>
+                <td class="task" data-label="任务名称"><a class="task-link" href="#task-5" title="办公软件高级应用_WPS演示动画实训">办公软件高级应用_WPS演示动画实训</a></td>
+                <td data-label="任务类型">实训测验</td>
+                <td data-label="开始学习时间">2026-10-06 15:54:16</td>
+                <td data-label="最近学习时间">2026-10-06 15:55:50</td>
+                <td data-label="完成状态"><span class="pill done">已完成</span></td>
+                <td class="num" data-label="学习/作答次数">1</td>
+                <td class="center muted" data-label="学习时长">-</td>
+                <td class="num" data-label="分数">0</td>
+                <td data-label="成绩状态">正常</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div class="view-empty" id="otherView" hidden>当前页签暂无对应数据</div>
+  </main>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var nav = document.getElementById("nav");
+      var mask = document.getElementById("mask");
+      var menu = document.getElementById("menu");
+      menu.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        mask.classList.toggle("show", open);
+        menu.setAttribute("aria-label", open ? "收起左侧栏" : "展开左侧栏");
+      });
+      mask.addEventListener("click", function () {
+        nav.classList.remove("open");
+        mask.classList.remove("show");
+        menu.setAttribute("aria-label", "展开左侧栏");
+      });
+      var LABELS = ["09-18", "09-22", "09-26", "09-28", "09-29", "10-06", "10-08", "10-17", "10-26"];
+      var QUIZ = [12, 100, 100, 0, 0, 0, 0, 100, 100];
+      var EXAM = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+      var svg = document.getElementById("trend");
+      var current = "quiz";
+
+      function smooth(pts) {
+        if (!pts.length) return "";
+        var d = "M " + pts[0][0] + " " + pts[0][1];
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p0 = pts[i - 1] || pts[i];
+          var p1 = pts[i];
+          var p2 = pts[i + 1];
+          var p3 = pts[i + 2] || p2;
+          var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+          var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+          var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+          var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+          d += " C " + c1x + " " + c1y + ", " + c2x + " " + c2y + ", " + p2[0] + " " + p2[1];
+        }
+        return d;
+      }
+
+      function hasSignal(values) {
+        return values.some(function (v) { return v > 0; });
+      }
+
+      function draw() {
+        var showQuiz = current !== "exam";
+        var showExam = current !== "quiz";
+        var w = svg.clientWidth || 640;
+        var narrow = window.matchMedia("(max-width: 720px)").matches;
+        var h = narrow ? 210 : 248;
+        var pad = { l: 44, r: narrow ? 28 : 18, t: 16, b: 28 };
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        svg.style.height = h + "px";
+
+        var n = LABELS.length;
+        var innerW = w - pad.l - pad.r;
+        var innerH = h - pad.t - pad.b;
+        function xAt(i) { return pad.l + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW); }
+        function yAt(v) { return pad.t + (1 - v / 100) * innerH; }
+
+        var parts = [];
+        parts.push('<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b7cff" stop-opacity="0.28"/><stop offset="100%" stop-color="#3b7cff" stop-opacity="0.02"/></linearGradient></defs>');
+
+        for (var g = 0; g <= 5; g++) {
+          var gy = yAt(g * 20);
+          parts.push('<line x1="' + pad.l + '" y1="' + gy + '" x2="' + (w - pad.r) + '" y2="' + gy + '" stroke="#f2f3f5" stroke-width="1"/>');
+          parts.push('<text x="' + (pad.l - 8) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#86909c" font-size="11">' + (g * 20) + '%</text>');
+        }
+
+        if (showQuiz) {
+          var practice = QUIZ.map(function (v, i) { return [xAt(i), yAt(v)]; });
+          var line = smooth(practice);
+          var base = yAt(0);
+          var area = line + " L " + practice[practice.length - 1][0] + " " + base + " L " + practice[0][0] + " " + base + " Z";
+          parts.push('<path d="' + area + '" fill="url(#areaFill)"/>');
+          parts.push('<path d="' + line + '" fill="none" stroke="#3b7cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+          practice.forEach(function (p) {
+            parts.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#fff" stroke="#3b7cff" stroke-width="2"/>');
+          });
+        }
+
+        if (showExam) {
+          var exam = EXAM.map(function (v, i) { return [xAt(i), yAt(v)]; });
+          parts.push('<path d="' + smooth(exam) + '" fill="none" stroke="#2bbdb6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+          exam.forEach(function (p, i) {
+            if (!hasSignal(EXAM) && i !== 0) return;
+            if (EXAM[i] <= 0 && hasSignal(EXAM)) return;
+            parts.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#fff" stroke="#2bbdb6" stroke-width="2"/>');
+          });
+        }
+
+        LABELS.forEach(function (label, i) {
+          parts.push('<text x="' + xAt(i) + '" y="' + (h - 8) + '" text-anchor="middle" fill="#86909c" font-size="11">' + label + '</text>');
+        });
+
+        svg.innerHTML = parts.join("");
+      }
+
+      document.querySelectorAll(".seg button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          current = btn.getAttribute("data-range");
+          document.querySelectorAll(".seg button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          draw();
+        });
+      });
+
+      document.querySelectorAll(".tabs button").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll(".tabs button").forEach(function (b) {
+            b.setAttribute("aria-selected", b === tab ? "true" : "false");
+          });
+          var student = tab.getAttribute("data-view") === "student";
+          document.getElementById("studentView").hidden = !student;
+          document.getElementById("otherView").hidden = student;
+          if (student) draw();
+        });
+      });
+
+      document.querySelectorAll(".task-link").forEach(function (link) {
+        link.addEventListener("click", function (e) { e.preventDefault(); });
+      });
+
+      var timer;
+      window.addEventListener("resize", function () {
+        clearTimeout(timer);
+        timer = setTimeout(draw, 80);
+      });
+      draw();
+    })();
+  </script>
+</body>
+</html>

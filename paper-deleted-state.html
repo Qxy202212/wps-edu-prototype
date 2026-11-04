@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>测验开始页 · 正常 / 试卷已删除</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100%;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: #f5f6f8;
+      color: #1f2329;
+      -webkit-font-smoothing: antialiased;
+    }
+    .watermark {
+      position: fixed;
+      inset: -30%;
+      z-index: 5;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='180'%3E%3Ctext x='24' y='110' fill='%23000' fill-opacity='0.06' font-size='15' font-family='Microsoft YaHei, sans-serif' transform='rotate(-28 130 90)'%3E%E9%82%B1%E5%B5%A9%E8%8C%B5/7701%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+    .sample {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+    }
+    .sample + .sample { margin-top: 16px; }
+    .sample-label {
+      padding: 16px 48px 0;
+      font-size: 12px;
+      line-height: 20px;
+      color: #8f959e;
+    }
+    .page {
+      width: 760px;
+      padding: 28px 0 48px 48px;
+    }
+    h1 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+    }
+    h2 {
+      margin-top: 28px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+    }
+    ol {
+      margin-top: 12px;
+      padding-left: 22px;
+      font-size: 14px;
+      line-height: 22px;
+      color: #1f2329;
+    }
+    li + li { margin-top: 12px; }
+    .summary {
+      margin-top: 20px;
+      padding: 20px 32px;
+      background: #f8f8f8;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 22px;
+    }
+    .summary b { font-weight: 600; }
+    .summary .types {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 28px;
+      row-gap: 8px;
+    }
+    .summary .types span { white-space: nowrap; }
+    .summary .score { margin-top: 8px; }
+    .summary .gone {
+      display: block;
+      font-weight: 600;
+    }
+    .summary .gone + p {
+      margin-top: 8px;
+      color: #646a73;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .start {
+      height: 32px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 4px;
+      background: #1a4dff;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 32px;
+      cursor: pointer;
+    }
+    .start:hover { background: #0f43f0; }
+    .start:disabled {
+      background: #d5d6da;
+      color: #fff;
+      cursor: not-allowed;
+    }
+    .preview {
+      height: 32px;
+      padding: 0 16px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #fff;
+      color: #1f2329;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 30px;
+      cursor: pointer;
+    }
+    .preview:hover { border-color: #c0c4cc; }
+    .preview:disabled {
+      background: #f2f3f5;
+      border-color: #e5e6eb;
+      color: #c0c4cc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark" aria-hidden="true"></div>
+
+  <section class="sample">
+    <p class="sample-label">正常 · 题型较少</p>
+    <main class="page">
+      <h1>提示词基础应用章节配套测验</h1>
+      <h2>测验要求</h2>
+      <ol>
+        <li>本测验共设单选、判断、实操三类题型，总分 100 分。</li>
+        <li>请按题目要求作答，单选题仅能选择 1 个正确选项，多选题需勾选全部符合条件的选项，判断题直接选择“正确”或“错误”。</li>
+        <li>答题过程中允许随时保存答案，未完成作答时可退出系统，再次进入后可继续作答。</li>
+        <li>提交试卷后系统将自动批改客观题，成绩即时展示；若有主观类拓展题，需等待教师手动批阅后更新最终成绩。</li>
+      </ol>
+      <div class="summary">
+        <p class="types"><span><b>题目总数：</b>5</span><span>客观题 5</span><span>实操题 3</span></p>
+        <p class="score"><b>题目总分：</b>100</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="start">开始答题</button>
+        <button type="button" class="preview">预览试卷</button>
+      </div>
+    </main>
+  </section>
+
+  <section class="sample">
+    <p class="sample-label">正常 · 题型较多</p>
+    <main class="page">
+      <h1>提示词基础应用章节配套测验</h1>
+      <h2>测验要求</h2>
+      <ol>
+        <li>本测验共设写作、听力、选词填空、段落匹配、仔细阅读、翻译、单选、多选、判断、填空、简答、实操等题型，总分 710 分。</li>
+        <li>请按题目要求作答，单选题仅能选择 1 个正确选项，多选题需勾选全部符合条件的选项，判断题直接选择“正确”或“错误”。</li>
+        <li>答题过程中允许随时保存答案，未完成作答时可退出系统，再次进入后可继续作答。</li>
+        <li>提交试卷后系统将自动批改客观题，成绩即时展示；若有主观类拓展题，需等待教师手动批阅后更新最终成绩。</li>
+      </ol>
+      <div class="summary">
+        <p class="types">
+          <span><b>题目总数：</b>72</span>
+          <span>写作 1</span>
+          <span>听力 12</span>
+          <span>选词填空 10</span>
+          <span>段落匹配 10</span>
+          <span>仔细阅读 10</span>
+          <span>翻译 1</span>
+          <span>单选 8</span>
+          <span>多选 6</span>
+          <span>判断 5</span>
+          <span>填空 4</span>
+          <span>简答 2</span>
+          <span>实操 3</span>
+        </p>
+        <p class="score"><b>题目总分：</b>710</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="start">开始答题</button>
+        <button type="button" class="preview">预览试卷</button>
+      </div>
+    </main>
+  </section>
+
+  <section class="sample">
+    <p class="sample-label">试卷已删除</p>
+    <main class="page">
+      <h1>提示词基础应用章节配套测验</h1>
+      <h2>测验要求</h2>
+      <ol>
+        <li>本测验共设单选、判断、实操三类题型，总分 100 分。</li>
+        <li>请按题目要求作答，单选题仅能选择 1 个正确选项，多选题需勾选全部符合条件的选项，判断题直接选择“正确”或“错误”。</li>
+        <li>答题过程中允许随时保存答案，未完成作答时可退出系统，再次进入后可继续作答。</li>
+        <li>提交试卷后系统将自动批改客观题，成绩即时展示；若有主观类拓展题，需等待教师手动批阅后更新最终成绩。</li>
+      </ol>
+      <div class="summary">
+        <strong class="gone">测验关联的试卷已被删除</strong>
+        <p>请删除此测验后重新创建</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="start" disabled>开始答题</button>
+        <button type="button" class="preview" disabled>预览试卷</button>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

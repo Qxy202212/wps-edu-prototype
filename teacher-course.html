@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>课程学习 · 办公软件高级应用</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #fff;
+      --text: #1d2129;
+      --text-2: #4e5969;
+      --text-3: #86909c;
+      --line: #e5e6eb;
+      --blue: #3370ff;
+      --blue-soft: #e8f3ff;
+      --green: #00b42a;
+      --nav-w: 220px;
+      --rail-w: 248px;
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: var(--font); color: var(--text); background: var(--bg); }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .app { height: 100%; height: 100dvh; display: flex; min-width: 0; }
+    .nav {
+      width: var(--nav-w);
+      flex: none;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .nav-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; }
+    .back {
+      width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+      display: grid; place-items: center;
+    }
+    .back:hover { background: #f2f3f5; }
+    .nav-course { font-size: 14px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cover {
+      margin: 4px 14px 12px;
+      height: 108px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 70% 40%, rgba(255,255,255,.45), transparent 28%),
+        linear-gradient(145deg, #5b4dff 0%, #3a7bff 55%, #67d2ff 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 74px; height: 54px; right: 16px; bottom: 18px;
+      border-radius: 6px;
+      background: linear-gradient(#e8f1ff, #fff);
+      box-shadow: 0 8px 16px rgba(20, 40, 120, .25);
+    }
+    .cover span {
+      position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 12px;
+      background: rgba(0,0,0,.18); border-radius: 999px; padding: 2px 8px;
+    }
+    .nav-list { padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-list a, .nav-list button.nav-link {
+      display: flex; align-items: center; gap: 8px;
+      height: 38px; padding: 0 10px; border-radius: 8px;
+      color: var(--text); font-size: 14px; border: 0; background: transparent; text-align: left; width: 100%;
+    }
+    .nav-list a:hover, .nav-list button.nav-link:hover { background: #f7f8fa; }
+    .nav-list a.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #f7f8fa; }
+    .top {
+      height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 8px; padding: 0 16px;
+    }
+    .menu {
+      display: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent;
+    }
+    .menu:active { background: #f2f3f5; }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; min-width: 0; }
+    .top-actions { display: flex; gap: 8px; flex: none; }
+    .btn {
+      height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line);
+      background: #fff; color: var(--text); font-size: 13px;
+    }
+    .btn:hover { background: #f7f8fa; }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.primary:hover { filter: brightness(.96); }
+    .btn.ghost { border-color: transparent; background: transparent; color: var(--blue); }
+    .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-w); }
+    .catalog { min-width: 0; display: flex; flex-direction: column; background: #fff; margin: 12px; border-radius: 8px; border: 1px solid #fff; }
+    .toolbar {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #f2f3f5; flex-wrap: wrap;
+    }
+    .select, .search {
+      height: 32px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--text); font-size: 13px;
+    }
+    .select { padding: 0 8px; max-width: 100%; }
+    .search-wrap {
+      margin-left: auto; width: min(280px, 100%); height: 32px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 6px; background: #fff;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .search { border: 0; outline: none; width: 100%; height: 100%; padding: 0; background: transparent; font-size: 13px; }
+    .tree { flex: 1; min-height: 0; overflow: auto; padding: 8px 8px calc(16px + var(--safe-b)); }
+    .folder { margin: 2px 0; }
+    .folder-h {
+      display: flex; align-items: center; gap: 6px; width: 100%;
+      height: 34px; border: 0; background: transparent; border-radius: 6px;
+      font-size: 14px; font-weight: 600; text-align: left; padding: 0 8px;
+    }
+    .folder-h:hover { background: #f7f8fa; }
+    .caret { width: 14px; color: var(--text-3); transition: transform .15s; }
+    .folder.shut > .folder-h .caret { transform: rotate(-90deg); }
+    .folder.shut > .folder-body { display: none; }
+    .folder-body { margin-left: 16px; }
+    .file {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 8px 8px 10px; border-radius: 8px; min-width: 0;
+    }
+    .file:hover { background: #f7f8fa; }
+    .file.is-on { background: var(--blue-soft); }
+    .file-main { display: flex; gap: 8px; min-width: 0; flex: 1; align-items: flex-start; }
+    .ficon { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+    .file-text { min-width: 0; flex: 1; }
+    .file-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .file-title a { color: var(--text); font-size: 14px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-title a:hover { color: var(--blue); }
+    .tag {
+      height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px;
+      display: inline-flex; align-items: center; flex: none;
+    }
+    .tag.ok { color: var(--green); background: #e8ffea; }
+    .tag.wait { color: #ff7d00; background: #fff7e8; }
+    .meta { margin-top: 2px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-back, .top-split { display: none; }
+    .top-back { border: 0; background: transparent; color: var(--text-2); padding: 0; }
+    .ops { display: none; gap: 4px; flex: none; }
+    .file:hover .ops, .file.is-on .ops { display: flex; }
+    .rail {
+      background: #fff; border-left: 1px solid var(--line); padding: 16px; overflow: auto;
+    }
+    .rail h2 { margin: 0 0 16px; font-size: 14px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding-bottom: 16px; border-bottom: 1px solid #f2f3f5; }
+    .stats b { display: block; font-size: 28px; line-height: 1.2; }
+    .stats b.green { color: var(--green); }
+    .stats b.orange { color: #f53f3f; }
+    .stats span { font-size: 12px; color: var(--text-3); }
+    .manage {
+      margin-top: 8px; width: 100%; height: 44px; border: 0; background: transparent;
+      display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 0;
+    }
+    .mobile-stats { display: none; }
+    .mask { display: none; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      background: rgba(29,33,41,.9); color: #fff; font-size: 13px;
+      padding: 8px 14px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .rail { display: none; }
+      .mobile-stats { display: grid; }
+      .catalog { margin: 8px; }
+    }
+    @media (max-width: 720px) {
+      .menu { display: grid; place-items: center; }
+      .nav {
+        position: fixed; inset: 0 auto 0 0; width: min(84vw, 280px); z-index: 40;
+        transform: translateX(-105%); transition: transform .2s ease;
+        box-shadow: 8px 0 24px rgba(0,0,0,.12);
+      }
+      .nav.open { transform: none; }
+      .mask.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 35; }
+      .top { height: 52px; min-height: 52px; padding: 0 10px; flex-wrap: nowrap; gap: 6px; background: #fff; }
+      .top-back, .menu { display: grid; place-items: center; width: 28px; height: 32px; }
+      .top-split { display: block; width: 1px; height: 16px; background: var(--line); flex: none; }
+      .top h1 { font-size: 16px; font-weight: 700; }
+      .top-actions { width: auto; flex: none; }
+      .top-actions .btn { height: 32px; padding: 0 12px; border-radius: 8px; }
+      .main { background: #f5f6f8; min-height: 0; }
+      .workspace { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+      .catalog { margin: 0; background: transparent; border-radius: 0; min-height: 0; }
+      .toolbar {
+        flex-direction: column; align-items: stretch; gap: 8px;
+        padding: 10px 12px 8px; border-bottom: 0; background: transparent;
+      }
+      .select, .search-wrap { width: 100%; height: 40px; margin: 0; border-radius: 8px; font-size: 14px; max-width: none; }
+      .tree {
+        margin: 2px 12px 12px; background: #fff; border-radius: 12px; padding: 6px 8px 12px;
+      }
+      .mobile-stats { display: none; }
+      .tag.ok { color: #86909c; background: #f2f3f5; }
+      .folder-h { height: 40px; font-size: 15px; }
+      .caret { display: none; }
+      .folder-h::before {
+        content: ""; flex: none; width: 0; height: 0; border-style: solid;
+        border-width: 6px 4px 0 4px; border-color: #1d2129 transparent transparent transparent;
+      }
+      .folder.shut > .folder-h::before {
+        border-width: 4px 0 4px 6px; border-color: transparent transparent transparent #1d2129;
+      }
+      .file { align-items: flex-start; }
+      .file .ops, .file.is-on .ops { display: none; }
+      .catalog { margin: 0; border-radius: 0; }
+      .mobile-stats {
+        grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 0;
+      }
+      .mobile-stats b, .mobile-stats span { display: block; }
+      .mobile-stats div {
+        background: #f7f8fa; border-radius: 8px; padding: 8px 10px;
+      }
+      .mobile-stats b { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav" id="nav">
+      <div class="nav-head">
+        <a class="back" href="teacher-my-courses.html" aria-label="返回我的课程">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="nav-course">办公软件高级应用</div>
+      </div>
+      <div class="cover" aria-hidden="true"><span>课程介绍</span></div>
+      <nav class="nav-list">
+        <a href="teacher-course.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>课程介绍</a>
+        <a class="active" href="teacher-course.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3.5h4.2L9 5.2H13.5v7.3H3V3.5z" stroke="currentColor" stroke-width="1.4"/></svg>课程学习</a>
+        <a href="teacher-course.html#quiz"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2.5" width="10" height="11" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M6 8l1.3 1.3L10.5 6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>实训测验</a>
+        <a href="teacher-course.html#exam"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 5.5V8l2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>在线考试</a>
+        <a href="teacher-course.html#monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 8s2.2-3.5 5.5-3.5S13.5 8 13.5 8 11.3 11.5 8 11.5 2.5 8 2.5 8z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.4" stroke="currentColor" stroke-width="1.3"/></svg>监考管理</a>
+        <a href="my-learning.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5V4.2L8 2.5l5 1.7v8.3L8 14.2 3 12.5z" stroke="currentColor" stroke-width="1.3"/></svg>学习统计</a>
+        <a href="teacher-course.html#score"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12.5l3-3.2 2.2 2 4.3-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>成绩管理</a>
+        <a href="teacher-course.html#class"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="7" r="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 12.2c.5-1.6 1.8-2.4 3.2-2.4s2.7.8 3.2 2.4M9.5 10c1.2 0 2.3.6 2.8 1.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>课程班级</a>
+      </nav>
+    </aside>
+    <div class="mask" id="mask"></div>
+    <section class="main">
+      <header class="top">
+        <a class="top-back" href="teacher-my-courses.html" aria-label="返回我的课程">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4.2 6.2 9 11 13.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="top-split" aria-hidden="true"></span>
+        <button class="menu" id="menu" type="button" aria-label="收起左侧栏">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.6" y="2.1" width="14.8" height="13.8" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M12.35 2.1v13.8" stroke="currentColor" stroke-width="1.35"/><path d="M4.7 8.35h3.15V6.7L11.15 9 7.85 11.3V9.65H4.7z" fill="currentColor"/></svg>
+        </button>
+        <h1>课程学习</h1>
+        <div class="top-actions">
+          <button class="btn" type="button" data-toast="已记录批量发布操作">批量发布</button>
+          <button class="btn primary" type="button" data-toast="目录编辑为示意">编辑目录</button>
+        </div>
+      </header>
+      <div class="workspace">
+        <div class="catalog">
+          <div class="toolbar">
+            <select class="select" aria-label="当前班级">
+              <option>当前班级 课程包班级</option>
+              <option>当前班级 李蓉测试班</option>
+            </select>
+            <select class="select" id="expandMode" aria-label="默认层级">
+              <option value="1">默认层级 1层级</option>
+              <option value="2" selected>默认层级 2层级</option>
+              <option value="3">默认层级 3层级</option>
+              <option value="all">默认层级 全部展开</option>
+            </select>
+            <label class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="#86909c" stroke-width="1.4"/><path d="M10.5 10.5L13 13" stroke="#86909c" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input class="search" id="search" type="search" placeholder="搜索目录/资源名称" aria-label="搜索目录或资源名称" />
+            </label>
+          </div>
+          <div class="mobile-stats" aria-label="课程发布情况">
+            <div><b class="green" style="color:#00b42a">115</b><span class="meta">已发布</span></div>
+            <div><b style="color:#f53f3f">0</b><span class="meta">未发布</span></div>
+          </div>
+          <div class="tree" id="tree">
+            <div class="folder">
+              <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>实训测试解析文档</button>
+              <div class="folder-body">
+                <div class="folder">
+                  <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>WPS表格</button>
+                  <div class="folder-body">
+                    <article class="file is-on" data-name="WPS表格实训测试1题目解析">
+                      <div class="file-main"><span class="ficon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=sheet1">WPS表格实训测试1题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 16.73 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="WPS表格实训测试2题目解析">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=sheet2">WPS表格实训测试2题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 15.26 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                  </div>
+                </div>
+                <div class="folder">
+                  <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>WPS文字</button>
+                  <div class="folder-body">
+                    <article class="file" data-name="WPS文字实训测试1题目解析">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=doc1">WPS文字实训测试1题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 44.81 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="WPS文字实训测试2题目解析">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=doc2">WPS文字实训测试2题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 290.22 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="WPS文字实训测试3题目解析">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=doc3">WPS文字实训测试3题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 292.63 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="WPS文字实训测试4题目解析">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/><path d="M6 7h6M6 10h6M6 13h4" stroke="#3370ff" stroke-width="1.1"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=doc4">WPS文字实训测试4题目解析</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 13.11 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="folder">
+              <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>课程案例素材</button>
+              <div class="folder-body">
+                <article class="file" data-name="WPS办公综合应用素材">
+                  <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 5.5h4l1.2 1.4H14.5v6.6H4V5.5z" fill="#e8f3ff" stroke="#3370ff"/></svg></span>
+                    <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=asset1">WPS办公综合应用素材</a><span class="tag ok">已发布</span></div><div class="meta">资料 | 无截止时间 | 64.73 MB</div></div>
+                  </div>
+                  <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                </article>
+                <article class="file" data-name="真实实践场景素材">
+                  <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 5.5h4l1.2 1.4H14.5v6.6H4V5.5z" fill="#e8f3ff" stroke="#3370ff"/></svg></span>
+                    <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=asset2">真实实践场景素材</a><span class="tag wait">未发布</span></div><div class="meta">资料 | 无截止时间 | 167.73 KB</div></div>
+                  </div>
+                  <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                </article>
+              </div>
+            </div>
+            <div class="folder">
+              <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>单元1 WPS文字综合应用</button>
+              <div class="folder-body">
+                <div class="folder">
+                  <button class="folder-h" type="button"><svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>第1节 社团活动策划案撰写与排版</button>
+                  <div class="folder-body">
+                    <article class="file" data-name="项目导入">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8f3ff" stroke="#3370ff"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=proj">项目导入</a><span class="tag ok">已发布</span></div><div class="meta">文档 | 无截止时间 | 8.20 KB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="计算机的诞生与发展.mp4">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2" fill="#e8f3ff" stroke="#3370ff"/><path d="M8 7l4 2.2L8 11.4V7z" fill="#3370ff"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=birth-video">计算机的诞生与发展.mp4</a><span class="tag ok">已发布</span></div><div class="meta">视频 | 无截止时间 | 148.91 MB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="计算机的系统构成.pptx">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2" fill="#fff7e8" stroke="#ff7d00"/><path d="M5 12V6h4.2a2.2 2.2 0 0 1 0 4.4H5" stroke="#ff7d00" stroke-width="1.2"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=birth-ppt">计算机的系统构成.pptx</a><span class="tag ok">已发布</span></div><div class="meta">课件 | 无截止时间 | 5.61 MB</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                    <article class="file" data-name="WPS文字的基础应用-小节测验">
+                      <div class="file-main"><span class="ficon"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="1.5" fill="#e8ffea" stroke="#00b42a"/><path d="M6 9l2 2 4-4" stroke="#00b42a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></span>
+                        <div class="file-text"><div class="file-title"><a href="course-detail.html?from=teacher&file=quiz1">WPS文字的基础应用-小节测验</a><span class="tag ok">已发布</span></div><div class="meta">测验 | 题目 9 | 28 分</div></div>
+                      </div>
+                      <div class="ops"><button class="btn ghost" type="button" data-toast="调整发布">调整发布</button><button class="btn ghost" type="button" data-toast="查看报告">查看报告</button></div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="rail">
+          <h2>课程发布情况</h2>
+          <div class="stats">
+            <div><b class="green">115</b><span>已发布</span></div>
+            <div><b class="orange">0</b><span>未发布</span></div>
+          </div>
+          <button class="manage" type="button" data-toast="进入课程管理">课程管理 <span aria-hidden="true">›</span></button>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (function () {
+      var nav = document.getElementById("nav");
+      var mask = document.getElementById("mask");
+      var menu = document.getElementById("menu");
+      function closeNav() { nav.classList.remove("open"); mask.classList.remove("show"); }
+      menu.addEventListener("click", function () { nav.classList.add("open"); mask.classList.add("show"); });
+      mask.addEventListener("click", closeNav);
+      document.querySelectorAll(".folder-h").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.parentElement.classList.toggle("shut"); });
+      });
+      function folderDepth(folder) {
+        var depth = 1;
+        var p = folder.parentElement;
+        var tree = document.getElementById("tree");
+        while (p && p !== tree) {
+          if (p.classList && p.classList.contains("folder")) depth += 1;
+          p = p.parentElement;
+        }
+        return depth;
+      }
+      function applyLevel(value) {
+        var max = value === "all" ? 99 : Number(value);
+        document.querySelectorAll("#tree .folder").forEach(function (folder) {
+          folder.classList.toggle("shut", folderDepth(folder) > max);
+        });
+      }
+      document.getElementById("expandMode").addEventListener("change", function (e) {
+        applyLevel(e.target.value);
+      });
+      applyLevel(document.getElementById("expandMode").value);
+      document.getElementById("search").addEventListener("input", function (e) {
+        var q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll(".file").forEach(function (file) {
+          var name = (file.getAttribute("data-name") || "").toLowerCase();
+          file.style.display = !q || name.indexOf(q) >= 0 ? "" : "none";
+        });
+        document.querySelectorAll(".folder").forEach(function (folder) {
+          if (!q) { folder.style.display = ""; return; }
+          var hit = folder.querySelector(".file:not([style*='display: none'])");
+          folder.style.display = hit ? "" : "none";
+          if (hit) folder.classList.remove("shut");
+        });
+      });
+      document.querySelectorAll(".file").forEach(function (file) {
+        file.addEventListener("click", function (ev) {
+          if (ev.target.closest(".ops")) return;
+          var link = file.querySelector("a");
+          if (!link) return;
+          if (!ev.target.closest("a")) location.href = link.getAttribute("href");
+        });
+      });
+      var toast = document.getElementById("toast");
+      var timer;
+      document.body.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-toast]");
+        if (!btn) return;
+        toast.textContent = btn.getAttribute("data-toast");
+        toast.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

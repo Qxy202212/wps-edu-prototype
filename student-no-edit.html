@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学号编辑入口 · WPS 教学平台</title>
+  <style>
+    :root {
+      --blue: #1f69e0;
+      --blue-hover: #458bfa;
+      --blue-press: #1e5fc7;
+      --text: #0d0d0d;
+      --text-2: #6b6b6b;
+      --text-3: rgba(13, 13, 13, 0.46);
+      --line: rgba(13, 13, 13, 0.12);
+      --hover: rgba(13, 13, 13, 0.06);
+      --err: #dd3332;
+      --nav: #6c5afb;
+      --nav-bg: #eee9ff;
+      --shadow: 0 0 0 1px rgba(13, 13, 13, 0.04), 0 12px 36px rgba(13, 13, 13, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: #f2f3f5;
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .app { display: flex; height: 100%; }
+
+    .sider {
+      width: 260px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-right: 1px solid rgba(13, 13, 13, 0.06);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 56px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .brand svg { flex-shrink: 0; }
+    .nav { padding: 4px 12px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 6px;
+      color: #3d4757;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .nav-item.is-on { background: #e8f1ff; color: var(--blue); font-weight: 600; }
+    .nav-item:hover:not(.is-on) { background: var(--hover); }
+
+    .sider-foot { margin-top: auto; padding: 8px 12px 16px; }
+    .switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 36px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #3d4757;
+      font-size: 14px;
+    }
+    .switch:hover { background: var(--hover); }
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .user.is-open { background: #f5f5f5; }
+    .user-text { flex: 1; min-width: 0; }
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+    .user-school {
+      margin-top: 2px;
+      color: #8a8a8a;
+      font-size: 12px;
+      line-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .more {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #5c5c5c;
+    }
+    .more:hover, .more.is-on { background: rgba(13, 13, 13, 0.06); }
+
+    .main { position: relative; flex: 1; min-width: 0; }
+    .task-card {
+      position: absolute;
+      top: 72px;
+      right: 28px;
+      width: 280px;
+      height: 168px;
+      padding: 18px 18px 0;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #4d8dff 0%, #2f6fe4 55%, #3a63e8 100%);
+      color: #fff;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(31, 105, 224, 0.18);
+    }
+    .task-card h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .task-card p { margin: 6px 0 0; font-size: 12px; opacity: 0.85; }
+    .task-cap {
+      position: absolute;
+      right: 8px;
+      bottom: -6px;
+      opacity: 0.9;
+    }
+
+    .role {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--nav-bg);
+      color: var(--nav);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+      flex-shrink: 0;
+    }
+
+    .popover {
+      position: fixed;
+      left: 272px;
+      bottom: 16px;
+      z-index: 10;
+      width: 328px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .popover[hidden] { display: none; }
+    .card-head {
+      position: relative;
+      padding: 16px 16px 14px;
+      background: linear-gradient(180deg, #e7f0ff 0%, #f4f3ff 58%, #ffffff 100%);
+    }
+    .cap-mark {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .who { display: flex; align-items: center; gap: 10px; position: relative; }
+    .avatar { width: 44px; height: 44px; flex-shrink: 0; }
+    .avatar.sm, .user .avatar { width: 36px; height: 36px; }
+    .name-row { display: flex; align-items: center; gap: 6px; }
+    .name { font-size: 16px; font-weight: 600; line-height: 22px; }
+    .wpsid {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      color: #8a8a8a;
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .meta { position: relative; margin-top: 14px; }
+    .meta-line {
+      color: #6b6b6b;
+      font-size: 13px;
+      line-height: 22px;
+    }
+    .meta-line + .meta-line { margin-top: 2px; }
+    .no-row {
+      display: flex;
+      align-items: center;
+      min-height: 22px;
+      gap: 2px;
+    }
+    .no-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .no-empty { color: var(--text-3); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #8a8a8a;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: rgba(31, 105, 224, 0.08); color: var(--blue); }
+    .icon-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+    .text-btn {
+      margin-left: 6px;
+      padding: 0 4px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 22px;
+    }
+    .text-btn:hover { background: rgba(31, 105, 224, 0.08); }
+
+    .menu { padding: 6px 0 8px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: calc(100% - 16px);
+      height: 40px;
+      margin: 0 8px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      text-align: left;
+    }
+    .menu-item svg { color: #4a4a4a; flex-shrink: 0; }
+    .menu-item:hover { background: var(--hover); }
+    .menu-split {
+      height: 1px;
+      margin: 6px 16px;
+      background: rgba(13, 13, 13, 0.06);
+    }
+
+    .mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 13, 13, 0.45);
+    }
+    .mask[hidden] { display: none; }
+    .dialog {
+      width: 420px;
+      max-width: calc(100% - 32px);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 42px rgba(13, 13, 13, 0.18);
+    }
+    .dialog-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px 0 24px;
+    }
+    .dialog-hd h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+    .dialog-x {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #757575;
+    }
+    .dialog-x:hover { background: var(--hover); color: var(--text); }
+    .dialog-bd { padding: 16px 24px 0; }
+    .field-label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 22px; }
+    .field-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .field-input::placeholder { color: var(--text-3); }
+    .field-input:hover { border-color: rgba(13, 13, 13, 0.24); }
+    .field-input:focus { border-color: var(--blue); }
+    .field-input.is-err,
+    .field-input.is-err:focus { border-color: var(--err); background: #fef1f1; }
+    .field-hint { margin: 8px 0 0; color: var(--text-3); font-size: 12px; line-height: 18px; }
+    .field-hint.is-err {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      color: var(--err);
+    }
+    .field-hint svg { flex-shrink: 0; margin-top: 1px; }
+    .dialog-ft {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 20px 24px;
+    }
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 30px;
+    }
+    .btn-secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #f5f5f5; }
+    .btn-primary {
+      border: 1px solid transparent;
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:active { background: var(--blue-press); }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(13, 13, 13, 0.12);
+      font-size: 14px;
+      transform: translateX(-50%);
+    }
+    .toast[hidden] { display: none; }
+
+    .proto {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 8px 0 12px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(13, 13, 13, 0.1);
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .proto-tag {
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: #e8f1ff;
+      color: var(--blue);
+      font-size: 12px;
+      line-height: 20px;
+    }
+    .proto-name { font-size: 13px; color: #3d4757; margin-right: 4px; }
+    .proto button {
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: #3d4757;
+      font-size: 13px;
+    }
+    .proto button.is-on { background: #e8f1ff; color: var(--blue); font-weight: 600; }
+    .proto button:hover:not(.is-on) { background: var(--hover); }
+  </style>
+</head>
+<body>
+  <div class="proto" id="proto">
+    <span class="proto-tag">样式</span>
+    <span class="proto-name">学号编辑入口</span>
+    <button type="button" data-scene="edit" class="is-on">可修改</button>
+    <button type="button" data-scene="dup">学号已存在</button>
+    <button type="button" data-scene="teacher">教师已锁定</button>
+    <button type="button" data-scene="official">365 已录入</button>
+    <button type="button" data-scene="empty">未填写</button>
+  </div>
+
+  <div class="app">
+    <aside class="sider">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4 7.2h7.1l4.9 17.6H9.2L4 7.2z" fill="#1F69E0"/>
+          <path d="M12.2 7.2h7.4L24.8 24.8h-7.1L12.2 7.2z" fill="#458BFA"/>
+          <path d="M20.6 7.2H28L23.2 24.8h-7.2L20.6 7.2z" fill="#6C5AFB"/>
+        </svg>
+        WPS 教学平台
+      </div>
+      <nav class="nav">
+        <a class="nav-item is-on" href="student-no-edit.html">首页</a>
+        <a class="nav-item" href="student-no-edit.html">我的课程</a>
+        <a class="nav-item" href="student-no-edit.html">在线考试</a>
+        <a class="nav-item" href="student-no-edit.html">学情分析</a>
+      </nav>
+      <div class="sider-foot">
+        <button class="switch" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.2 5.2h8.2M8.6 2.6l2.8 2.6-2.8 2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13.8 10.8H5.6M7.4 8.2L4.6 10.8l2.8 2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          切换到教师端
+        </button>
+        <div class="user is-open" id="user-row">
+          <div class="avatar sm" id="avatar-sm"></div>
+          <div class="user-text">
+            <div class="user-name">邱雪茵 <span class="role">学生</span></div>
+            <div class="user-school">金山办公软件有限公司</div>
+          </div>
+          <button class="more is-on" id="more" type="button" aria-label="账号菜单" aria-expanded="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="3.2" cy="8" r="1.15"/>
+              <circle cx="8" cy="8" r="1.15"/>
+              <circle cx="12.8" cy="8" r="1.15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="task-card" aria-hidden="true">
+        <h2>每日任务</h2>
+        <p>今天还有 2 项学习任务</p>
+        <svg class="task-cap" width="92" height="72" viewBox="0 0 92 72" fill="none">
+          <path d="M8 30 L46 14 L84 30 L46 46 Z" fill="#fff" opacity=".9"/>
+          <path d="M28 38 V52 C28 52 36 58 46 58 C56 58 64 52 64 52 V38" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>
+          <path d="M84 30 V46" stroke="#FFE08A" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="84" cy="50" r="4" fill="#FFE08A"/>
+        </svg>
+      </section>
+    </main>
+  </div>
+
+  <div class="popover" id="popover" role="dialog" aria-label="账号信息">
+    <div class="card-head">
+      <svg class="cap-mark" width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden="true">
+        <path d="M4 24 L36 10 L68 24 L36 38 Z" fill="#1F69E0"/>
+        <path d="M20 32 V44 C20 44 27 50 36 50 C45 50 52 44 52 44 V32" stroke="#1F69E0" stroke-width="3" fill="none"/>
+        <path d="M68 24 V40" stroke="#6C5AFB" stroke-width="3"/>
+        <circle cx="68" cy="44" r="3.5" fill="#6C5AFB"/>
+      </svg>
+      <div class="who">
+        <div class="avatar" id="avatar-lg"></div>
+        <div>
+          <div class="name-row">
+            <span class="name">邱雪茵</span>
+            <span class="role">学生</span>
+          </div>
+          <div class="wpsid">
+            WPS ID: 1768797701
+            <button class="icon-btn" id="copy-id" type="button" aria-label="复制 WPS ID">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="6" y="6" width="8" height="8" rx="1.4" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M10 6V3.4A1.4 1.4 0 0 0 8.6 2H3.4A1.4 1.4 0 0 0 2 3.4v5.2A1.4 1.4 0 0 0 3.4 10H6" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-line">学校：金山办公软件有限公司</div>
+        <div class="meta-line no-row" id="no-row"></div>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2a4.2 4.2 0 0 1 4.2 4.6c0 2.6-1.5 4.2-2.4 5.1-.3.3-.5.7-.5 1.1H6.7c0-.4-.2-.8-.5-1.1C4.3 11 2.8 9.4 2.8 6.8A4.2 4.2 0 0 1 8 2.2Z" stroke="currentColor" stroke-width="1.2"/><path d="M6.6 13.2h2.8M7 14.6h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        通知公告
+      </button>
+      <button class="menu-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.2"/><path d="M8 11.2v.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6.6 6.3a1.4 1.4 0 1 1 2.3 1.1c-.4.3-.7.6-.7 1.1v.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        帮助中心
+      </button>
+      <button class="menu-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.2" r="2.3" stroke="currentColor" stroke-width="1.2"/><path d="M3.2 13.2c.7-2.2 2.4-3.3 4.8-3.3s4.1 1.1 4.8 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        个人中心
+      </button>
+      <button class="menu-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+        切换组织
+      </button>
+      <div class="menu-split"></div>
+      <button class="menu-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2v5.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.1 4.1a5 5 0 1 0 5.8 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        退出登录
+      </button>
+    </div>
+  </div>
+
+  <div class="mask" id="mask" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <div class="dialog-hd">
+        <h3 id="dlg-title">修改学号</h3>
+        <button class="dialog-x" id="dlg-x" type="button" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-bd">
+        <label class="field-label" for="stu-no">学号</label>
+        <input class="field-input" id="stu-no" type="text" maxlength="20" autocomplete="off" placeholder="请输入学号" />
+        <p class="field-hint" id="dlg-hint"></p>
+      </div>
+      <div class="dialog-ft">
+        <button class="btn btn-secondary" id="dlg-cancel" type="button">取消</button>
+        <button class="btn btn-primary" id="dlg-ok" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var TAKEN = { "00010086": true, "88888888": true };
+      var DUP_MSG = "该学号已被本校其他学生使用，请更换后再保存。";
+      var SCENES = {
+        edit: {
+          no: "00064840",
+          title: "修改学号",
+          ok: "保存",
+          hint: "保存后，平台内所有的相关数据会显示新学号。"
+        },
+        dup: {
+          no: "00064840",
+          title: "修改学号",
+          ok: "保存",
+          hint: "保存后，平台内所有的相关数据会显示新学号。",
+          draft: "00010086",
+          error: DUP_MSG
+        },
+        teacher: {
+          no: "00064840",
+          title: "申请修改学号",
+          ok: "提交申请",
+          hint: "需教师确认。确认前，成绩和考试仍显示当前学号。"
+        },
+        official: { no: "00064840" },
+        empty: {
+          no: "",
+          title: "填写学号",
+          ok: "保存",
+          hint: "学校尚未在 365 录入学号。填写后会同步到信息管理、成绩、学情和考试。"
+        }
+      };
+
+      var scene = "edit";
+      var studentNo = SCENES.edit.no;
+      var avatarSvg =
+        '<svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">' +
+          '<circle cx="22" cy="22" r="22" fill="#FFE08A"/>' +
+          '<circle cx="22" cy="23" r="14" fill="#FFD56A"/>' +
+          '<ellipse cx="15.5" cy="22" rx="1.7" ry="2.1" fill="#3D3428"/>' +
+          '<ellipse cx="28.5" cy="22" rx="1.7" ry="2.1" fill="#3D3428"/>' +
+          '<path d="M17.5 27.2c1.4 1.5 7.6 1.5 9 0" stroke="#3D3428" stroke-width="1.3" stroke-linecap="round" fill="none"/>' +
+          '<circle cx="13.2" cy="25.2" r="1.6" fill="#FFB3B3" opacity=".9"/>' +
+          '<circle cx="30.8" cy="25.2" r="1.6" fill="#FFB3B3" opacity=".9"/>' +
+          '<path d="M14 14.5c1.6-2.4 3.2-3.2 4.6-2.2" stroke="#F0B429" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M30 14.5c-1.6-2.4-3.2-3.2-4.6-2.2" stroke="#F0B429" stroke-width="1.6" stroke-linecap="round"/>' +
+        "</svg>";
+
+      document.getElementById("avatar-lg").innerHTML = avatarSvg;
+      document.getElementById("avatar-sm").innerHTML = avatarSvg;
+
+      var noRow = document.getElementById("no-row");
+      var popover = document.getElementById("popover");
+      var more = document.getElementById("more");
+      var userRow = document.getElementById("user-row");
+      var mask = document.getElementById("mask");
+      var input = document.getElementById("stu-no");
+      var hint = document.getElementById("dlg-hint");
+      var toast = document.getElementById("toast");
+      var toastTimer = null;
+
+      function pencil() {
+        return '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M9.7 2.7l3.6 3.6-7.4 7.4H2.3V10.1l7.4-7.4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M8.4 4l3.6 3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>' +
+        "</svg>";
+      }
+
+      function renderNo() {
+        if (scene === "official") {
+          noRow.innerHTML = '<span class="no-text">学号：' + studentNo + "</span>";
+          return;
+        }
+        if (scene === "empty" && !studentNo) {
+          noRow.innerHTML =
+            '<span class="no-text no-empty">学号：未填写</span>' +
+            '<button class="text-btn" type="button" id="edit-no">去填写</button>';
+        } else {
+          var label = scene === "teacher" ? "申请修改学号" : "修改学号";
+          noRow.innerHTML =
+            '<span class="no-text">学号：' + studentNo + "</span>" +
+            '<button class="icon-btn" type="button" id="edit-no" aria-label="' + label + '" title="' + label + '">' +
+              pencil() +
+            "</button>";
+        }
+        document.getElementById("edit-no").addEventListener("click", function (e) {
+          e.stopPropagation();
+          openDialog();
+        });
+      }
+
+      function setScene(next) {
+        scene = next;
+        studentNo = SCENES[next].no;
+        document.querySelectorAll("#proto button").forEach(function (btn) {
+          btn.classList.toggle("is-on", btn.getAttribute("data-scene") === next);
+        });
+        closeDialog();
+        renderNo();
+        openPopover();
+        if (SCENES[next].error) {
+          openDialog({ value: SCENES[next].draft, error: SCENES[next].error });
+        }
+      }
+
+      function openPopover() {
+        popover.hidden = false;
+        more.classList.add("is-on");
+        more.setAttribute("aria-expanded", "true");
+        userRow.classList.add("is-open");
+      }
+
+      function closePopover() {
+        popover.hidden = true;
+        more.classList.remove("is-on");
+        more.setAttribute("aria-expanded", "false");
+        userRow.classList.remove("is-open");
+      }
+
+      function setHint(text, isErr) {
+        hint.classList.toggle("is-err", !!isErr);
+        input.classList.toggle("is-err", !!isErr);
+        input.setAttribute("aria-invalid", isErr ? "true" : "false");
+        if (!isErr) {
+          hint.textContent = text;
+          return;
+        }
+        hint.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.8v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="11.1" r=".8" fill="currentColor"/></svg>' +
+          "<span></span>";
+        hint.querySelector("span").textContent = text;
+      }
+
+      function openDialog(opts) {
+        var cfg = SCENES[scene];
+        opts = opts || {};
+        document.getElementById("dlg-title").textContent = cfg.title;
+        document.getElementById("dlg-ok").textContent = cfg.ok;
+        input.value = opts.value != null ? opts.value : studentNo;
+        setHint(opts.error || cfg.hint, !!opts.error);
+        mask.hidden = false;
+        setTimeout(function () {
+          input.focus();
+          if (!opts.error) input.select();
+        }, 0);
+      }
+
+      function closeDialog() {
+        mask.hidden = true;
+      }
+
+      function showToast(msg) {
+        toast.innerHTML =
+          '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#418F1F"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+      }
+
+      function save() {
+        var value = input.value.trim();
+        var cfg = SCENES[scene];
+        if (!value) {
+          setHint("请输入学号", true);
+          input.focus();
+          return;
+        }
+        if (!/^[0-9A-Za-z]{4,20}$/.test(value)) {
+          setHint("学号为 4–20 位字母或数字", true);
+          input.focus();
+          return;
+        }
+        if (TAKEN[value] && value !== studentNo) {
+          setHint(DUP_MSG, true);
+          input.focus();
+          return;
+        }
+        if (value === studentNo) {
+          closeDialog();
+          showToast("学号没有变化");
+          return;
+        }
+        closeDialog();
+        if (scene === "teacher") {
+          showToast("已提交修改申请，待教师确认");
+          return;
+        }
+        var isFill = scene === "empty" || !studentNo;
+        studentNo = value;
+        if (scene === "empty") scene = "edit";
+        renderNo();
+        showToast(isFill ? "学号已填写" : "学号已修改");
+      }
+
+      input.addEventListener("input", function () {
+        if (!input.classList.contains("is-err")) return;
+        setHint(SCENES[scene].hint, false);
+      });
+
+      document.getElementById("dlg-ok").addEventListener("click", save);
+      document.getElementById("dlg-cancel").addEventListener("click", closeDialog);
+      document.getElementById("dlg-x").addEventListener("click", closeDialog);
+      mask.addEventListener("click", function (e) {
+        if (e.target === mask) closeDialog();
+      });
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") save();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !mask.hidden) closeDialog();
+      });
+
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (popover.hidden) openPopover();
+        else closePopover();
+      });
+      document.addEventListener("click", function (e) {
+        if (popover.hidden || !mask.hidden) return;
+        if (popover.contains(e.target) || more.contains(e.target)) return;
+        closePopover();
+      });
+
+      document.getElementById("copy-id").addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("1768797701").catch(function () {});
+        }
+        showToast("已复制 WPS ID");
+      });
+
+      document.getElementById("proto").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        setScene(btn.getAttribute("data-scene"));
+      });
+
+      var params = new URLSearchParams(location.search);
+      var initial = params.get("scene");
+      if (SCENES[initial]) {
+        scene = initial;
+        studentNo = SCENES[initial].no;
+        document.querySelectorAll("#proto button").forEach(function (btn) {
+          btn.classList.toggle("is-on", btn.getAttribute("data-scene") === initial);
+        });
+      }
+      renderNo();
+      if (SCENES[scene].error) openDialog({ value: SCENES[scene].draft, error: SCENES[scene].error });
+      else if (params.get("dialog") === "1" && scene !== "official") openDialog();
+    })();
+  </script>
+</body>
+</html>

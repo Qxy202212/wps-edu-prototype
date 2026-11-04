@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>课程详情 · 视频信息展示优化</title>
+  <style>
+    :root {
+      --bg-page: #f2f3f5;
+      --bg-bar: #ffffff;
+      --bg-content: #f7f8fa;
+      --text-primary: #1a1a1a;
+      --text-secondary: #666666;
+      --text-muted: #999999;
+      --border: #e8e8e8;
+      --brand: #417ff9;
+      --brand-press: #2f6ae0;
+      --danger-soft: #fff7e8;
+      --shadow-bar: 0 1px 0 rgba(0, 0, 0, 0.04);
+      --radius-btn: 6px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: #dfe3e8;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      min-height: 780px;
+      background: var(--bg-page);
+      border-radius: 28px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ---- Status bar (decorative) ---- */
+    .status-bar {
+      height: calc(28px + var(--safe-top));
+      padding: var(--safe-top) 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-bar);
+      color: var(--text-primary);
+    }
+
+    .status-bar .icons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* ---- App nav ---- */
+    .app-nav {
+      height: 44px;
+      padding: 0 8px 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:active { background: rgba(0, 0, 0, 0.04); }
+
+    .nav-title {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ---- Optimized video info block ---- */
+    .video-chrome {
+      background: var(--bg-bar);
+      box-shadow: var(--shadow-bar);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Row 1: video identity — full width */
+    .video-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 6px;
+      min-width: 0;
+    }
+
+    .video-back {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .video-back:active { background: rgba(0, 0, 0, 0.04); }
+
+    .video-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .video-title-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .video-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      flex-shrink: 0;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: #eef3ff;
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .video-sub-text {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Row 2: actions — no fight with title */
+    .video-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 6px 12px 12px;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: #d9d9d9;
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:active { background: #f5f5f5; }
+
+    .btn-ghost:disabled {
+      color: #bfbfbf;
+      border-color: #ebebeb;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      min-width: 64px;
+    }
+
+    .btn-primary:active { background: var(--brand-press); }
+
+    /* ---- Content placeholder ---- */
+    .content {
+      flex: 1;
+      background: var(--bg-content);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px calc(40px + var(--safe-bottom));
+      text-align: center;
+      position: relative;
+    }
+
+    .watermark {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      font-size: 14px;
+      color: #000;
+      line-height: 64px;
+      letter-spacing: 2px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .watermark span {
+      display: inline-block;
+      width: 48%;
+      transform: rotate(-24deg);
+      white-space: nowrap;
+    }
+
+    .illus {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #fff 0%, #f0f2f5 70%);
+      display: grid;
+      place-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .illus svg { width: 72px; height: 72px; }
+
+    .content h2 {
+      position: relative;
+      z-index: 1;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .content p {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 260px;
+    }
+
+    .content a {
+      position: relative;
+      z-index: 1;
+      color: var(--brand);
+      text-decoration: none;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    /* ---- Full title sheet ---- */
+    .sheet-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      z-index: 20;
+    }
+
+    .sheet-mask.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 12px 16px calc(20px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      z-index: 21;
+    }
+
+    .sheet-mask.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: #ddd;
+      margin: 0 auto 14px;
+    }
+
+    .sheet h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .sheet .full-name {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      word-break: break-all;
+      background: #f7f8fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sheet .btn-primary { width: 100%; height: 40px; font-size: 15px; }
+
+    /* ---- Compare note outside phone ---- */
+    .aside {
+      display: none;
+    }
+
+    @media (min-width: 860px) {
+      body {
+        align-items: flex-start;
+        gap: 28px;
+        padding-top: 40px;
+      }
+
+      .aside {
+        display: block;
+        width: 320px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px 22px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      }
+
+      .aside h1 {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+
+      .aside p {
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--text-secondary);
+        margin-bottom: 14px;
+      }
+
+      .aside ul {
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text-secondary);
+      }
+
+      .aside li + li { margin-top: 6px; }
+
+      .aside .tip {
+        margin-top: 16px;
+        padding: 10px 12px;
+        background: var(--danger-soft);
+        border-radius: 8px;
+        font-size: 12px;
+        color: #8a5a00;
+        line-height: 1.55;
+      }
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" id="phone">
+    <div class="status-bar">
+      <span>14:33</span>
+      <div class="icons">
+        <span>4G</span>
+        <span>71%</span>
+      </div>
+    </div>
+
+    <header class="app-nav">
+      <button class="nav-btn" type="button" aria-label="返回" title="返回">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="nav-title">课程详情 - 教学平台</div>
+      <div class="nav-actions">
+        <button class="nav-btn" type="button" aria-label="更多">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>
+          </svg>
+        </button>
+        <button class="nav-btn" type="button" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 优化后的视频信息区：信息行 / 操作行拆分 -->
+    <section class="video-chrome" aria-label="视频信息与操作">
+      <div class="video-info-row">
+        <button class="video-back" type="button" aria-label="返回列表">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="video-meta">
+          <button
+            class="video-title-btn"
+            type="button"
+            id="openTitle"
+            title="点击查看完整文件名"
+            aria-haspopup="dialog"
+          >
+            <span class="video-title" id="videoTitle">
+              清晰：AI帮老师理顺数据与课堂节奏.mp4
+            </span>
+          </button>
+          <div class="video-sub">
+            <span class="tag">1080P</span>
+            <span class="video-sub-text">第 3 / 12 节 · 12:48</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-action-row">
+        <button class="btn btn-ghost" type="button" id="btnPrev">上一个</button>
+        <button class="btn btn-ghost" type="button" id="btnNext">下一个</button>
+        <button class="btn btn-primary" type="button">发布</button>
+      </div>
+    </section>
+
+    <main class="content">
+      <div class="watermark" aria-hidden="true">
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+        <span>邱雪园/7701</span><span>邱雪园/7701</span>
+      </div>
+
+      <div class="illus" aria-hidden="true">
+        <svg viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="46" fill="#EEF2F7"/>
+          <path d="M28 58c4-14 14-22 28-22s20 6 24 14" stroke="#B8C0CC" stroke-width="3" stroke-linecap="round"/>
+          <rect x="34" y="28" width="36" height="28" rx="4" fill="#FFC857" stroke="#E0A82E" stroke-width="2"/>
+          <path d="M52 34v10" stroke="#8A5A00" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="52" cy="48" r="2.2" fill="#8A5A00"/>
+          <path d="M22 62h52c2 0 4 2 4 4v2H18v-2c0-2 2-4 4-4z" fill="#C5CCD6"/>
+        </svg>
+      </div>
+      <h2>当前页面无法登录</h2>
+      <p>请返回至 WPS 客户端主界面进行登录操作</p>
+      <a href="https://www.wps.cn" target="_blank" rel="noopener noreferrer">客户端主界面无法登录？</a>
+    </main>
+
+    <div class="sheet-mask" id="sheetMask" role="presentation">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-handle"></div>
+        <h3 id="sheetTitle">完整视频信息</h3>
+        <div class="full-name" id="fullName">清晰：AI帮老师理顺数据与课堂节奏.mp4</div>
+        <button class="btn btn-primary" type="button" id="closeSheet">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="aside">
+    <h1>视频信息展示优化</h1>
+    <p>独立演示页：解决原顶栏「长文件名 + 三个按钮」同行挤压导致换行截断、信息读不全的问题。</p>
+    <ul>
+      <li><strong>信息行</strong>：标题整行单行省略，清晰度拆成 Tag</li>
+      <li><strong>操作行</strong>：上一个 / 下一个 / 发布右对齐，不再抢标题宽度</li>
+      <li><strong>点标题</strong>：底部抽屉展示完整文件名</li>
+    </ul>
+    <div class="tip">在窄屏下标题仍可能省略；省略是预期行为，完整内容通过点击展开查看。</div>
+  </aside>
+
+  <script>
+    (function () {
+      var titles = [
+        "清晰：AI帮老师理顺数据与课堂节奏.mp4",
+        "清晰：课堂互动数据看板讲解.mp4",
+        "流畅：作业批改流程演示（完整版）.mp4"
+      ];
+      var index = 0;
+
+      var titleEl = document.getElementById("videoTitle");
+      var fullNameEl = document.getElementById("fullName");
+      var mask = document.getElementById("sheetMask");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+
+      function sync() {
+        titleEl.textContent = titles[index];
+        fullNameEl.textContent = titles[index];
+        btnPrev.disabled = index === 0;
+        btnNext.disabled = index === titles.length - 1;
+      }
+
+      document.getElementById("openTitle").addEventListener("click", function () {
+        mask.classList.add("open");
+      });
+
+      document.getElementById("closeSheet").addEventListener("click", function () {
+        mask.classList.remove("open");
+      });
+
+      mask.addEventListener("click", function (e) {
+        if (e.target === mask) mask.classList.remove("open");
+      });
+
+      btnPrev.addEventListener("click", function () {
+        if (index > 0) { index -= 1; sync(); }
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (index < titles.length - 1) { index += 1; sync(); }
+      });
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

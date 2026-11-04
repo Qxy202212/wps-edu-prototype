@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>课程详情 · 自适应布局</title>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --border: #e6e8eb;
+      --text: #1f2329;
+      --text-2: #646a73;
+      --text-3: #8f959e;
+      --brand: #417ff9;
+      --brand-soft: #eef3ff;
+      --tag-warn-bg: #fff7e8;
+      --tag-warn: #d48806;
+      --player-bg: #5b3fd4;
+      --radius: 8px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --left-w: 260px;
+      --right-w: 340px;
+      --header-h: 56px;
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    button, select { font-family: inherit; }
+
+    /* ========== Desktop shell ========== */
+    .app {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: var(--header-h) 1fr;
+    }
+
+    /* ---- Top bar ---- */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      min-width: 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .menu-btn:active { background: #f5f6f7; }
+
+    .top-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .top-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .top-sub {
+      display: none;
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    .btn-ghost {
+      border-color: #d0d3d6;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { background: #f7f8fa; }
+
+    .btn-ghost:disabled {
+      color: #c0c4cc;
+      border-color: #e8e8e8;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-text {
+      border: 0;
+      background: transparent;
+      color: var(--brand);
+      height: 28px;
+      padding: 0 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ---- Main 3-column ---- */
+    .main {
+      display: grid;
+      grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
+      min-height: 0;
+      height: calc(100vh - var(--header-h));
+    }
+
+    .panel {
+      background: var(--surface);
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .panel-left {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-center {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .panel-right {
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Left nav */
+    .left-head {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .left-head h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .class-select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .class-select:focus { border-color: var(--brand); }
+
+    .tree {
+      padding: 8px 8px 20px;
+      flex: 1;
+    }
+
+    .tree-section {
+      margin-top: 6px;
+    }
+
+    .tree-section-title {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 8px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      border-radius: 6px;
+      text-align: left;
+    }
+
+    .tree-section-title:hover { background: #f5f6f7; }
+
+    .chev {
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .tree-section.collapsed .chev { transform: rotate(-90deg); }
+    .tree-section.collapsed .tree-items { display: none; }
+
+    .tree-items { padding-left: 4px; }
+
+    .tree-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 8px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .tree-item:hover { background: #f5f6f7; }
+
+    .tree-item.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tree-item .play-ico {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .tree-item.active .play-ico { opacity: 1; }
+
+    .tree-item-body { min-width: 0; flex: 1; }
+
+    .tree-item-name {
+      font-size: 13px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-top: 4px;
+      background: var(--tag-warn-bg);
+      color: var(--tag-warn);
+    }
+
+    /* Center */
+    .center-inner {
+      padding: 12px 16px 24px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .crumb-title {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.18), transparent 50%),
+        linear-gradient(145deg, #6a48e6 0%, #4b2db8 55%, #2f1a7a 100%);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .player-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 48px;
+      text-align: center;
+      padding: 0 24px;
+      font-size: clamp(14px, 2.2vw, 22px);
+      font-weight: 600;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    .player-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 40px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.55));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .player-controls .bar {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.35);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .player-controls .bar i {
+      display: block;
+      width: 28%;
+      height: 100%;
+      background: #fff;
+    }
+
+    .play-fab {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Tabs under video — desktop shows AI章节; mobile merges right panel too */
+    .content-tabs {
+      margin-top: 14px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab {
+      height: 44px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text-2);
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab.active {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 2px;
+      background: var(--brand);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .tab-panel { display: none; padding: 8px 4px 12px; }
+    .tab-panel.active { display: block; }
+
+    .chapter-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px 14px;
+      border: 0;
+      width: 100%;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .chapter-item:hover { background: #f7f8fa; }
+    .chapter-item.active { background: var(--brand-soft); }
+
+    .chapter-time {
+      font-size: 13px;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+
+    .chapter-item:not(.active) .chapter-time { color: var(--text-3); }
+
+    .chapter-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .chapter-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ai-note {
+      padding: 8px 16px 14px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .handout {
+      padding: 16px 18px 20px;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    /* Right AI summary — desktop only panel */
+    .right-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .right-head h2 {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .right-tools {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .right-body {
+      padding: 16px 18px 28px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .right-body h3 {
+      font-size: 14px;
+      margin: 16px 0 8px;
+    }
+
+    .right-body h3:first-child { margin-top: 0; }
+
+    .right-body h4 {
+      font-size: 13px;
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+
+    .right-body ul {
+      padding-left: 18px;
+    }
+
+    .right-body li + li { margin-top: 4px; }
+
+    .right-body .muted { color: var(--text-2); }
+
+    /* Mobile-only summary inside center tabs */
+    .mobile-only { display: none; }
+    .desktop-only { display: flex; }
+
+    .panel-right.desktop-only { display: flex; }
+
+    /* Drawer overlay */
+    .drawer-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 40;
+    }
+
+    .drawer-mask.open { display: block; }
+
+    /* Full title sheet */
+    .sheet-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      z-index: 50;
+    }
+
+    .sheet-mask.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 12px 16px calc(20px + var(--safe-b));
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .sheet-mask.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: #ddd;
+      margin: 0 auto 14px;
+    }
+
+    .sheet h3 { font-size: 15px; margin-bottom: 10px; }
+
+    .full-name {
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: break-all;
+      background: #f7f8fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sheet .btn-primary { width: 100%; height: 40px; font-size: 15px; }
+
+    /* Viewport hint (dev aid) */
+    .vp-hint {
+      position: fixed;
+      right: 12px;
+      bottom: calc(12px + var(--safe-b));
+      z-index: 60;
+      background: rgba(31, 35, 41, 0.78);
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* ========== Tablet ≤1100: hide right, merge into tabs ========== */
+    @media (max-width: 1100px) {
+      :root { --left-w: 240px; }
+
+      .panel-right.desktop-only { display: none; }
+
+      .main {
+        grid-template-columns: var(--left-w) minmax(0, 1fr);
+      }
+
+      .mobile-only { display: block; }
+
+      .top-actions .btn-extra { display: none; }
+    }
+
+    /* ========== Mobile ≤768: drawer left + stacked actions ========== */
+    @media (max-width: 768px) {
+      :root { --header-h: auto; }
+
+      .app {
+        grid-template-rows: auto 1fr;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+        padding: 8px 12px 10px;
+        align-items: flex-start;
+        row-gap: 8px;
+      }
+
+      .menu-btn { display: grid; }
+
+      .top-title-wrap {
+        order: 1;
+        flex: 1;
+        min-width: 0;
+        padding-top: 6px;
+      }
+
+      .top-title { font-size: 14px; }
+
+      .top-sub { display: block; }
+
+      /* 操作行独立，避免和长文件名抢宽 */
+      .top-actions {
+        order: 2;
+        width: 100%;
+        justify-content: flex-end;
+        padding-left: 36px;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: calc(100vh - 90px);
+      }
+
+      .panel-left {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(86vw, 300px);
+        z-index: 45;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .panel-left.open { transform: translateX(0); }
+
+      .panel-center {
+        height: auto;
+        overflow: visible;
+      }
+
+      .center-inner {
+        padding: 10px 12px calc(28px + var(--safe-b));
+      }
+
+      .crumb-title { display: none; }
+
+      .chapter-item {
+        grid-template-columns: 44px minmax(0, 1fr);
+        padding: 12px;
+      }
+
+      .right-body {
+        padding: 12px 14px 20px;
+      }
+
+      .right-head {
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .top-actions .btn { padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="menu-btn" type="button" id="menuBtn" aria-label="打开课程目录">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="top-title-wrap">
+        <button class="top-title" type="button" id="openTitle" title="查看完整文件名">
+          清晰：AI帮理顺数据.mp4
+        </button>
+        <div class="top-sub">第 1 节 · 未发布 · 点击标题可看全文</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-ghost" type="button" id="btnPrev">上一个</button>
+        <button class="btn btn-ghost" type="button" id="btnNext">下一个</button>
+        <button class="btn btn-primary" type="button">发布</button>
+        <button class="btn btn-ghost btn-extra" type="button">翻译</button>
+        <button class="btn btn-ghost btn-extra" type="button">智能问答</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <!-- Left: course tree -->
+      <aside class="panel panel-left" id="leftPanel" aria-label="课程目录">
+        <div class="left-head">
+          <h2>课程详情</h2>
+          <select class="class-select" aria-label="选择班级">
+            <option>一年级1班</option>
+            <option>一年级2班</option>
+            <option>二年级1班</option>
+          </select>
+        </div>
+        <nav class="tree">
+          <div class="tree-section">
+            <button class="tree-section-title" type="button" data-toggle>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              第1节
+            </button>
+            <div class="tree-items">
+              <button class="tree-item active" type="button" data-video="清晰：AI帮理顺数据.mp4">
+                <svg class="play-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span class="tree-item-body">
+                  <span class="tree-item-name">清晰：AI帮理顺数据.mp4</span>
+                  <span class="tag">未发布</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tree-section">
+            <button class="tree-section-title" type="button" data-toggle>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              第2节
+            </button>
+            <div class="tree-items">
+              <button class="tree-item" type="button" data-video="清晰：课堂互动数据看板讲解.mp4">
+                <svg class="play-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span class="tree-item-body">
+                  <span class="tree-item-name">清晰：课堂互动数据看板讲解.mp4</span>
+                  <span class="tag">未发布</span>
+                </span>
+              </button>
+              <button class="tree-item" type="button" data-video="流畅：作业批改流程演示（完整版）.mp4">
+                <svg class="play-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span class="tree-item-body">
+                  <span class="tree-item-name">流畅：作业批改流程演示（完整版）.mp4</span>
+                  <span class="tag">未发布</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tree-section collapsed">
+            <button class="tree-section-title" type="button" data-toggle>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              第3节
+            </button>
+            <div class="tree-items">
+              <button class="tree-item" type="button" data-video="清晰：学情分析报告怎么读.mp4">
+                <svg class="play-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span class="tree-item-body">
+                  <span class="tree-item-name">清晰：学情分析报告怎么读.mp4</span>
+                  <span class="tag">未发布</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Center: player + tabs -->
+      <section class="panel panel-center">
+        <div class="center-inner">
+          <div class="crumb-title" id="crumbTitle">清晰：AI帮理顺数据.mp4</div>
+
+          <div class="player" aria-label="视频播放器">
+            <button class="play-fab" type="button" aria-label="播放">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div class="player-caption" id="playerCaption">AI帮理顺数据</div>
+            <div class="player-controls">
+              <span>▶</span>
+              <span>03:12 / 12:48</span>
+              <span class="bar" aria-hidden="true"><i></i></span>
+              <span>1.0x</span>
+            </div>
+          </div>
+
+          <div class="content-tabs">
+            <div class="tab-bar" role="tablist">
+              <button class="tab active" type="button" data-tab="chapters" role="tab" aria-selected="true">AI章节</button>
+              <button class="tab" type="button" data-tab="handout" role="tab" aria-selected="false">精写讲义</button>
+              <button class="tab mobile-only" type="button" data-tab="summary" role="tab" aria-selected="false">AI智能纪要</button>
+            </div>
+
+            <div class="tab-panel active" id="tab-chapters" role="tabpanel">
+              <button class="chapter-item active" type="button">
+                <span class="chapter-time">00:00</span>
+                <span>
+                  <div class="chapter-title">开场导入与学习目标</div>
+                  <div class="chapter-desc">介绍本节课主题，明确“理顺课堂数据”的核心目标与适用场景。</div>
+                </span>
+              </button>
+              <button class="chapter-item" type="button">
+                <span class="chapter-time">01:07</span>
+                <span>
+                  <div class="chapter-title">数据从哪里来</div>
+                  <div class="chapter-desc">讲解课堂互动、作业与测验三类数据来源，以及采集时要注意的字段。</div>
+                </span>
+              </button>
+              <button class="chapter-item" type="button">
+                <span class="chapter-time">03:42</span>
+                <span>
+                  <div class="chapter-title">如何快速清洗异常值</div>
+                  <div class="chapter-desc">演示常见脏数据识别，并用筛选规则完成一键整理。</div>
+                </span>
+              </button>
+              <button class="chapter-item" type="button">
+                <span class="chapter-time">07:15</span>
+                <span>
+                  <div class="chapter-title">看板解读与教学决策</div>
+                  <div class="chapter-desc">对照看板指标判断薄弱知识点，给出下一节课调整建议。</div>
+                </span>
+              </button>
+              <button class="chapter-item" type="button">
+                <span class="chapter-time">10:20</span>
+                <span>
+                  <div class="chapter-title">课堂小结与作业布置</div>
+                  <div class="chapter-desc">回顾关键步骤，布置基于真实班级数据的练习任务。</div>
+                </span>
+              </button>
+              <div class="ai-note">内容由 AI 生成，仅供参考</div>
+            </div>
+
+            <div class="tab-panel" id="tab-handout" role="tabpanel">
+              <div class="handout">
+                <p><strong>精写讲义（示意）</strong></p>
+                <p style="margin-top:10px;">本节围绕“AI 帮教师理顺课堂数据”展开，覆盖数据采集、清洗、看板解读到教学决策的完整链路。建议结合本校实际班级数据同步演练。</p>
+                <p style="margin-top:10px;">1. 明确分析目标：提升哪一类课堂互动质量<br>2. 选定数据口径：出勤 / 互动 / 正确率<br>3. 输出可执行动作：分层练习与重点回顾</p>
+              </div>
+            </div>
+
+            <!-- Merged from right panel on ≤1100px -->
+            <div class="tab-panel mobile-only" id="tab-summary" role="tabpanel">
+              <div class="right-body">
+                <h3>一、课例概览</h3>
+                <ul>
+                  <li><span class="muted">课题：</span>AI 帮理顺数据</li>
+                  <li><span class="muted">课时：</span>1 课时（约 12 分钟视频）</li>
+                  <li><span class="muted">核心目标：</span>掌握课堂数据从采集到决策的基本方法</li>
+                  <li><span class="muted">适用对象：</span>小学/初中任课教师、教研员</li>
+                </ul>
+
+                <h3>二、教学环节及内容拆解</h3>
+                <h4>1. 导入（00:00–01:07）</h4>
+                <ul>
+                  <li>提出痛点：数据多但看不懂、用不起来</li>
+                  <li>明确本节可带走的 3 个动作</li>
+                </ul>
+                <h4>2. 新授（01:07–07:15）</h4>
+                <ul>
+                  <li>数据来源与字段规范</li>
+                  <li>异常值清洗示例</li>
+                  <li>看板指标含义对照</li>
+                </ul>
+                <h4>3. 巩固与小结（07:15–结束）</h4>
+                <ul>
+                  <li>用案例完成一次教学决策演练</li>
+                  <li>布置课后练习与反思问题</li>
+                </ul>
+                <div class="ai-note" style="padding-left:0;">内容由 AI 生成，仅供参考</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: AI summary (desktop) -->
+      <aside class="panel panel-right desktop-only" aria-label="AI智能纪要">
+        <div class="right-head">
+          <h2>AI 智能纪要</h2>
+          <div class="right-tools">
+            <button class="btn-text" type="button">脑图模式</button>
+          </div>
+        </div>
+        <div class="right-body">
+          <h3>一、课例概览</h3>
+          <ul>
+            <li><span class="muted">课题：</span>AI 帮理顺数据</li>
+            <li><span class="muted">课时：</span>1 课时（约 12 分钟视频）</li>
+            <li><span class="muted">核心目标：</span>掌握课堂数据从采集到决策的基本方法</li>
+            <li><span class="muted">适用对象：</span>小学/初中任课教师、教研员</li>
+          </ul>
+
+          <h3>二、教学环节及内容拆解</h3>
+          <h4>1. 导入（00:00–01:07）</h4>
+          <ul>
+            <li>提出痛点：数据多但看不懂、用不起来</li>
+            <li>明确本节可带走的 3 个动作</li>
+          </ul>
+          <h4>2. 新授（01:07–07:15）</h4>
+          <ul>
+            <li>数据来源与字段规范</li>
+            <li>异常值清洗示例</li>
+            <li>看板指标含义对照</li>
+          </ul>
+          <h4>3. 巩固与小结（07:15–结束）</h4>
+          <ul>
+            <li>用案例完成一次教学决策演练</li>
+            <li>布置课后练习与反思问题</li>
+          </ul>
+          <div class="ai-note" style="padding-left:0;padding-bottom:0;">内容由 AI 生成，仅供参考</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="drawer-mask" id="drawerMask"></div>
+
+  <div class="sheet-mask" id="sheetMask">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle"></div>
+      <h3 id="sheetTitle">完整视频信息</h3>
+      <div class="full-name" id="fullName">清晰：AI帮理顺数据.mp4</div>
+      <button class="btn btn-primary" type="button" id="closeSheet">知道了</button>
+    </div>
+  </div>
+
+  <div class="vp-hint" id="vpHint" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      var titleEl = document.getElementById("openTitle");
+      var crumbEl = document.getElementById("crumbTitle");
+      var captionEl = document.getElementById("playerCaption");
+      var fullNameEl = document.getElementById("fullName");
+      var leftPanel = document.getElementById("leftPanel");
+      var drawerMask = document.getElementById("drawerMask");
+      var sheetMask = document.getElementById("sheetMask");
+      var vpHint = document.getElementById("vpHint");
+
+      function setVideoTitle(name) {
+        titleEl.textContent = name;
+        crumbEl.textContent = name;
+        fullNameEl.textContent = name;
+        captionEl.textContent = name.replace(/\.(mp4|mov|mkv)$/i, "").replace(/^[^：:]*[：:]/, "");
+      }
+
+      function closeDrawer() {
+        leftPanel.classList.remove("open");
+        drawerMask.classList.remove("open");
+      }
+
+      function openDrawer() {
+        leftPanel.classList.add("open");
+        drawerMask.classList.add("open");
+      }
+
+      document.getElementById("menuBtn").addEventListener("click", function () {
+        if (leftPanel.classList.contains("open")) closeDrawer();
+        else openDrawer();
+      });
+
+      drawerMask.addEventListener("click", closeDrawer);
+
+      document.getElementById("openTitle").addEventListener("click", function () {
+        sheetMask.classList.add("open");
+      });
+
+      document.getElementById("closeSheet").addEventListener("click", function () {
+        sheetMask.classList.remove("open");
+      });
+
+      sheetMask.addEventListener("click", function (e) {
+        if (e.target === sheetMask) sheetMask.classList.remove("open");
+      });
+
+      /* Tree collapse */
+      document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          btn.parentElement.classList.toggle("collapsed");
+        });
+      });
+
+      /* Select lesson */
+      var items = Array.prototype.slice.call(document.querySelectorAll(".tree-item"));
+      items.forEach(function (item, idx) {
+        item.addEventListener("click", function () {
+          items.forEach(function (el) { el.classList.remove("active"); });
+          item.classList.add("active");
+          setVideoTitle(item.getAttribute("data-video"));
+          closeDrawer();
+          syncNav(idx);
+        });
+      });
+
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var current = 0;
+
+      function syncNav(idx) {
+        current = idx;
+        btnPrev.disabled = current <= 0;
+        btnNext.disabled = current >= items.length - 1;
+      }
+
+      btnPrev.addEventListener("click", function () {
+        if (current > 0) items[current - 1].click();
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (current < items.length - 1) items[current + 1].click();
+      });
+
+      syncNav(0);
+
+      /* Tabs */
+      var tabs = document.querySelectorAll(".tab");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var id = tab.getAttribute("data-tab");
+          tabs.forEach(function (t) {
+            t.classList.toggle("active", t === tab);
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === "tab-" + id);
+          });
+        });
+      });
+
+      /* Chapter highlight */
+      document.querySelectorAll(".chapter-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          item.parentElement.querySelectorAll(".chapter-item").forEach(function (el) {
+            el.classList.remove("active");
+          });
+          item.classList.add("active");
+        });
+      });
+
+      /* Viewport hint */
+      function updateHint() {
+        var w = window.innerWidth;
+        var mode = w > 1100 ? "桌面三栏" : w > 768 ? "平板双栏（纪要进Tab）" : "手机（目录抽屉）";
+        vpHint.textContent = w + "px · " + mode;
+      }
+
+      window.addEventListener("resize", function () {
+        updateHint();
+        if (window.innerWidth > 768) closeDrawer();
+      });
+
+      updateHint();
+    })();
+  </script>
+</body>
+</html>
