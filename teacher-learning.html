@@ -154,6 +154,7 @@
     #view-student .ring circle { fill: none; stroke-width: 3.4; }
     #view-student .ring-bg { stroke: #e8edf3; }
     #view-student .ring-fg { stroke: #3b7cff; stroke-linecap: round; }
+    #view-student .ring.teal .ring-fg { stroke: #2bbdb6; }
     #view-student .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     #view-student .ring-label span { font-size: 12px; color: var(--text-3); }
     #view-student .ring-label strong { margin-top: 2px; font-size: 20px; font-weight: 600; }
@@ -161,7 +162,7 @@
     #view-student .legend div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-2); }
     #view-student .legend b { font-weight: 500; color: var(--text); }
     #view-student .empty { min-height: 168px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #c9cdd4; font-size: 13px; }
-    #view-student .score-dash { font-size: 22px; font-weight: 500; }
+    #view-student .score-dash { font-size: 28px; font-weight: 600; line-height: 1; }
     #view-student .blank-chart { height: 72px; display: flex; justify-content: space-between; align-items: flex-start; color: #c9cdd4; font-size: 12px; margin-top: 6px; }
     #view-student .dash-row { display: flex; justify-content: space-between; color: #c9cdd4; font-size: 13px; margin-top: -8px; }
     #view-student .score-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 8px; }
@@ -328,10 +329,10 @@
         <div class="view" id="view-student">
           <div class="filters">
             <label>班级
-              <select aria-label="班级"><option>ZYJ办公测试</option></select>
+              <select aria-label="班级"><option>国贸2501</option></select>
             </label>
             <label>学生
-              <select aria-label="学生"><option>郑希姣</option></select>
+              <select aria-label="学生"><option>黄世双</option></select>
             </label>
           </div>
           <section class="block">
@@ -339,18 +340,18 @@
             <div class="kpi-grid">
               <article class="kpi">
                 <p class="kpi-label">任务完成数</p>
-                <p class="kpi-num">13</p>
-                <p class="kpi-sub">完成率 100.0%</p>
+                <p class="kpi-num">51</p>
+                <p class="kpi-sub">完成率 62.0%</p>
                 <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="4.5" width="12" height="15" rx="2" stroke="#3b7cff" stroke-width="1.6"/><rect x="9" y="3" width="6" height="3" rx="1" fill="#3b7cff"/><path d="M9 11.5h6M9 14.5h4" stroke="#3b7cff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
               </article>
               <article class="kpi practice">
                 <p class="kpi-label">测验参与数</p>
-                <p class="kpi-num">13</p>
+                <p class="kpi-num">8</p>
                 <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.2L18 8.2V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V6A1.5 1.5 0 0 1 7.5 4.5H7z" stroke="#7b61ff" stroke-width="1.6"/><path d="M14 4.8V8h3.2" stroke="#7b61ff" stroke-width="1.6"/><path d="M9 12.2l1.6 1.6 3.2-3.3" stroke="#7b61ff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
               </article>
               <article class="kpi exam">
                 <p class="kpi-label">考试参与数</p>
-                <p class="kpi-num">0</p>
+                <p class="kpi-num">1</p>
                 <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 14.5V19l4-1.6L16 19v-4.5" stroke="#3b7cff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9" r="4.2" stroke="#3b7cff" stroke-width="1.6"/><path d="M12 7.2v2l1.4.8" stroke="#3b7cff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
               </article>
             </div>
@@ -361,14 +362,14 @@
               <div class="card-body">
                 <div class="donut-row">
                   <div class="ring">
-                    <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96 0"/></svg>
-                    <div class="ring-label"><span>总体完成率</span><strong>100.0%</strong></div>
+                    <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="54.54 33.42"/></svg>
+                    <div class="ring-label"><span>总体完成率</span><strong>62.0%</strong></div>
                   </div>
                   <div class="legend">
-                    <div><span>所有任务</span><b>13</b></div>
-                    <div><span>已完成</span><b>13</b></div>
-                    <div><span>进行中</span><b>0</b></div>
-                    <div><span>逾期/未完成</span><b>0</b></div>
+                    <div><span>所有任务</span><b>82</b></div>
+                    <div><span>已完成</span><b>51</b></div>
+                    <div><span>进行中</span><b>10</b></div>
+                    <div><span>逾期/未完成</span><b>21</b></div>
                   </div>
                 </div>
               </div>
@@ -376,19 +377,25 @@
             <article class="card">
               <div class="card-h"><h3>课程完成情况 <i class="hint" title="按课程学习进度统计">i</i></h3></div>
               <div class="card-body">
-                <div class="empty">
-                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="9" y="6" width="18" height="24" rx="2" stroke="#d5d8de" stroke-width="1.4"/><path d="M14 15h8M14 19h8M14 23h5" stroke="#d5d8de" stroke-width="1.4" stroke-linecap="round"/></svg>
-                  <span>暂无数据</span>
+                <div class="donut-row">
+                  <div class="ring teal">
+                    <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="51.28 36.68"/></svg>
+                    <div class="ring-label"><span>课程完成率</span><strong>58.3%</strong></div>
+                  </div>
+                  <div class="legend">
+                    <div><span>课件</span><b>12/12</b></div>
+                    <div><span>资料</span><b>0/0</b></div>
+                    <div><span>视频</span><b>2/12</b></div>
+                  </div>
                 </div>
               </div>
             </article>
             <article class="card score-card">
-              <div class="card-h"><h3>考试平均得分率</h3><strong class="score-dash">-</strong></div>
+              <div class="card-h"><h3>考试平均得分率</h3><strong class="score-dash">27.0%</strong></div>
               <div class="card-body">
-                <div class="blank-chart" aria-hidden="true"><span>最高</span><span>最低</span></div>
-                <div class="dash-row" aria-hidden="true"><span>-</span><span>-</span></div>
-                <div class="score-main"><span>测验平均得分率</span><strong>46.9%</strong></div>
-                <div class="score-foot"><div><span>最高</span><b>100.00%</b></div><div class="end"><span>最低</span><b>0.00%</b></div></div>
+                <div class="score-foot"><div><span>最高</span><b>27.0%</b></div><div class="end"><span>最低</span><b>27.0%</b></div></div>
+                <div class="score-main"><span>测验平均得分率</span><strong>79.7%</strong></div>
+                <div class="score-foot"><div><span>最高</span><b>100.0%</b></div><div class="end"><span>最低</span><b>36.0%</b></div></div>
               </div>
             </article>
           </section>
@@ -397,8 +404,8 @@
               <div><h3>测验/考试分数趋势图 <i class="hint" title="按测验或考试展示得分率">i</i></h3><p class="unit">得分率</p></div>
               <div class="chart-tools">
                 <div class="seg" role="group" aria-label="分数类型">
-                  <button type="button" data-range="all" aria-pressed="false">全部</button>
-                  <button type="button" data-range="quiz" aria-pressed="true">测验</button>
+                  <button type="button" data-range="all" aria-pressed="true">全部</button>
+                  <button type="button" data-range="quiz" aria-pressed="false">测验</button>
                   <button type="button" data-range="exam" aria-pressed="false">考试</button>
                 </div>
                 <div class="chart-legend"><span><i class="dot-practice"></i>测验</span><span><i class="dot-exam"></i>考试</span></div>
@@ -419,29 +426,19 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td class="task"><a class="task-link" href="#task-1" title="办公软件高级应用_WPS表格基础操作实训">办公软件高级应用_WPS表格基础操作实训</a></td>
-                      <td>实训测验</td><td>2026-10-06 15:49:59</td><td>2026-11-01 20:08:33</td><td><span class="pill done">已完成</span></td>
-                      <td class="num">2</td><td class="center muted">-</td><td class="num">100</td><td>正常</td>
+                      <td class="task"><a class="task-link" href="#task-1" title="HLE模拟_WPS表格_实训测验1">HLE模拟_WPS表格_实训测验1</a></td>
+                      <td>实训测验</td><td>2026-10-28 14:13:59</td><td>2026-10-28 22:30:30</td><td><span class="pill done">已完成</span></td>
+                      <td class="num">2</td><td class="center muted">-</td><td class="num">81.25</td><td>正常</td>
                     </tr>
                     <tr>
-                      <td class="task"><a class="task-link" href="#task-2" title="办公软件高级应用_WPS表格函数与图表实训">办公软件高级应用_WPS表格函数与图表实训</a></td>
-                      <td>实训测验</td><td>2026-10-06 15:49:31</td><td>2026-10-26 20:24:56</td><td><span class="pill done">已完成</span></td>
-                      <td class="num">2</td><td class="center muted">-</td><td class="num">100</td><td>正常</td>
+                      <td class="task"><a class="task-link" href="#task-2" title="《办公软件高级应用_WPS文字_实训测验4（选择）》">《办公软件高级应用_WPS文字_实训测验4（选择）》</a></td>
+                      <td>实训测验</td><td>2026-10-28 22:07:02</td><td>2026-10-28 22:11:35</td><td><span class="pill done">已完成</span></td>
+                      <td class="num">1</td><td class="center muted">-</td><td class="num">90</td><td>正常</td>
                     </tr>
                     <tr>
-                      <td class="task"><a class="task-link" href="#task-3" title="办公软件高级应用_WPS文字排版实训">办公软件高级应用_WPS文字排版实训</a></td>
-                      <td>实训测验</td><td>2026-10-17 15:35:46</td><td>2026-10-17 16:22:29</td><td><span class="pill done">已完成</span></td>
-                      <td class="num">1</td><td class="center muted">-</td><td class="num">100</td><td>正常</td>
-                    </tr>
-                    <tr>
-                      <td class="task"><a class="task-link" href="#task-4" title="办公软件高级应用_WPS演示文稿制作实训">办公软件高级应用_WPS演示文稿制作实训</a></td>
-                      <td>实训测验</td><td>2026-10-06 15:56:06</td><td>2026-10-17 17:13:58</td><td><span class="pill done">已完成</span></td>
-                      <td class="num">1</td><td class="center muted">-</td><td class="num">0</td><td>正常</td>
-                    </tr>
-                    <tr>
-                      <td class="task"><a class="task-link" href="#task-5" title="办公软件高级应用_WPS演示动画实训">办公软件高级应用_WPS演示动画实训</a></td>
-                      <td>实训测验</td><td>2026-10-06 15:54:16</td><td>2026-10-06 15:55:50</td><td><span class="pill done">已完成</span></td>
-                      <td class="num">1</td><td class="center muted">-</td><td class="num">0</td><td>正常</td>
+                      <td class="task"><a class="task-link" href="#task-3" title="《办公软件高级应用_WPS文字_实训测验5》">《办公软件高级应用_WPS文字_实训测验5》</a></td>
+                      <td>实训测验</td><td>2026-10-28 19:42:12</td><td>2026-10-28 22:03:30</td><td><span class="pill done">已完成</span></td>
+                      <td class="num">8</td><td class="center muted">-</td><td class="num">80.5</td><td>正常</td>
                     </tr>
                   </tbody>
                 </table>
@@ -642,11 +639,11 @@
       });
       paintReport();
 
-      var LABELS = ["09-18", "09-22", "09-26", "09-28", "09-29", "10-06", "10-08", "10-17", "10-26"];
-      var QUIZ = [12, 100, 100, 0, 0, 0, 0, 100, 100];
-      var EXAM = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var LABELS = ["09-23", "10-02", "10-09", "10-16", "10-21", "10-28", "11-04", "11-11"];
+      var QUIZ = [10, 100, 36, 94, 100, 88, 96, 80];
+      var EXAM = [null, null, null, null, 22, null, null, null];
       var trend = document.getElementById("trend");
-      var range = "quiz";
+      var range = "all";
       function smooth(pts) {
         if (!pts.length) return "";
         var d = "M " + pts[0][0] + " " + pts[0][1];
@@ -685,12 +682,12 @@
           var base = yAt(0);
           parts.push('<path d="' + line + " L " + practice[practice.length - 1][0] + " " + base + " L " + practice[0][0] + " " + base + ' Z" fill="url(#areaFill)"/>');
           parts.push('<path d="' + line + '" fill="none" stroke="#3b7cff" stroke-width="2"/>');
-          practice.forEach(function (p) { parts.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#fff" stroke="#3b7cff" stroke-width="2"/>'); });
         }
         if (showExam) {
-          var exam = EXAM.map(function (v, i) { return [xAt(i), yAt(v)]; });
-          parts.push('<path d="' + smooth(exam) + '" fill="none" stroke="#2bbdb6" stroke-width="2"/>');
-          parts.push('<circle cx="' + exam[0][0] + '" cy="' + exam[0][1] + '" r="3.5" fill="#fff" stroke="#2bbdb6" stroke-width="2"/>');
+          var exam = [];
+          EXAM.forEach(function (v, i) { if (v != null) exam.push([xAt(i), yAt(v)]); });
+          if (exam.length > 1) parts.push('<path d="' + smooth(exam) + '" fill="none" stroke="#2bbdb6" stroke-width="2"/>');
+          exam.forEach(function (p) { parts.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#2bbdb6" stroke="#fff" stroke-width="2"/>'); });
         }
         LABELS.forEach(function (label, i) { parts.push('<text x="' + xAt(i) + '" y="' + (h - 8) + '" text-anchor="middle" fill="#86909c" font-size="11">' + label + '</text>'); });
         trend.innerHTML = parts.join("");
