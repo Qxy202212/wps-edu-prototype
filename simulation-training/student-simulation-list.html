@@ -60,8 +60,21 @@
     .req { max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: var(--edu-text-secondary); }
     .pub { display: inline-flex; align-items: center; gap: 8px; }
     .avatar { width: 16px; height: 16px; border-radius: 999px; background: var(--edu-brand-2); display: inline-block; }
-    .ops a { margin-right: 8px; }
+    .ops :is(a, button) { margin-right: 8px; }
     .ops a.disabled { color: var(--edu-text-disabled); pointer-events: none; }
+    .grade-dialog {
+      width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px);
+      padding: 20px; border: 0; border-radius: 12px;
+      color: var(--edu-text-primary); background: var(--edu-white); box-shadow: 0 12px 40px rgb(13 13 13 / 16%);
+    }
+    .grade-dialog::backdrop { background: rgb(13 13 13 / 40%); }
+    .grade-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .grade-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .grade-case-name { margin: 8px 0 14px; color: var(--edu-text-secondary); overflow-wrap: anywhere; }
+    .grade-summary { padding: 16px; border-radius: 8px; background: var(--edu-brand-1); }
+    .grade-summary p { margin: 8px 0 0; line-height: 1.5; }
+    .grade-summary strong { font-size: 28px; color: var(--edu-brand-7); }
+    .grade-dialog footer { display: flex; justify-content: flex-end; margin-top: 16px; }
     .pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; color: var(--edu-text-secondary); font-size: 12px; }
     .pager .total { margin-right: auto; }
     .page-no {
@@ -120,6 +133,21 @@
       <div id="listHost"></div>
     </main>
   </div>
+  <dialog class="grade-dialog" id="gradeDialog" aria-labelledby="gradeTitle" aria-describedby="gradeCaseName">
+    <header>
+      <h2 id="gradeTitle">成绩详情</h2>
+      <span class="edu-tag" id="gradeStatus"></span>
+    </header>
+    <p class="grade-case-name" id="gradeCaseName"></p>
+    <div class="grade-summary">
+      <span>我的成绩</span>
+      <p id="gradePoints" hidden><strong id="gradeValue"></strong> / 100 分</p>
+      <p id="gradeHint" hidden></p>
+    </div>
+    <footer>
+      <form method="dialog"><button class="edu-btn edu-btn--default" autofocus>关闭</button></form>
+    </footer>
+  </dialog>
   <script src="student-simulation-cases.js"></script>
   <script>
     var CASES = window.WPSStudentSimulation.cases;
@@ -187,8 +215,28 @@
       var answer = item.window === 'ongoing'
         ? '<a class="edu-btn edu-btn--text" href="training-workspace.html?from=student&case=' + item.id + '">' + (item.started ? '继续作答' : '开始作答') + '</a>'
         : '<a class="edu-btn edu-btn--text disabled">开始作答</a>';
-      return answer + '<a class="edu-btn edu-btn--text" href="student-simulation-detail.html?id=' + item.id + '">案例详情</a>';
+      return answer + '<button type="button" class="edu-btn edu-btn--text" aria-haspopup="dialog" data-grade-case="' + item.id + '">成绩详情</button>';
     }
+
+    document.getElementById('listHost').addEventListener('click', function (event) {
+      var trigger = event.target.closest('button[data-grade-case]');
+      if (!trigger || preview) return;
+      var item = CASES.find(function (row) { return row.id === trigger.dataset.gradeCase; });
+      if (!item) return;
+      var graded = item.score != null;
+      var submitted = item.submit === 'yes';
+      var status = document.getElementById('gradeStatus');
+      var hint = document.getElementById('gradeHint');
+      document.getElementById('gradeCaseName').textContent = item.name;
+      status.textContent = graded ? '已评分' : (submitted ? '待评分' : '未提交');
+      status.className = 'edu-tag' + (graded ? ' edu-tag--success' : (submitted ? ' edu-tag--warning' : ''));
+      document.getElementById('gradePoints').hidden = !graded;
+      document.getElementById('gradeValue').textContent = graded ? String(item.score) : '';
+      hint.hidden = graded;
+      hint.textContent = graded ? '' : (submitted ? '作品已提交，评分完成后可查看成绩。' :
+        (item.window === 'ended' ? '案例已结束，未提交作品，暂无成绩。' : '尚未提交作品，提交并完成评分后可查看成绩。'));
+      document.getElementById('gradeDialog').showModal();
+    });
 
     function render() {
       var list = CASES.filter(function (item) {
