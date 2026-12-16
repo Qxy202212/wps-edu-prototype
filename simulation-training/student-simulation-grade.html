@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成绩详情 · 仿真案例</title>
+  <link rel="stylesheet" href="assets/wps-theme.css">
+  <style>
+    body.edu-root { margin: 0; background: var(--edu-bg-page); line-height: 1.5; }
+    a { text-decoration: none; }
+    [hidden] { display: none !important; }
+    .topbar { position: sticky; top: 0; z-index: 1; background: var(--edu-white); border-bottom: 1px solid var(--edu-line-light); }
+    .topbar-inner { max-width: 1168px; min-height: 56px; padding: 0 24px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .back { display: inline-flex; gap: 4px; align-items: center; min-height: 32px; padding: 0 8px; margin-left: -8px; color: var(--edu-text-primary); border-radius: 6px; white-space: nowrap; }
+    .back:hover { background: var(--edu-fill-light); }
+    .topbar-title { border-left: 1px solid var(--edu-line-regular); padding-left: 12px; font-size: 16px; font-weight: 600; }
+    .topbar-course { margin-left: auto; color: var(--edu-text-secondary); font-size: 12px; }
+    .sheet { max-width: 1168px; margin: 0 auto; padding: 24px 24px 40px; display: grid; gap: 16px; }
+    .edu-card { min-width: 0; }
+    .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+    .eyebrow, .example, .section-note, .message { color: var(--edu-text-secondary); font-size: 12px; margin: 0; }
+    .heading-line, .section-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+    h1 { margin: 4px 0 0; font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
+    .requirement { margin: 8px 0 0; color: var(--edu-text-secondary); }
+    .total { border-left: 1px solid var(--edu-line-light); padding: 0 24px; min-width: 144px; }
+    .total-data { margin: 4px 0 0; line-height: 1; color: var(--edu-text-secondary); white-space: nowrap; font-size: 14px; }
+    .total-data strong { font-size: 28px; color: var(--edu-text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .message { margin-top: 12px; }
+    .section-head { justify-content: space-between; margin-bottom: 16px; }
+    .section-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .metric-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+    .metric { height: 100%; display: grid; gap: 8px; padding: 16px; border: 1px solid var(--edu-line-light); border-radius: 8px; color: var(--edu-text-primary); }
+    a.metric:hover, a.metric:focus-visible { background: var(--edu-brand-1); border-color: var(--edu-brand-3); }
+    .metric-header, .answer-header { display: flex; align-items: center; gap: 8px; }
+    .metric-header { justify-content: space-between; }
+    .metric-header b, .answer-header h3 { font-weight: 600; }
+    .metric-header svg { color: var(--edu-brand-7); flex: none; }
+    .metric-score { color: var(--edu-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .metric-score strong { font-size: 24px; color: var(--edu-text-primary); font-weight: 600; }
+    .metric progress { appearance: none; width: 100%; height: 4px; color: var(--edu-brand-6); background: var(--edu-fill-regular); border: 0; border-radius: 4px; }
+    .metric progress::-webkit-progress-bar { background: var(--edu-fill-regular); border-radius: 4px; }
+    .metric progress::-webkit-progress-value { background: var(--edu-brand-6); border-radius: 4px; }
+    .metric progress::-moz-progress-bar { background: var(--edu-brand-6); border-radius: 4px; }
+    .answer { padding: 16px 0; scroll-margin-top: 72px; }
+    .answer + .answer { border-top: 1px solid var(--edu-line-light); }
+    .answer:last-child { padding-bottom: 0; }
+    .answer:target .answer-header h3 { color: var(--edu-brand-7); }
+    .answer-index { display: grid; place-items: center; width: 24px; height: 24px; flex: none; background: var(--edu-fill-light); border-radius: 4px; color: var(--edu-text-secondary); font-size: 12px; }
+    .answer-header h3 { font-size: 16px; margin: 0; }
+    .answer ul { margin: 8px 0 0 32px; padding-left: 16px; color: var(--edu-text-secondary); line-height: 1.65; }
+    .answer li + li { margin-top: 4px; }
+    .example { text-align: right; }
+    a:focus-visible, .answer:focus-visible { outline: 2px solid var(--edu-brand-6); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      .sheet { padding: 16px 24px 32px; }
+      .edu-card { padding: 16px; }
+      .overview { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .total { border-left: 0; border-top: 1px solid var(--edu-line-light); padding: 12px 0 0; }
+      .metric-list { grid-template-columns: minmax(0, 1fr); }
+      .topbar-course { display: none; }
+    }
+  </style>
+</head>
+<body class="edu-root">
+  <header class="topbar">
+    <nav class="topbar-inner" aria-label="页面导航">
+      <a class="back" id="backLink" href="student-simulation-list.html">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        返回仿真案例
+      </a>
+      <span class="topbar-title" aria-current="page">成绩详情</span>
+      <span class="topbar-course" id="courseName"></span>
+    </nav>
+  </header>
+  <main class="sheet">
+    <noscript><p class="edu-card">请启用 JavaScript 后查看成绩详情。</p></noscript>
+    <section class="edu-card overview" id="overview" aria-labelledby="caseName" hidden>
+      <div>
+        <p class="eyebrow">仿真案例</p>
+        <div class="heading-line">
+          <h1 id="caseName"></h1>
+          <span class="edu-tag" id="gradeStatus"></span>
+        </div>
+        <p class="requirement" id="requirement"></p>
+        <p class="message" id="gradeHint" hidden></p>
+      </div>
+      <div class="total">
+        <p class="eyebrow">我的总分</p>
+        <p class="total-data"><strong id="totalScore"></strong> / 100 分</p>
+      </div>
+    </section>
+    <section class="edu-card" id="dimensions" aria-labelledby="dimensionsTitle" hidden>
+      <header class="section-head">
+        <h2 id="dimensionsTitle">分项得分</h2>
+        <p class="section-note">点击评分维度，跳转到对应参考答案</p>
+      </header>
+      <ul class="metric-list" id="metricList"></ul>
+    </section>
+    <section class="edu-card" id="reference" aria-labelledby="referenceTitle" hidden>
+      <header class="section-head">
+        <h2 id="referenceTitle">参考答案</h2>
+        <p class="section-note">按评分维度对照作答过程与预期结果</p>
+      </header>
+      <div id="answerList"></div>
+    </section>
+    <section class="edu-card" id="empty" aria-labelledby="emptyTitle" hidden>
+      <h1 id="emptyTitle">找不到该案例的成绩</h1>
+      <p class="requirement">请返回仿真案例列表，重新选择要查看的案例。</p>
+    </section>
+    <p class="example" id="example" hidden>分项得分和参考答案为原型示例</p>
+  </main>
+  <template id="metricTemplate">
+    <li><a class="metric">
+      <span class="metric-header">
+        <b></b>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </span>
+      <span class="metric-score"><strong></strong><span></span></span>
+      <progress hidden></progress>
+    </a></li>
+  </template>
+  <template id="answerTemplate">
+    <article class="answer" tabindex="-1">
+      <header class="answer-header"><span class="answer-index" aria-hidden="true"></span><h3></h3></header>
+      <ul></ul>
+    </article>
+  </template>
+  <script src="student-simulation-cases.js?v=grade-page"></script>
+  <script src="student-simulation-grades.js"></script>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const simulation = window.WPSStudentSimulation;
+      const item = simulation?.cases.find(row => row.id === params.get('id'));
+      if (simulation) $('backLink').href = simulation.gradeListHref(params);
+      if (!item) {
+        $('empty').hidden = false;
+        return;
+      }
+
+      const graded = item.score != null;
+      const submitted = item.submit === 'yes';
+      document.title = `成绩详情 · ${item.name}`;
+      $('courseName').textContent = simulation.courseName;
+      $('caseName').textContent = item.name;
+      $('requirement').textContent = `案例要求：${item.requirement}`;
+      $('gradeStatus').textContent = graded ? '已评分' : submitted ? '待评分' : '未提交';
+      if (graded || submitted) $('gradeStatus').classList.add(graded ? 'edu-tag--success' : 'edu-tag--warning');
+      $('totalScore').textContent = graded ? item.score : '—';
+      if (!graded) {
+        $('gradeHint').textContent = submitted ? '作品已提交，评分完成后将显示各项得分。'
+          : item.window === 'ended' ? '案例已结束，未提交作品，暂无成绩。' : '尚未提交作品，暂无成绩。';
+        $('gradeHint').hidden = false;
+      }
+      $('overview').hidden = false;
+
+      const rubric = window.WPSStudentSimulationGrades?.rubricFor(item.id) || [];
+      rubric.forEach((dimension, index) => {
+        const answerId = `answer-${index + 1}`;
+        const metric = $('metricTemplate').content.cloneNode(true);
+        const score = graded ? dimension.score : undefined;
+        metric.querySelector('a').href = `#${answerId}`;
+        metric.querySelector('b').textContent = dimension.title;
+        metric.querySelector('strong').textContent = score ?? '—';
+        metric.querySelector('.metric-score span').textContent = ` / ${dimension.max} 分`;
+        const progress = metric.querySelector('progress');
+        if (score != null) {
+          progress.value = score;
+          progress.max = dimension.max;
+          progress.setAttribute('aria-label', `${dimension.title}得分`);
+          progress.hidden = false;
+        }
+        $('metricList').append(metric);
+
+        const answer = $('answerTemplate').content.cloneNode(true);
+        answer.querySelector('article').id = answerId;
+        answer.querySelector('.answer-index').textContent = String(index + 1).padStart(2, '0');
+        answer.querySelector('h3').textContent = dimension.title;
+        dimension.answers.forEach(text => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          answer.querySelector('ul').append(li);
+        });
+        $('answerList').append(answer);
+      });
+
+      if (rubric.length) {
+        $('dimensions').hidden = false;
+        $('reference').hidden = false;
+        $('example').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

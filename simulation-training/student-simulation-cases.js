@@ -14,6 +14,23 @@
 
   const courseName = '计算机应用基础';
 
+  function gradeListFilters(search) {
+    const source = new URLSearchParams(search);
+    const filters = new URLSearchParams();
+    const status = source.get('status');
+    const submit = source.get('submit');
+    const name = (source.get('q') || '').trim();
+    if (status === 'ongoing' || status === 'ended') filters.set('status', status);
+    if (submit === 'yes' || submit === 'no') filters.set('submit', submit);
+    if (name) filters.set('q', name);
+    return filters;
+  }
+
+  function gradeListHref(search) {
+    const filters = gradeListFilters(search).toString();
+    return filters ? 'student-simulation-list.html?' + filters : 'student-simulation-list.html';
+  }
+
   function teacherPreview(search, origin) {
     const source = new URLSearchParams(search);
     const context = new URLSearchParams();
@@ -66,6 +83,13 @@
     teacherPreview,
     featuredPendingCase: () => cases.find(item => item.window === 'ongoing' && item.submit === 'no'),
     detailHref: id => 'student-simulation-detail.html?id=' + encodeURIComponent(id),
+    gradeHref: (id, search) => {
+      const query = gradeListFilters(search);
+      query.set('id', id);
+      return 'student-simulation-grade.html?' + query;
+    },
+    gradeListHref,
+    gradeListFilters,
     noticeId: id => 'simulation-' + id
   });
 })();
