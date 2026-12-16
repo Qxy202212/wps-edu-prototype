@@ -254,15 +254,8 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
-    }
-
-    .page-header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
     }
 
     .header-actions {
@@ -479,6 +472,8 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      flex: 0 0 auto;
+      white-space: nowrap;
       height: 36px;
       padding: 0 14px;
       background: var(--card);
@@ -498,18 +493,18 @@
 
     .class-select svg { width: 14px; height: 14px; opacity: 0.5; }
 
-    /* ========== 工具栏：搜索 + 层级 ========== */
+    /* ========== 工具栏：班级 + 搜索 + 层级 ========== */
     .content-toolbar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px 12px;
       margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
     .toolbar-search {
-      flex: 1;
-      min-width: 200px;
+      flex: 1 1 136px;
+      min-width: min(100%, 136px);
       max-width: 360px;
       display: flex;
       align-items: center;
@@ -1088,6 +1083,11 @@
       .course-cover-bg, body.is-edit-mode .course-cover-bg { height: 48px; }
       .content-area { padding: 16px; }
     }
+    @media (max-width: 540px) {
+      .content-toolbar { gap: 8px; }
+      .toolbar-search { flex-basis: 116px; min-width: min(100%, 116px); }
+      .toolbar-level label { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1155,16 +1155,14 @@
       <!-- 主内容 -->
       <main class="content-area">
         <header class="page-header">
-          <div class="page-header-left">
-            <h1 class="page-title">课程学习</h1>
-            <button type="button" class="class-select">
-              当前班级：新开班级
-              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l4 4 4-4"/></svg>
-            </button>
-          </div>
+          <h1 class="page-title">课程学习</h1>
         </header>
 
         <div class="content-toolbar">
+          <button type="button" class="class-select">
+            当前班级：新开班级
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l4 4 4-4"/></svg>
+          </button>
           <button type="button" class="btn-header btn-header-outline" id="editCatalogToggle" aria-controls="courseCatalogArea" aria-expanded="false" hidden>课程目录</button>
           <div class="toolbar-search">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
