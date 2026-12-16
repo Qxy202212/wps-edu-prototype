@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>仿真系统库 · WPS 教学平台</title>
+  <link rel="stylesheet" href="assets/wps-theme.css">
+  <style>
+    body.edu-root { margin: 0; min-height: 100vh; background: var(--edu-bg-page); line-height: 1.5; }
+    a { text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--edu-brand-6); outline-offset: 2px; }
+    .library-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100vh; }
+    .library-sidebar {
+      display: flex; flex-direction: column; min-width: 0; position: sticky; top: 0; align-self: start;
+      min-height: 100vh; background: var(--edu-white); border-right: 1px solid var(--edu-line-light);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 16px;
+      border-bottom: 1px solid var(--edu-line-light); color: var(--edu-text-primary); font-size: 16px; font-weight: 600;
+    }
+    .brand svg { flex: none; color: var(--edu-brand-6); }
+    .library-nav { display: grid; gap: 4px; padding: 12px; }
+    .library-nav a {
+      display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 6px;
+      color: var(--edu-text-primary); white-space: nowrap;
+    }
+    .library-nav a[hidden] { display: none; }
+    .library-nav a:hover { background: var(--edu-fill-light); }
+    .library-nav a[aria-current="page"] { color: var(--edu-brand-7); background: var(--edu-brand-1); font-weight: 600; }
+    .role { padding: 12px 16px; margin: auto 0 0; border-top: 1px solid var(--edu-line-light); }
+    .content { width: 100%; max-width: 1248px; padding: 24px 24px 40px; margin: 0 auto; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+    .page-heading h1 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
+    .page-heading p, .section-heading p { margin: 0; color: var(--edu-text-secondary); }
+    .open-note { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--edu-text-secondary); }
+    .group { margin-top: 24px; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .section-heading p { font-size: 12px; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
+    .ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .system-card {
+      display: flex; align-items: flex-start; gap: 12px; min-width: 0; height: 100%; padding: 16px;
+      color: var(--edu-text-primary); transition: border-color .2s, background-color .2s;
+    }
+    .ai-grid .system-card { align-items: center; padding: 24px; }
+    .system-card:hover, .system-card:focus-visible { border-color: var(--edu-brand-3); background: var(--edu-brand-1); }
+    .system-mark {
+      display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 8px;
+      background: var(--edu-brand-1); color: var(--edu-brand-7); font-weight: 600;
+    }
+    .system-mark[data-tone="oa"], .system-mark[data-tone="hrm"] { color: var(--edu-success); background: var(--edu-success-bg); }
+    .system-mark[data-tone="hire"], .system-mark[data-tone="mail"] { color: var(--edu-warning); background: var(--edu-warning-bg); }
+    .system-mark[data-tone="contract"] { color: var(--edu-ai); background: var(--edu-ai-bg); }
+    .system-mark.logo { background: var(--edu-white); border: 1px solid var(--edu-line-light); width: 48px; height: 48px; overflow: hidden; }
+    .system-mark img { width: 100%; height: 100%; object-fit: contain; }
+    .system-copy { flex: 1; min-width: 0; }
+    .system-copy h3 { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+    .system-copy p { margin: 4px 0 0; font-size: 12px; color: var(--edu-text-secondary); }
+    .jump { flex: none; color: var(--edu-brand-7); margin-top: 4px; }
+    .ai-grid .jump { margin-top: 0; }
+    .load-error { margin: 0; color: var(--edu-text-secondary); }
+    @media (max-width: 1040px) {
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .library-layout { grid-template-columns: minmax(0, 1fr); }
+      .library-sidebar { position: static; min-height: 0; border-right: 0; border-bottom: 1px solid var(--edu-line-light); }
+      .brand { padding-inline: 24px; }
+      .library-nav { display: flex; flex-wrap: wrap; padding: 8px 24px; }
+      .role { position: absolute; top: 16px; right: 24px; padding: 0; border: 0; }
+    }
+    @media (max-width: 520px) {
+      .card-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body class="edu-root">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-jump" viewBox="0 0 16 16"><path d="M7 3.5H3.5v9h9V9M9 3.5h3.5V7m0-3.5L7 9"/></symbol>
+  </svg>
+  <div class="library-layout">
+    <aside class="library-sidebar">
+      <a class="brand" id="brand" href="student-home.html">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8.5 9.5 16l2.5-6 2.5 6 2.5-7.5"/></svg>
+        WPS 教学平台
+      </a>
+      <nav class="library-nav" aria-label="平台导航">
+        <a id="homeLink" href="student-home.html"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2 8 7-5 7 5M4 7v8h4v-4h2v4h4V7"/></svg>首页</a>
+        <a id="coursesLink" href="student-my-courses.html"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="2" width="12" height="14" rx="1"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>我的课程</a>
+        <a id="casesLink" href="my-courses-restore.html?view=simulation" hidden><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2"/><path d="M2 7h14m-10 3-1.5 1.5L6 13m6-3 1.5 1.5L12 13"/></svg>仿真案例库</a>
+        <a id="libraryLink" href="simulation-system-library.html" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/></svg>
+          仿真系统库
+        </a>
+      </nav>
+      <p class="role"><span class="edu-tag" id="roleLabel">学生端</span></p>
+    </aside>
+    <main class="content">
+      <header class="page-heading">
+        <div><h1>仿真系统库</h1><p>集中打开实训常用的 AI 应用和业务系统。</p></div>
+        <span class="open-note"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#icon-jump"/></svg>在新标签页打开</span>
+      </header>
+      <section class="group" aria-labelledby="aiHeading">
+        <header class="section-heading"><h2 id="aiHeading">AI 应用</h2><p>进入 WPS Comate 应用及开发平台</p></header>
+        <ul class="card-grid ai-grid">
+          <li>
+            <a class="edu-card edu-card--bordered system-card" href="https://comate.wps.cn/" target="_blank" rel="noopener noreferrer" aria-label="Comate（新标签页打开）">
+              <span class="system-mark logo"><img src="assets/comate-icon.png" alt=""></span>
+              <div class="system-copy"><h3>Comate</h3><p>访问 WPS Comate，了解 AI 助手、专家和技能。</p></div>
+              <svg class="jump" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#icon-jump"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="edu-card edu-card--bordered system-card" href="https://comate.wps.cn/studio" target="_blank" rel="noopener noreferrer" aria-label="Comate Studio（新标签页打开）">
+              <span class="system-mark logo"><img src="assets/comate-icon.png" alt=""></span>
+              <div class="system-copy"><h3>Comate Studio</h3><p>进入开发工作台，搭建和调试智能体与应用。</p></div>
+              <svg class="jump" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#icon-jump"/></svg>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="group" aria-labelledby="systemsHeading">
+        <header class="section-heading"><h2 id="systemsHeading">业务系统</h2><p>打开各系统的独立仿真环境</p></header>
+        <ul class="card-grid" id="systems"></ul>
+        <p class="edu-card load-error" id="loadError">暂未加载业务系统，请刷新页面重试。</p>
+      </section>
+    </main>
+  </div>
+  <template id="systemCard">
+    <li>
+      <a class="edu-card edu-card--bordered system-card" target="_blank" rel="noopener noreferrer">
+        <span class="system-mark" aria-hidden="true"></span>
+        <div class="system-copy"><h3></h3><p></p></div>
+        <svg class="jump" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#icon-jump"/></svg>
+      </a>
+    </li>
+  </template>
+  <script src="simulation-case-library.js"></script>
+  <script src="training-simulation-systems.js"></script>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      if (new URLSearchParams(location.search).get('from') === 'teacher') {
+        byId('brand').href = byId('homeLink').href = 'teacher-home.html';
+        byId('coursesLink').href = 'my-courses-restore.html';
+        byId('casesLink').hidden = false;
+        byId('libraryLink').href = 'simulation-system-library.html?from=teacher';
+        byId('roleLabel').textContent = '教师端';
+      }
+
+      const directory = window.TrainingSimulationSystems;
+      if (!directory) return;
+      const contract = window.WPSSimulationCase?.getPracticeContent('contract-extraction');
+      const list = byId('systems');
+      for (const system of directory.forCase(contract)) {
+        const card = byId('systemCard').content.cloneNode(true);
+        const link = card.querySelector('a');
+        link.href = directory.href(system.id);
+        link.setAttribute('aria-label', `${system.name}（新标签页打开）`);
+        const mark = card.querySelector('.system-mark');
+        mark.dataset.tone = system.tone;
+        mark.textContent = system.letter;
+        card.querySelector('h3').textContent = system.name;
+        card.querySelector('p').textContent = system.nav.join(' · ');
+        list.append(card);
+      }
+      byId('loadError').hidden = list.childElementCount > 0;
+    })();
+  </script>
+</body>
+</html>
