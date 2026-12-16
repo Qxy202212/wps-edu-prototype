@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPS 教学平台 - 我的课程</title>
+  <link rel="stylesheet" href="teacher-platform-shared.css">
+  <style>
+    .page-content { padding: 20px 24px 32px; }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 16px;
+    }
+
+    .search-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #1677ff;
+      box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
+    }
+
+    .status-select {
+      height: 36px;
+      min-width: 120px;
+      padding: 0 28px 0 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      appearance: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238c8c8c' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+      cursor: pointer;
+    }
+
+    .view-toggle {
+      display: flex;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-left: auto;
+    }
+
+    .view-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #fff;
+      cursor: pointer;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view-btn.active {
+      background: #e6f4ff;
+      color: #1677ff;
+    }
+
+    .view-btn + .view-btn { border-left: 1px solid #d9d9d9; }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .course-card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.2s;
+      border: 1px solid #f0f0f0;
+    }
+
+    .course-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .course-cover {
+      height: 140px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-cover.landscape {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.12)),
+        linear-gradient(145deg, #89aab4 0%, #d5d2bb 42%, #6da06c 100%);
+    }
+
+    .course-cover.landscape::before {
+      content: "";
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: -18px;
+      height: 64px;
+      background: linear-gradient(150deg, #6b914e 0 38%, #4f7c3d 39% 60%, #9fc879 61%);
+      transform: rotate(-3deg);
+    }
+
+    .course-cover.wps {
+      background: linear-gradient(135deg, #2f7bff 0%, #6b6fff 48%, #9d4dff 100%);
+    }
+
+    .course-cover.wps::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 28%, rgba(255, 255, 255, 0.22) 28% 40%, transparent 40%),
+        radial-gradient(circle at 74% 28%, rgba(255, 255, 255, 0.22), transparent 32%);
+    }
+
+    .course-cover.ai { background: linear-gradient(135deg, #5b6cff 0%, #7a5cff 55%, #9b7bff 100%); }
+    .course-cover.cs { background: linear-gradient(120deg, #7ec8ff 0%, #4f98f6 42%, #f6c56b 100%); }
+    .cover-copy {
+      position: absolute;
+      left: 14px;
+      top: 16px;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.25;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      z-index: 1;
+    }
+    .cover-copy small { display: block; font-size: 12px; font-weight: 500; opacity: .9; }
+    .cover-copy.dark { color: #1677ff; text-shadow: none; }
+
+    .btn-query {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background: #fff;
+      color: #262626;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-query:hover { border-color: #1677ff; color: #1677ff; }
+
+    .sidebar-profile-avatar.is-photo {
+      background: #ffe7d6;
+      overflow: hidden;
+      display: block;
+      font-size: 0;
+    }
+    .sidebar-profile-avatar.is-photo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-user-brief .role-inline {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 0 5px;
+      margin-left: 4px;
+      border-radius: 4px;
+      background: #e6f4ff;
+      color: #1677ff;
+      border: 1px solid #91caff;
+      vertical-align: 1px;
+    }
+
+    .course-grid.is-list { grid-template-columns: 1fr; max-width: 760px; }
+    .course-grid.is-list .course-card { display: flex; }
+    .course-grid.is-list .course-cover { width: 220px; height: auto; min-height: 124px; flex-shrink: 0; }
+    .course-grid.is-list .course-body { flex: 1; }
+
+    .course-body { padding: 12px 14px 10px; }
+
+    .course-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #262626;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .course-meta {
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+
+    .course-meta .label { color: #bfbfbf; }
+
+    .course-intro {
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 8px;
+      min-height: 36px;
+    }
+
+    .course-intro .label { color: #bfbfbf; }
+
+    .course-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0;
+      padding-top: 8px;
+      border-top: 1px solid #f5f5f5;
+    }
+
+    .course-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1;
+      cursor: default;
+    }
+
+    .course-stat:first-child { padding-left: 0; }
+    .course-stat:last-child { padding-right: 0; }
+
+    .course-stat + .course-stat {
+      border-left: 1px solid #ebebeb;
+    }
+
+    .course-stat svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: #bfbfbf;
+    }
+
+    .course-stat .stat-num {
+      font-style: normal;
+      font-variant-numeric: tabular-nums;
+      color: #595959;
+      font-weight: 500;
+    }
+
+    .empty-grid {
+      grid-column: 1 / -1;
+      padding: 60px 20px;
+      text-align: center;
+      color: #bfbfbf;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#1677FF"/>
+          <path d="M8 10h12v2H8v-2zm0 4h8v2H8v-2zm0 4h10v2H8v-2z" fill="#fff"/>
+        </svg>
+        WPS 教学平台
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-item" href="student-home.html">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2L2 7v9h5v-5h4v5h5V7L9 2z"/></svg>
+          首页
+        </a>
+        <a class="nav-item active" href="student-my-courses.html" style="text-decoration:none;color:inherit">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>
+          我的课程
+        </a>
+      </nav>
+      <div class="sidebar-footer-area">
+        <a class="switch-student" href="student-simulation-list.html?from=teacher" style="text-decoration:none;color:inherit">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h8M4 10h8M2 4l2-2 2 2M10 12l2 2 2-2"/></svg>
+          切换到教师端
+        </a>
+        <div class="sidebar-user-wrap">
+          <div class="sidebar-user-trigger">
+            <div class="sidebar-profile-avatar is-photo" aria-hidden="true">
+              <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#f3d2b8"/><circle cx="18" cy="15" r="6" fill="#e8b89a"/><path d="M6 32c1.5-6 6-9 12-9s10.5 3 12 9" fill="#f7e1cf"/><path d="M10 14c1-4 4-7 8-7 5 0 8 3 8 7-2 1-4-2-8-2s-6 3-8 2z" fill="#3a2a24"/></svg>
+            </div>
+            <div class="sidebar-user-brief">
+              <span class="sidebar-user-name">演示学员<span class="role-inline">学生</span></span>
+              <span class="sidebar-user-school">示例教学机构</span>
+            </div>
+            <span class="sidebar-user-more">···</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <div class="page-content">
+        <h1 class="page-title">我的课程</h1>
+
+        <div class="search-toolbar">
+          <div class="search-input-wrap">
+            <input type="text" class="search-input" id="filterName" placeholder="请输入课程名称" autocomplete="off">
+          </div>
+          <select class="status-select" id="filterStatus" aria-label="课程状态">
+            <option value="">全部</option>
+            <option value="active" selected>进行中</option>
+            <option value="ended">已结束</option>
+          </select>
+          <button type="button" class="btn-query" id="btnQuery">查询</button>
+          <div class="view-toggle" id="viewToggle">
+            <button type="button" class="view-btn active" data-view="grid" title="网格视图" aria-label="网格视图">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+            </button>
+            <button type="button" class="view-btn" data-view="list" title="列表视图" aria-label="列表视图">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="course-grid" id="courseGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ICON_RESOURCE = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1.5h6l2.5 2.5v8.5H3z"/><path d="M9 1.5V4h2.5"/></svg>';
+    const ICON_EXAM = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="1.5" width="10" height="11" rx="1"/><path d="M4.5 5h5M4.5 7.5h5M4.5 10h3"/><circle cx="10" cy="10" r="2.5" fill="#fff" stroke="currentColor"/></svg>';
+    const ICON_QUIZ = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 2h7l2.5 2.5V12H2.5z"/><path d="M9.5 2V4.5H12"/><path d="M4.5 7.5L6 9l3-3.5"/></svg>';
+
+    const COURSES = [
+      {
+        id: 'ai',
+        title: '人工智能通识',
+        teacher: '李林',
+        status: 'active',
+        intro: '随着数字经济与产业数字化转型深入推进，智能办公与人工智能核心通用能力已成为职场基础素养。',
+        cover: 'ai',
+        coverText: '人工智能<br>通识课',
+        resources: 0,
+        exams: 0,
+        quizzes: 0,
+      },
+      {
+        id: 'cs',
+        title: '计算机应用基础',
+        teacher: '演示学员',
+        status: 'active',
+        intro: '在国家信息技术应用创新的推进过程中，于政府办公场景提升软件的国产化应用水平。',
+        cover: 'cs',
+        coverText: '计算机<br>应用基础',
+        coverDark: true,
+        resources: 7,
+        exams: 4,
+        quizzes: 1,
+      },
+    ];
+
+    let filters = { name: '', status: 'active' };
+
+    function renderStats(course) {
+      return (
+        '<div class="course-footer">' +
+          '<span class="course-stat" title="课程资源 ' + course.resources + '">' +
+            ICON_RESOURCE + '<em class="stat-num">' + course.resources + '</em>' +
+          '</span>' +
+          '<span class="course-stat" title="考试 ' + course.exams + '">' +
+            ICON_EXAM + '<em class="stat-num">' + course.exams + '</em>' +
+          '</span>' +
+          '<span class="course-stat" title="测验 ' + course.quizzes + '">' +
+            ICON_QUIZ + '<em class="stat-num">' + course.quizzes + '</em>' +
+          '</span>' +
+        '</div>'
+      );
+    }
+
+    function renderCard(course) {
+      return (
+        '<article class="course-card" data-id="' + course.id + '">' +
+          '<div class="course-cover ' + course.cover + '">' +
+            '<div class="cover-copy' + (course.coverDark ? ' dark' : '') + '">' + course.coverText + '</div>' +
+          '</div>' +
+          '<div class="course-body">' +
+            '<h3 class="course-title">' + course.title + '</h3>' +
+            '<p class="course-meta"><span class="label">创建教师：</span>' + course.teacher + '</p>' +
+            '<p class="course-intro"><span class="label">课程简介：</span>' + course.intro + '</p>' +
+            renderStats(course) +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function applyFilters() {
+      return COURSES.filter(function (c) {
+        if (filters.status && c.status !== filters.status) return false;
+        if (filters.name && !c.title.toLowerCase().includes(filters.name.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    function renderGrid() {
+      const list = applyFilters();
+      const grid = document.getElementById('courseGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty-grid">暂无符合条件的课程</div>';
+        return;
+      }
+      grid.innerHTML = list.map(renderCard).join('');
+    }
+
+    function applyQuery() {
+      filters.name = document.getElementById('filterName').value.trim();
+      filters.status = document.getElementById('filterStatus').value;
+      renderGrid();
+    }
+
+    document.getElementById('btnQuery').addEventListener('click', applyQuery);
+    document.getElementById('filterName').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') applyQuery();
+    });
+    document.getElementById('filterStatus').addEventListener('change', applyQuery);
+
+    document.getElementById('viewToggle').addEventListener('click', function (e) {
+      var btn = e.target.closest('.view-btn');
+      if (!btn) return;
+      document.querySelectorAll('.view-btn').forEach(function (item) { item.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('courseGrid').classList.toggle('is-list', btn.dataset.view === 'list');
+    });
+
+    document.getElementById('courseGrid').addEventListener('click', function (e) {
+      var card = e.target.closest('.course-card');
+      if (!card) return;
+      location.href = 'student-course-study.html?course=' + card.dataset.id;
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>

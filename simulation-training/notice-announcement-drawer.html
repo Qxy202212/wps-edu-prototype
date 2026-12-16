@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通知公告抽屉 - 统一规范版</title>
+  <link rel="stylesheet" href="teacher-platform-shared.css">
+  <style>
+    .demo-page {
+      min-height: 100vh;
+      padding: 32px 40px;
+      background: var(--tp-bg);
+    }
+
+    .demo-header { max-width: 720px; margin-bottom: 24px; }
+    .demo-header h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .demo-header p { font-size: 14px; color: var(--tp-text-3); line-height: 1.6; }
+    .demo-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .demo-tip {
+      margin-top: 20px;
+      max-width: 720px;
+      padding: 14px 16px;
+      background: #fff;
+      border-radius: 8px;
+      border-left: 4px solid var(--tp-primary);
+      font-size: 13px;
+      color: var(--tp-text-2);
+      line-height: 1.7;
+    }
+
+    .proto-badge {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      padding: 6px 12px;
+      background: rgba(22, 119, 255, 0.92);
+      color: #fff;
+      font-size: 12px;
+      border-radius: 20px;
+    }
+
+    .notice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .notice-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    .notice-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 420px;
+      max-width: 92vw;
+      height: 100vh;
+      background: #fff;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .notice-drawer.is-open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+
+    .drawer-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .drawer-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .drawer-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 6px;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .drawer-icon-btn:hover {
+      background: #f5f5f5;
+      color: #262626;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .drawer-panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      background: #fff;
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drawer-panel-list { transform: translateX(0); }
+
+    .drawer-panel-detail {
+      transform: translateX(100%);
+      padding: 0 20px 24px;
+    }
+
+    .notice-drawer.is-detail .drawer-panel-list { transform: translateX(-30%); }
+    .notice-drawer.is-detail .drawer-panel-detail { transform: translateX(0); }
+
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 16px 0 12px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--tp-primary);
+      font-family: inherit;
+    }
+
+    .detail-back:hover { color: var(--tp-primary-hover); }
+
+    /* ========== 列表（对齐线上布局 + 生成 title） ========== */
+    .notice-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .notice-item {
+      padding: 16px 18px;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .notice-item:hover { background: #fafafa; }
+    .notice-item.is-read { opacity: 0.78; }
+    .notice-item.is-read .notice-unread { display: none; }
+
+    .notice-title {
+      font-size: 14px;
+      font-weight: 400;
+      color: #262626;
+      line-height: 1.55;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .notice-course {
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .notice-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .notice-tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .notice-tag.exam,
+    .notice-tag.system {
+      background: #fff7e6;
+      color: #fa8c16;
+      border: 1px solid #ffd591;
+    }
+
+    .notice-tag.task {
+      background: #e6f4ff;
+      color: #1677ff;
+      border: 1px solid #91caff;
+    }
+
+    .notice-tag.score {
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+    }
+
+    .notice-meta {
+      font-size: 12px;
+      color: #bfbfbf;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .notice-unread {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1677ff;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+
+    /* ========== 详情页（模板卡片） ========== */
+    .detail-type-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1677ff;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .detail-body {
+      font-size: 14px;
+      font-weight: 400;
+      color: #262626;
+      line-height: 1.75;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .detail-body .at-teacher {
+      color: #1677ff;
+      cursor: pointer;
+    }
+
+    .detail-fields {
+      margin-bottom: 20px;
+    }
+
+    .detail-field {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #595959;
+    }
+
+    .detail-field-label {
+      font-weight: 500;
+      color: #262626;
+    }
+
+    .detail-meta-line {
+      font-size: 12px;
+      color: #bfbfbf;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      min-width: 88px;
+      height: 32px;
+      padding: 0 14px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      background: #fff;
+      border: 1px solid #1677ff;
+      color: #1677ff;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: #e6f4ff;
+    }
+    a.btn-ghost { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="proto-badge">通知公告 · 统一规范</div>
+
+  <div class="demo-page">
+    <div class="demo-header">
+      <h1>通知公告抽屉 · 统一规范版</h1>
+      <p>列表布局对齐线上：生成 title + 所属课程 + 底部标签/时间/发布人；详情展示完整模板卡片。title / body 由 type + extra 自动生成。</p>
+    </div>
+    <div class="demo-actions">
+      <button type="button" class="btn btn-primary" id="btnOpenDrawer">打开通知公告</button>
+      <a class="btn btn-default" href="index.html">返回导航</a>
+    </div>
+    <div class="demo-tip">
+      <strong>列表 title 生成规则</strong><br>
+      考试：《{exam_name}》考试任务 &nbsp;|&nbsp; 任务：《{task_name}》{类型}学习任务 &nbsp;|&nbsp; 取消：考试任务「{exam_name}」已取消<br>
+      列表不再展示正文长句，详情页才展示完整模板文案。
+    </div>
+  </div>
+
+  <div class="notice-overlay" id="noticeOverlay" aria-hidden="true"></div>
+
+  <aside class="notice-drawer" id="noticeDrawer" role="dialog" aria-labelledby="drawerTitle" aria-hidden="true">
+    <header class="drawer-header">
+      <h2 id="drawerTitle">通知公告</h2>
+      <div class="drawer-header-actions">
+        <button type="button" class="drawer-icon-btn" title="全部已读" aria-label="全部已读">✉</button>
+        <button type="button" class="drawer-icon-btn" id="btnCloseDrawer" aria-label="关闭">×</button>
+      </div>
+    </header>
+
+    <div class="drawer-body">
+      <div class="drawer-panel drawer-panel-list" id="panelList">
+        <ul class="notice-list" id="noticeList"></ul>
+      </div>
+
+      <div class="drawer-panel drawer-panel-detail" id="panelDetail" hidden>
+        <button type="button" class="detail-back" id="btnBack">← 返回</button>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="student-simulation-cases.js"></script>
+  <script>
+    const TYPE_META = {
+      exam_arrival: { tag: 'exam', tagLabel: '考试通知', detailTitle: '考试通知', action: '查看详情' },
+      task_arrival: { tag: 'task', tagLabel: '任务通知', detailTitle: '任务到达通知', action: '查看详情' },
+      exam_cancel: { tag: 'exam', tagLabel: '考试通知', detailTitle: '考试通知', action: null },
+      score_publish: { tag: 'score', tagLabel: '成绩通知', detailTitle: '成绩通知', action: '查看成绩' },
+      system: { tag: 'system', tagLabel: '系统通知', detailTitle: '系统通知', action: null },
+    };
+
+    const NOTICES = [
+      {
+        id: 1,
+        type: 'exam_arrival',
+        extra: { exam_name: '创建一个6月份的考试', course_name: '示例同学创建一门新课程0601', exam_time: '2026-07-01 09:00', exam_room: '教学楼 A201' },
+        time: '2026-06-29 11:55:56',
+        author: '演示教师',
+        authorDept: '示例教学组',
+        unread: true,
+      },
+      {
+        id: 2,
+        type: 'task_arrival',
+        extra: { task_name: '625测验发布', task_type_label: '', teacher_name: '演示教师', teacher_dept: '示例教学组', course_name: '示例同学创建一门新课程0601', deadline: '2026-07-05 18:00' },
+        time: '2026-06-29 11:55:56',
+        author: '演示教师',
+        authorDept: '示例教学组',
+        unread: true,
+      },
+      {
+        id: 3,
+        type: 'exam_arrival',
+        extra: { exam_name: '人工智能通识期中考试', course_name: '人工智能通识课', exam_time: '2026-07-10 14:00', exam_room: '机房 B302' },
+        time: '2026-06-28 16:20:10',
+        author: '田心怡',
+        authorDept: '计算机学院',
+        unread: true,
+      },
+      {
+        id: 4,
+        type: 'task_arrival',
+        extra: { task_name: '人工智能发展历史', task_type_label: '视频', teacher_name: '田心怡', teacher_dept: '计算机学院', course_name: '人工智能通识课', deadline: '2026-01-13 18:00' },
+        time: '2026-06-27 09:15:00',
+        author: '田心怡',
+        authorDept: '计算机学院',
+        unread: true,
+      },
+      {
+        id: 5,
+        type: 'exam_cancel',
+        extra: { exam_name: '0624随到随考的考试', course_name: '计算机基础 (2026年秋)' },
+        time: '2026-06-24 14:22:33',
+        author: '演示教师',
+        authorDept: '示例教学组',
+        unread: false,
+      },
+      {
+        id: 6,
+        type: 'score_publish',
+        extra: { exam_or_task_name: '625测验发布', course_name: '示例同学创建一门新课程0601' },
+        time: '2026-06-23 10:00:00',
+        author: '系统',
+        authorDept: null,
+        unread: true,
+      },
+    ];
+
+    const simulation = window.WPSStudentSimulation;
+    const item = simulation && simulation.featuredPendingCase();
+    if (item) {
+      NOTICES.unshift({
+        id: simulation.noticeId(item.id),
+        type: 'task_arrival',
+        body: '请完成仿真案例《' + item.name + '》并提交作品。实训要求：' + item.requirement + '。',
+        extra: {
+          task_name: item.name,
+          task_type_label: '仿真案例',
+          course_name: simulation.courseName,
+          deadline: item.end === '-' ? '不限' : item.end
+        },
+        time: '开放 ' + item.start,
+        author: item.publisher,
+        action: '查看案例',
+        href: simulation.detailHref(item.id),
+        unread: true
+      });
+    }
+
+    const drawer = document.getElementById('noticeDrawer');
+    const overlay = document.getElementById('noticeOverlay');
+    const panelDetail = document.getElementById('panelDetail');
+    const noticeList = document.getElementById('noticeList');
+    const detailContent = document.getElementById('detailContent');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function truncate(str, max) {
+      if (!str || str.length <= max) return str || '';
+      return str.slice(0, max) + '…';
+    }
+
+    function buildListTitle(notice) {
+      if (notice.title) return notice.title;
+      const e = notice.extra || {};
+      switch (notice.type) {
+        case 'task_arrival':
+          return '《' + e.task_name + '》' + (e.task_type_label || '') + '学习任务';
+        case 'exam_arrival':
+          return '《' + e.exam_name + '》考试任务';
+        case 'exam_cancel':
+          return '考试任务「' + e.exam_name + '」已取消';
+        case 'score_publish':
+          return e.exam_or_task_name + ' 成绩已发布';
+        case 'system':
+          return truncate(notice.body || '', 20);
+        default:
+          return truncate(notice.body || '', 20);
+      }
+    }
+
+    function buildBody(notice) {
+      if (notice.body != null) return notice.body;
+      const e = notice.extra || {};
+      switch (notice.type) {
+        case 'task_arrival': {
+          const dept = e.teacher_dept ? '（' + e.teacher_dept + '）' : '';
+          const typeLabel = e.task_type_label || '';
+          return '@' + e.teacher_name + dept + ' 老师下发了一个《' + e.task_name + '》' + typeLabel + '学习任务，请及时进行学习哦~';
+        }
+        case 'exam_arrival':
+          return '你有一个新的考试任务《' + e.exam_name + '》，请准时参加~';
+        case 'exam_cancel':
+          return '你的考试任务《' + e.exam_name + '》已被取消。';
+        case 'score_publish':
+          return e.exam_or_task_name + ' 成绩已发布，请及时查看。';
+        case 'system':
+          return notice.body || '';
+        default:
+          return notice.body || '';
+      }
+    }
+
+    function buildBodyHtml(notice) {
+      const body = buildBody(notice);
+      if (notice.body == null && notice.type === 'task_arrival' && notice.extra?.teacher_name) {
+        const e = notice.extra;
+        const dept = e.teacher_dept ? '（' + escapeHtml(e.teacher_dept) + '）' : '';
+        const prefix = '@' + escapeHtml(e.teacher_name) + dept;
+        const rest = ' 老师下发了一个《' + escapeHtml(e.task_name) + '》' + escapeHtml(e.task_type_label || '') + '学习任务，请及时进行学习哦~';
+        return '<span class="at-teacher">' + prefix + '</span>' + rest;
+      }
+      return escapeHtml(body);
+    }
+
+    function buildDetailFields(notice) {
+      const e = notice.extra || {};
+      const rows = [];
+
+      if (e.course_name) {
+        rows.push('<div class="detail-field"><span class="detail-field-label">所属课程</span> 《' + escapeHtml(e.course_name) + '》</div>');
+      }
+      if (notice.type === 'task_arrival' && e.deadline) {
+        rows.push('<div class="detail-field"><span class="detail-field-label">截止时间</span> ' + escapeHtml(e.deadline) + '</div>');
+      }
+      if (notice.type === 'exam_arrival' && e.exam_time) {
+        rows.push('<div class="detail-field"><span class="detail-field-label">考试时间</span> ' + escapeHtml(e.exam_time) + '</div>');
+      }
+      if (notice.type === 'exam_arrival' && e.exam_room) {
+        rows.push('<div class="detail-field"><span class="detail-field-label">考场名称</span> ' + escapeHtml(e.exam_room) + '</div>');
+      }
+
+      return rows.length ? '<div class="detail-fields">' + rows.join('') + '</div>' : '';
+    }
+
+    function formatAuthorLine(notice) {
+      if (notice.authorDept) {
+        return notice.author + ' (' + notice.authorDept + ')';
+      }
+      return notice.author || '';
+    }
+
+    function enrichNotice(notice) {
+      const meta = TYPE_META[notice.type] || TYPE_META.system;
+      return Object.assign({}, notice, {
+        tag: meta.tag,
+        tagLabel: meta.tagLabel,
+        detailTitle: meta.detailTitle,
+        action: notice.action !== undefined ? notice.action : meta.action,
+        listTitle: buildListTitle(notice),
+      });
+    }
+
+    function getNotices() {
+      return NOTICES.map(enrichNotice);
+    }
+
+    function renderListItem(notice) {
+      const courseLine = notice.extra && notice.extra.course_name
+        ? '<div class="notice-course">所属课程：' + escapeHtml(notice.extra.course_name) + '</div>'
+        : '';
+
+      return (
+        '<li class="notice-item' + (notice.unread ? '' : ' is-read') + '" data-id="' + escapeHtml(notice.id) + '" tabindex="0">' +
+          '<div class="notice-title">' + escapeHtml(notice.listTitle) + '</div>' +
+          courseLine +
+          '<div class="notice-footer">' +
+            '<span class="notice-tag ' + notice.tag + '">' + escapeHtml(notice.tagLabel) + '</span>' +
+            '<span class="notice-meta">' + escapeHtml(notice.time) + '  ' + escapeHtml(formatAuthorLine(notice)) + '</span>' +
+            (notice.unread ? '<span class="notice-unread" aria-label="未读"></span>' : '') +
+          '</div>' +
+        '</li>'
+      );
+    }
+
+    function renderList() {
+      noticeList.innerHTML = getNotices().map(renderListItem).join('');
+    }
+
+    function renderDetail(notice) {
+      const actionBtn = notice.action
+        ? (notice.href
+          ? '<a class="btn-ghost" href="' + escapeHtml(notice.href) + '">' + escapeHtml(notice.action) + '</a>'
+          : '<button type="button" class="btn-ghost">' + escapeHtml(notice.action) + '</button>')
+        : '';
+      const markBtn = '<button type="button" class="btn btn-default" id="btnMarkRead">标记已读</button>';
+
+      detailContent.innerHTML =
+        '<h3 class="detail-type-title">' + escapeHtml(notice.detailTitle) + '</h3>' +
+        '<div class="detail-body">' + buildBodyHtml(notice) + '</div>' +
+        buildDetailFields(notice) +
+        '<div class="detail-meta-line">' + escapeHtml(notice.time) + ' · ' + escapeHtml(formatAuthorLine(notice)) + '</div>' +
+        '<div class="detail-actions">' + actionBtn + markBtn + '</div>';
+
+      const markReadEl = document.getElementById('btnMarkRead');
+      if (markReadEl) {
+        markReadEl.addEventListener('click', function () {
+          const raw = NOTICES.find(function (n) { return n.id === notice.id; });
+          if (raw) raw.unread = false;
+          renderList();
+          showList();
+        });
+      }
+    }
+
+    function openDrawer() {
+      drawer.classList.add('is-open');
+      overlay.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      showList();
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('is-open', 'is-detail');
+      overlay.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      panelDetail.hidden = true;
+    }
+
+    function showDetail(notice) {
+      renderDetail(notice);
+      drawer.classList.add('is-detail');
+      panelDetail.hidden = false;
+      document.getElementById('panelList').scrollTop = 0;
+      panelDetail.scrollTop = 0;
+    }
+
+    function showList() {
+      drawer.classList.remove('is-detail');
+      panelDetail.hidden = true;
+    }
+
+    document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('btnBack').addEventListener('click', showList);
+    overlay.addEventListener('click', closeDrawer);
+
+    function openNotice(item) {
+      if (!item) return;
+      const notice = getNotices().find(n => String(n.id) === item.dataset.id);
+      if (notice) showDetail(notice);
+    }
+
+    noticeList.addEventListener('click', function (e) {
+      openNotice(e.target.closest('.notice-item'));
+    });
+    noticeList.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      openNotice(e.target.closest('.notice-item'));
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (drawer.classList.contains('is-detail')) showList();
+        else if (drawer.classList.contains('is-open')) closeDrawer();
+      }
+    });
+
+    renderList();
+    openDrawer();
+    const noticeId = new URLSearchParams(location.search).get('notice');
+    const selected = getNotices().find(notice => String(notice.id) === noticeId);
+    if (selected) showDetail(selected);
+  </script>
+</body>
+</html>

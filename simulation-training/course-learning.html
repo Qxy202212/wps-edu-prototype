@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课程学习 - 人工智能通识 · WPS 教学平台</title>
+  <style>
+    :root {
+      --primary: #4F6EF7;
+      --primary-light: #EEF1FE;
+      --primary-hover: #3D5CE5;
+      --accent: #FF8A4C;
+      --accent-light: #FFF4ED;
+      --success: #34C759;
+      --success-light: #E8F9ED;
+      --warning: #FF9F0A;
+      --warning-light: #FFF8E6;
+      --text-1: #1D2129;
+      --text-2: #4E5969;
+      --text-3: #86909C;
+      --border: #E5E6EB;
+      --bg: #F2F3F5;
+      --card: #FFFFFF;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 4px rgba(29, 33, 41, 0.04);
+      --shadow-md: 0 4px 16px rgba(29, 33, 41, 0.06);
+      --shadow-hover: 0 8px 24px rgba(79, 110, 247, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: var(--text-1);
+      background: var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { color: var(--primary-hover); }
+
+    .layout { display: flex; min-height: calc(100vh - 48px); }
+
+    .course-topbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 16px 0 8px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .course-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: min(420px, 46vw);
+      height: 32px;
+      padding: 0 8px 0 6px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-1);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .course-back:hover { background: #f2f3f5; }
+    .course-back svg { flex-shrink: 0; color: #4e5969; }
+    .course-back span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .course-top-ext {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      color: #86909c;
+      flex-shrink: 0;
+    }
+    .course-topbar .header-actions { margin-left: auto; }
+
+    /* ========== 课程侧栏 ========== */
+    .course-sidebar {
+      width: 220px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding: 16px 12px;
+    }
+
+    .course-cover {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .course-cover-bg {
+      height: 110px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.65) 0 2px, transparent 3px),
+        linear-gradient(135deg, #ffe8f5 0%, #bfe6ff 48%, #dffbf6 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .course-cover-bg::before {
+      content: '';
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff7ab6, #7a7cff 52%, #16d4c4);
+      box-shadow: 0 10px 24px rgba(68, 101, 255, 0.22);
+      transform: rotate(45deg);
+      opacity: 0.92;
+    }
+
+    .course-cover-main-title {
+      position: relative;
+      z-index: 1;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      color: #e85d8f;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      padding: 0 8px;
+    }
+
+    .course-cover-intro-btn {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 10px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(29, 33, 41, 0.42);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 11px;
+      line-height: 1.4;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+
+    .course-cover-intro-btn:hover {
+      background: rgba(29, 33, 41, 0.58);
+    }
+
+    /* 已归档：降饱和 + 蒙层 + 角标 */
+    .course-cover.is-archived .course-cover-bg {
+      filter: grayscale(0.72) saturate(0.45) brightness(0.88);
+    }
+
+    .course-cover.is-archived::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(29, 33, 41, 0.08) 0%, rgba(29, 33, 41, 0.24) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .course-cover-archived-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      padding: 4px 10px 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.04em;
+      background: rgba(78, 89, 105, 0.9);
+      border-radius: 0 var(--radius-md) 0 10px;
+      box-shadow: 0 2px 8px rgba(29, 33, 41, 0.16);
+    }
+
+    .course-nav { flex: 1; }
+
+    .course-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #1f2329;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .course-nav-item:hover { background: #f5f6f8; }
+
+    a.course-nav-item { color: #1f2329; }
+    a.course-nav-item:hover { color: #1f2329; background: #f5f6f8; }
+
+    .course-nav-item.active,
+    a.course-nav-item.active,
+    a.course-nav-item.active:hover {
+      background: #e8f1ff;
+      color: #3370ff;
+      font-weight: 600;
+    }
+
+    .course-nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ========== 主内容区 ========== */
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .content-area {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 24px 28px 40px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-header-outline {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-2);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-header-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-header-primary {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(79, 110, 247, 0.28);
+    }
+
+    .btn-header-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(79, 110, 247, 0.35);
+    }
+
+    :is(#btnUploadResource, #editCatalogToggle)[hidden] { display: none; }
+    body.is-edit-mode .content-area { padding: 0 16px 24px; }
+    body.is-edit-mode .course-sidebar { width: clamp(140px, 14vw, 220px); padding: 10px 8px; }
+    body.is-edit-mode .course-cover { margin-bottom: 12px; }
+    body.is-edit-mode .course-cover-bg { height: clamp(62px, 6.35vw, 110px); }
+    body.is-edit-mode .course-nav-item { padding: 7px 10px; font-size: 13px; }
+    body.is-edit-mode .page-header {
+      align-items: center;
+      gap: 8px;
+      margin: 0 -16px 12px;
+      padding: 9px 16px;
+      background: var(--card);
+      border-bottom: 1px solid #eeeff1;
+    }
+    body.is-edit-mode .page-title { font-size: 16px; }
+    body.is-edit-mode .header-actions { gap: 8px; }
+    body.is-edit-mode .header-actions .btn-header { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; box-shadow: none; }
+    body.is-edit-mode #btnEdit { background: #2365dc; }
+    body.is-edit-mode :is(.class-select, .info-panel, #btnBatchPublish) { display: none; }
+    body.is-edit-mode:not(.show-edit-catalog) .course-catalog { display: none; }
+
+    .resource-upload-dialog {
+      --upload-ink: #17181b;
+      --upload-muted: #666b73;
+      --upload-line: #eff0f2;
+      --upload-blue: #2365dc;
+      --upload-inset: clamp(14px, 1.6vw, 26px);
+      width: min(660px, max(352px, 34.375vw), calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: clamp(10px, 1vw, 16px);
+      background: #fff;
+      color: var(--upload-ink);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .14);
+    }
+    .resource-upload-dialog::backdrop { background: rgba(0, 0, 0, .42); }
+    .resource-upload-dialog [hidden] { display: none !important; }
+    .resource-upload-head, .simulation-picker-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: clamp(10px, 1.15vw, 20px) var(--upload-inset) 8px;
+    }
+    .resource-upload-head h2 { font-size: 15px; font-weight: 650; }
+    .resource-upload-head h2:focus { outline: none; }
+    .resource-upload-close {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #41444a;
+      cursor: pointer;
+    }
+    .resource-upload-close svg { width: 16px; height: 16px; }
+    .resource-upload-close:hover { background: #f3f4f6; }
+    .resource-upload-panel { padding: 6px var(--upload-inset) var(--upload-inset); }
+    .resource-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, .7vw, 12px); }
+    .resource-type-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      min-height: clamp(72px, 6vw, 104px);
+      padding: 10px clamp(10px, 1.1vw, 20px);
+      border: 1px solid var(--upload-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--upload-ink);
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+    }
+    .resource-type-tile strong { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+    .resource-type-tile svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .resource-type-tile small { color: var(--upload-muted); font-size: 12px; line-height: 1.4; }
+    .resource-type-tile-batch { align-items: center; gap: 8px; }
+    .resource-type-tile-batch > svg { width: 19px; height: 19px; }
+    .resource-type-tile-simulation { cursor: pointer; }
+    .resource-type-tile-simulation:hover { border-color: #9cbbf6; background: #f8faff; }
+    .resource-upload-dialog :is(button, input, select):focus-visible { outline: 2px solid var(--upload-blue); outline-offset: 2px; }
+    .simulation-picker-fields { display: grid; gap: 10px; }
+    .simulation-picker-fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+    .simulation-picker-fields :is(input, select) { width: 100%; padding: 8px 10px; border: 1px solid #e3e5e9; border-radius: 6px; background: #fff; color: var(--upload-ink); font: inherit; }
+    .simulation-picker-list { display: grid; max-height: min(334px, 40vh); margin-top: 14px; border: 1px solid var(--upload-line); border-radius: 8px; overflow: auto; }
+    .simulation-picker-case { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; cursor: pointer; }
+    .simulation-picker-case + .simulation-picker-case { border-top: 1px solid var(--upload-line); }
+    .simulation-picker-case input { flex-shrink: 0; margin-top: 4px; accent-color: var(--upload-blue); }
+    .simulation-picker-case-copy { flex: 1; min-width: 0; }
+    .simulation-picker-case strong, .simulation-picker-case small { display: block; }
+    .simulation-picker-case small, .simulation-picker-hint { color: var(--upload-muted); font-size: 12px; }
+    .simulation-picker-list > .simulation-picker-hint { padding: 10px 12px; }
+    .simulation-picker-preview {
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--upload-blue);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .simulation-picker-preview:hover { text-decoration: underline; }
+    .simulation-picker-case:has(:checked:not(:disabled)) { background: #f0f5ff; }
+    .simulation-picker-case:has(:disabled) { cursor: default; }
+    .simulation-picker-footer { padding-block: 12px 16px; border-top: 1px solid var(--upload-line); }
+    .simulation-picker-footer button { flex-shrink: 0; }
+    .simulation-picker-footer .btn-header-primary { background: var(--upload-blue); box-shadow: none; }
+    .simulation-picker-footer button:disabled { opacity: .55; cursor: not-allowed; }
+    @media (541px <= width <= 1200px) {
+      .resource-type-tile { gap: 4px; min-height: 64px; padding-block: 7px; font-size: 12px; }
+      .resource-type-tile small { font-size: 11px; }
+      .resource-type-tile svg { width: 14px; height: 14px; }
+      .resource-type-tile-batch > svg { width: 17px; height: 17px; }
+    }
+    @media (max-width: 540px) {
+      .resource-upload-head, .resource-upload-panel, .simulation-picker-footer { padding-inline: 16px; }
+      .resource-type-grid { gap: 8px; }
+      .resource-type-tile { min-height: 74px; padding: 10px; }
+    }
+    @media (max-width: 375px) {
+      .resource-type-grid { grid-template-columns: 1fr; }
+    }
+
+    .page-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(29, 33, 41, 0.88);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+    }
+
+    .page-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-1);
+      letter-spacing: -0.02em;
+    }
+
+    .class-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .class-select:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .class-select svg { width: 14px; height: 14px; opacity: 0.5; }
+
+    /* ========== 工具栏：搜索 + 层级 ========== */
+    .content-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-search {
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .toolbar-search:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 110, 247, 0.12);
+    }
+
+    .toolbar-search svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    .toolbar-search input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      min-width: 0;
+      background: transparent;
+    }
+
+    .toolbar-search-clear {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: none;
+      background: #F2F3F5;
+      border-radius: 50%;
+      color: var(--text-3);
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .toolbar-search-clear.show { display: block; }
+
+    .toolbar-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-2);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-level label {
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .toolbar-level select {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-1);
+      background: transparent;
+      cursor: pointer;
+      min-width: 100px;
+    }
+
+    .search-result-hint {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-bottom: 12px;
+    }
+
+    .search-result-hint strong { color: var(--primary); }
+
+    /* ========== 目录 + 章节树布局 ========== */
+    .learning-layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .course-catalog {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      position: sticky;
+      top: 24px;
+    }
+
+    .catalog-header {
+      padding: 14px 16px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-1);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FAFBFC, #fff);
+    }
+
+    .catalog-nav {
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+      padding: 8px 0 12px;
+    }
+
+    .catalog-item {
+      display: block;
+      width: 100%;
+      padding: 7px 16px;
+      border: none;
+      background: none;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .catalog-item:hover { background: #F7F8FA; color: var(--primary); }
+
+    .catalog-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .catalog-item[data-depth="1"] { padding-left: 16px; font-weight: 500; color: var(--text-1); }
+    .catalog-item[data-depth="2"] { padding-left: 28px; font-size: 12px; }
+    .catalog-item[data-depth="3"] { padding-left: 40px; font-size: 12px; color: var(--text-3); }
+    .catalog-item[data-depth="4"] { padding-left: 52px; font-size: 12px; color: var(--text-3); }
+
+    .learning-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chapter-tree {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .module-block { border-bottom: 1px solid var(--border); }
+    .module-block:last-child { border-bottom: none; }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #FAFBFC 0%, #fff 100%);
+      transition: background 0.2s;
+      user-select: none;
+    }
+
+    .module-header:hover { background: #F7F8FA; }
+
+    .module-toggle {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .module-block.collapsed .module-toggle { transform: rotate(-90deg); }
+
+    .module-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-1);
+      flex: 1;
+    }
+
+    .module-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      background: #F2F3F5;
+      padding: 2px 10px;
+      border-radius: 10px;
+    }
+
+    .module-body { padding: 0 12px 12px 44px; }
+    .module-block.collapsed .module-body { display: none; }
+
+    .unit-block { margin-bottom: 4px; }
+
+    .unit-header,
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .unit-header:hover,
+    .section-header:hover { background: #F7F8FA; }
+
+    .unit-toggle,
+    .section-toggle {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: #F2F3F5;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .unit-block.collapsed .unit-toggle,
+    .section-block.collapsed .section-toggle { transform: rotate(-90deg); }
+
+    .unit-title,
+    .section-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-1);
+    }
+
+    .unit-body { padding: 0 8px 8px 28px; }
+    .unit-block.collapsed .unit-body { display: none; }
+
+    .section-block { margin-bottom: 4px; }
+
+    .section-body { padding: 0 0 8px 28px; }
+    .section-block.collapsed .section-body { display: none; }
+
+    .node-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .node-status.draft {
+      background: var(--warning-light);
+      color: #D48806;
+    }
+
+    .resource-item.is-highlight {
+      background: #FFFBE6;
+      border-color: #FFE58F;
+    }
+
+    .resource-item.is-hidden { display: none; }
+
+    .tree-node.is-hidden { display: none; }
+
+    .resource-name mark {
+      background: transparent;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .chapter-group { margin-bottom: 8px; }
+
+    .chapter-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-3);
+      padding: 10px 8px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chapter-label::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.5;
+    }
+
+    .resource-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .resource-item:hover {
+      background: #F7F8FA;
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-icon.doc { background: linear-gradient(135deg, #E8F0FF, #D6E4FF); color: #4F6EF7; }
+    .file-icon.ppt { background: linear-gradient(135deg, #FFF4ED, #FFE4D4); color: #FF8A4C; }
+    .file-icon.video { background: linear-gradient(135deg, #E8F9ED, #D4F5DC); color: #34C759; }
+    .file-icon.quiz { background: linear-gradient(135deg, #F3EEFF, #E8DEFF); color: #8B5CF6; }
+
+    .file-icon svg { width: 20px; height: 20px; }
+
+    .resource-info { flex: 1; min-width: 0; }
+
+    .resource-name {
+      font-size: 14px;
+      color: var(--text-1);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .resource-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .status-tag.published {
+      background: var(--success-light);
+      color: #1A9B3F;
+    }
+
+    .status-tag.draft {
+      background: var(--warning-light);
+      color: #D48806;
+    }
+
+    .resource-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .resource-item:hover .resource-actions { opacity: 1; }
+
+    .simulation-resource {
+      text-decoration: none;
+    }
+    .simulation-resource:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: var(--text-3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .action-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* ========== 右侧信息栏 ========== */
+    .info-panel {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      padding: 24px 20px;
+      overflow-y: auto;
+    }
+
+    .panel-section { margin-bottom: 28px; }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-bottom: 16px;
+    }
+
+    .publish-card {
+      background: linear-gradient(145deg, #FAFBFF 0%, #F5F7FF 100%);
+      border: 1px solid #E8ECFF;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .publish-ring {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
+    }
+
+    .publish-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+    .publish-ring-bg { fill: none; stroke: #E8ECFF; stroke-width: 8; }
+    .publish-ring-fill {
+      fill: none;
+      stroke: url(#ringGradient);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 213.6;
+      stroke-dashoffset: 197.1;
+      transition: stroke-dashoffset 0.6s ease;
+    }
+
+    .publish-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .publish-ring-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .publish-ring-label {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .publish-stats {
+      display: flex;
+      gap: 12px;
+    }
+
+    .stat-box {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .stat-box.published { background: var(--success-light); }
+    .stat-box.draft { background: var(--warning-light); }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stat-box.published .stat-num { color: #1A9B3F; }
+    .stat-box.draft .stat-num { color: #D48806; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .quick-links { display: flex; flex-direction: column; gap: 4px; }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-2);
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .quick-link:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .quick-link svg { width: 16px; height: 16px; opacity: 0.4; }
+    .quick-link:hover svg { opacity: 0.8; }
+
+    .tip-card {
+      background: linear-gradient(135deg, #FFF8E6 0%, #FFF4ED 100%);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .tip-card strong { color: #D48806; }
+
+    @media (max-width: 1100px) {
+      .info-panel { display: none; }
+      .course-catalog { width: 180px; }
+    }
+
+    @media (max-width: 900px) {
+      .learning-layout { flex-direction: column; }
+      .course-catalog {
+        width: 100%;
+        position: static;
+      }
+      .catalog-nav { max-height: 200px; }
+    }
+
+    @media (max-width: 768px) {
+      .course-sidebar, body.is-edit-mode .course-sidebar { width: 64px; padding: 12px 8px; }
+      .course-cover-main-title, .course-cover-intro-btn, .course-cover-archived-badge, .course-nav-item span { display: none; }
+      .course-cover-bg, body.is-edit-mode .course-cover-bg { height: 48px; }
+      .content-area { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-topbar">
+    <button type="button" class="course-back" id="btnCourseBack" title="返回我的课程">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      <span id="courseTopName">人工智能通识</span>
+    </button>
+    <span class="course-top-ext" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5H3.5V12.5H12.5V10"/><path d="M8.5 3.5H12.5V7.5"/><path d="M12.2 3.8 7.5 8.5"/></svg>
+    </span>
+    <div class="header-actions">
+      <button type="button" class="btn-header btn-header-outline" id="btnUploadResource" hidden>上传资源</button>
+      <button type="button" class="btn-header btn-header-outline" id="btnBatchPublish">批量发布</button>
+      <button type="button" class="btn-header btn-header-primary" id="btnEdit">编辑</button>
+    </div>
+  </header>
+  <div class="layout">
+    <!-- 课程侧栏 -->
+    <aside class="course-sidebar">
+      <div class="course-cover is-archived" id="courseCover">
+        <div class="course-cover-bg">
+          <div class="course-cover-main-title">人工智能通识</div>
+          <button type="button" class="course-cover-intro-btn">课程介绍 &gt;</button>
+        </div>
+        <span class="course-cover-archived-badge">已归档</span>
+      </div>
+      <nav class="course-nav">
+        <div class="course-nav-item active">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.2c1.8-.9 3.6-.4 6 .9 2.4-1.3 4.2-1.8 6-.9v9.2c-1.8-.9-3.6-.4-6 .9-2.4-1.3-4.2-1.8-6-.9z"/><path d="M10 6.1v9.2"/></svg>
+          <span>课程学习</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.2" width="10" height="13.6" rx="1.6"/><path d="M8 3.2h4V5H8zM7.4 10.2 9 11.8l3.4-3.6"/></svg>
+          <span>实训测验</span>
+        </div>
+        <a class="course-nav-item" id="navSimulation" href="simulation-case-list.html">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3 6.2 3.3v6.4L10 16l-6.2-3.3V6.3z"/><path d="M10 9.3 16.2 6.3M10 9.3 3.8 6.3M10 9.3V16"/></svg>
+          <span>仿真案例</span>
+        </a>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.6"/><path d="M7 8h6M7 11.5h4"/></svg>
+          <span>在线考试</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10S5.4 5.5 10 5.5 17.5 10 17.5 10 14.6 14.5 10 14.5 2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2"/></svg>
+          <span>监考管理</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V10M10 16V4.5M16 16V8"/></svg>
+          <span>学习统计</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2h5.2L15 7v9.8H6z"/><path d="M11 3.4V7h3.6M8 10.5h4M8 13.2h3"/></svg>
+          <span>成绩管理</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7" r="2"/><circle cx="13.2" cy="8" r="1.5"/><path d="M3.6 15.2c.4-2.2 1.9-3.3 3.6-3.3s3.2 1.1 3.6 3.3M11.2 15c.3-1.4 1.2-2.2 2.3-2.2 1 0 1.8.6 2.1 1.7"/></svg>
+          <span>课程班级</span>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="main-wrap">
+      <!-- 主内容 -->
+      <main class="content-area">
+        <header class="page-header">
+          <div class="page-header-left">
+            <h1 class="page-title">课程学习</h1>
+            <button type="button" class="class-select">
+              当前班级：新开班级
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l4 4 4-4"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-toolbar">
+          <button type="button" class="btn-header btn-header-outline" id="editCatalogToggle" aria-controls="courseCatalogArea" aria-expanded="false" hidden>课程目录</button>
+          <div class="toolbar-search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+            <input type="text" id="resourceSearch" placeholder="搜索资源名称" autocomplete="off">
+            <button type="button" class="toolbar-search-clear" id="searchClear" aria-label="清空">×</button>
+          </div>
+          <div class="toolbar-level">
+            <label for="expandLevel">默认展示层级</label>
+            <select id="expandLevel" aria-label="默认展示层级">
+              <option value="1">1 级 · 根节点</option>
+              <option value="2">2 级 · 模块</option>
+              <option value="3">3 级 · 单元</option>
+              <option value="4">4 级 · 节</option>
+              <option value="5" selected>全部展开</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="learning-layout">
+          <aside class="course-catalog" id="courseCatalogArea">
+            <div class="catalog-header">课程目录</div>
+            <nav class="catalog-nav" id="catalogNav" aria-label="课程目录"></nav>
+          </aside>
+
+          <div class="learning-main">
+            <p class="search-result-hint" id="searchHint" hidden></p>
+            <div class="chapter-tree" id="chapterTree"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 右侧信息栏 -->
+      <aside class="info-panel">
+        <section class="panel-section">
+          <h2 class="panel-title">课程发布情况</h2>
+          <div class="publish-card">
+            <div class="publish-ring">
+              <svg viewBox="0 0 80 80">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#4F6EF7"/>
+                    <stop offset="100%" stop-color="#8B9CF7"/>
+                  </linearGradient>
+                </defs>
+                <circle class="publish-ring-bg" cx="40" cy="40" r="34"/>
+                <circle class="publish-ring-fill" cx="40" cy="40" r="34"/>
+              </svg>
+              <div class="publish-ring-text">
+                <span class="publish-ring-num">7%</span>
+                <span class="publish-ring-label">发布率</span>
+              </div>
+            </div>
+            <div class="publish-stats">
+              <div class="stat-box published">
+                <div class="stat-num">1</div>
+                <div class="stat-label">已发布</div>
+              </div>
+              <div class="stat-box draft">
+                <div class="stat-num" id="draftCountNum">13</div>
+                <div class="stat-label">未发布</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="panel-title">快捷操作</h2>
+          <div class="quick-links">
+            <a class="quick-link" href="#">
+              <span>计划排期</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+            </a>
+            <a class="quick-link" href="#">
+              <span>课程管理</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="tip-card">
+            <strong>💡 发布提示</strong><br>
+            还有 <span id="draftTipNum">13</span> 个资源未发布，发布后学生即可在班级中查看学习。
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="page-toast" id="pageToast" role="status"></div>
+  <dialog class="resource-upload-dialog" id="resourceUploadDialog" aria-labelledby="resourceUploadTitle">
+    <header class="resource-upload-head">
+      <h2 id="resourceUploadTitle" tabindex="-1">上传资源</h2>
+      <button type="button" class="resource-upload-close" id="closeResourceUpload" aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>
+      </button>
+    </header>
+    <div class="resource-upload-panel" id="resourceUploadTypes">
+      <div class="resource-type-grid">
+        <button type="button" class="resource-type-tile resource-type-tile-batch" disabled>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          <strong>批量上传</strong>
+        </button>
+        <button type="button" class="resource-type-tile" disabled>
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.6"/><path d="m8 7 5 3-5 3z"/></svg>视频</strong>
+          <small>知识讲解、操作演示与案例解析。</small>
+        </button>
+        <button type="button" class="resource-type-tile" disabled>
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5zM12 2.5V6h3M8 9h4m-4 3h4"/></svg>教案</strong>
+          <small>教学目标、重点难点和课堂活动安排。</small>
+        </button>
+        <button type="button" class="resource-type-tile" disabled>
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="11" rx="1.4"/><path d="M10 14.5v3m-3 0h6M6.5 7h7m-7 3h4.5"/></svg>课件</strong>
+          <small>授课使用的图文、公式和演示文稿。</small>
+        </button>
+        <button type="button" class="resource-type-tile" disabled>
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5h4l1.5 2H16v8.5H4.5zM3 13V3h8l1.5 2"/></svg>资料</strong>
+          <small>讲义、拓展文献及其他参考资料。</small>
+        </button>
+        <button type="button" class="resource-type-tile" disabled>
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4H4.5v13h11V4H13M7 3h6v3H7zm0 8 2 2 4-4"/></svg>测验</strong>
+          <small>随堂练习与实训测验，检查学习效果。</small>
+        </button>
+        <button type="button" class="resource-type-tile resource-type-tile-simulation" id="pickSimulationCases">
+          <strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2.5 7 4v7l-7 4-7-4v-7zm-7 4 7 4 7-4m-7 4v7"/></svg>仿真案例</strong>
+          <small>选择可实操的业务案例，加入课程。</small>
+        </button>
+      </div>
+    </div>
+    <div id="simulationResourcePicker" hidden>
+      <div class="resource-upload-panel">
+        <div class="simulation-picker-fields">
+          <label>添加到章节<select id="simulationTargetSection"></select></label>
+          <label>搜索案例<input type="search" id="simulationPickerSearch" placeholder="案例名称或仿真系统"></label>
+        </div>
+        <div class="simulation-picker-list" id="simulationPickerList" role="group" aria-label="可选仿真案例"></div>
+      </div>
+      <footer class="simulation-picker-footer">
+        <button type="button" class="btn-header btn-header-outline" id="backToResourceTypes">返回</button>
+        <span class="simulation-picker-hint" id="simulationPickerCount" role="status"></span>
+        <button type="button" class="btn-header btn-header-primary" id="addSimulationResources" disabled>添加到课程</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="simulation-case-library.js"></script>
+  <script src="student-simulation-cases.js"></script>
+  <script src="teacher-course-catalog.js"></script>
+  <script>
+    var ICONS = {
+      doc: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 2h5.2L16 6.8V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm5 1.5V7h4.5L11 3.5z"/></svg>',
+      ppt: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h8l4 4v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2zm7 1v4h4M7 11h6M7 14h4"/></svg>',
+      video: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 5a2 2 0 012-2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 2l4-2v10l-4-2V7z"/></svg>',
+      quiz: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zm2 5h8v1.5H6V8zm0 3h5v1.5H6V11z"/></svg>'
+    };
+
+    var simulationContext = new URLSearchParams(location.search);
+    if (!simulationContext.get('course')) simulationContext.set('course', document.getElementById('courseTopName').textContent);
+    var simulationPreview = window.WPSStudentSimulation.teacherPreview(simulationContext, 'course');
+    var courseCatalog = window.WPSTeacherCourseCatalog.create(simulationPreview.detailHref);
+    var COURSE_TREE = courseCatalog.root;
+    var expandLevel = Number(document.getElementById('expandLevel').value);
+    var searchKeyword = '';
+    var activeCatalogId = 'root';
+    var manualCollapsed = {};
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightName(name, kw) {
+      var safe = escapeHtml(name);
+      var k = (kw || '').trim();
+      if (!k) return safe;
+      var lower = name.toLowerCase();
+      var kl = k.toLowerCase();
+      var idx = lower.indexOf(kl);
+      if (idx === -1) return safe;
+      return escapeHtml(name.slice(0, idx)) + '<mark>' + escapeHtml(name.slice(idx, idx + k.length)) + '</mark>' + escapeHtml(name.slice(idx + k.length));
+    }
+
+    function countResources(node) {
+      var n = 0;
+      if (node.resources) n += node.resources.length;
+      if (node.children) node.children.forEach(function (c) { n += countResources(c); });
+      return n;
+    }
+
+    function flattenNodes(node, list) {
+      list.push(node);
+      if (node.children) node.children.forEach(function (c) { flattenNodes(c, list); });
+    }
+
+    function getAllNodes() {
+      var list = [];
+      flattenNodes(COURSE_TREE, list);
+      return list;
+    }
+
+    function findNodeById(id, node) {
+      node = node || COURSE_TREE;
+      if (node.id === id) return node;
+      if (!node.children) return null;
+      for (var i = 0; i < node.children.length; i++) {
+        var found = findNodeById(id, node.children[i]);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function shouldCollapse(node) {
+      if (manualCollapsed[node.id] === false) return false;
+      if (manualCollapsed[node.id] === true) return true;
+      if (expandLevel >= 5) return false;
+      return node.depth >= expandLevel;
+    }
+
+    function resourceMatches(item, kw) {
+      if (!kw) return true;
+      return item.name.toLowerCase().indexOf(kw.toLowerCase()) !== -1;
+    }
+
+    function sectionHasMatch(section, kw) {
+      if (!kw) return true;
+      return (section.resources || []).some(function (r) { return resourceMatches(r, kw); });
+    }
+
+    function subtreeHasMatch(node, kw) {
+      if (!kw) return true;
+      if (node.resources && node.resources.some(function (r) { return resourceMatches(r, kw); })) return true;
+      if (!node.children) return false;
+      return node.children.some(function (c) { return subtreeHasMatch(c, kw); });
+    }
+
+    function renderResource(item, kw) {
+      var hidden = kw && !resourceMatches(item, kw);
+      var isSimulation = item.simulationCase === true;
+      var iconType = isSimulation ? 'quiz' : item.type;
+      var statusHtml = item.status === 'published'
+        ? '<span class="status-tag published">已发布</span>'
+        : '<span class="status-tag draft">未发布</span>';
+      var metadata = [item.format, item.size].filter(Boolean).join(' · ');
+      var isLink = isSimulation && !isEditMode;
+      var tag = isLink ? 'a' : 'div';
+      return (
+        '<' + tag + ' class="resource-item' + (isLink ? ' simulation-resource' : '') +
+          (hidden ? ' is-hidden' : '') + (kw && resourceMatches(item, kw) ? ' is-highlight' : '') +
+          '" data-resource-id="' + item.id + '"' + (isLink ? ' href="' + escapeHtml(item.caseUrl) + '"' : '') + '>' +
+          '<div class="file-icon ' + iconType + '">' + ICONS[iconType] + '</div>' +
+          '<div class="resource-info">' +
+            '<div class="resource-name">' + highlightName(item.name, kw) + '</div>' +
+            '<div class="resource-meta"><span>' + escapeHtml(metadata) + '</span>' + statusHtml + '</div>' +
+          '</div>' +
+          (isSimulation ? '' : '<div class="resource-actions">' +
+            '<button type="button" class="action-btn" title="编辑"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2l3 3-8 8H3v-3l8-8z"/></svg></button>' +
+          '</div>') +
+        '</' + tag + '>'
+      );
+    }
+
+    function renderSection(section, kw) {
+      if (kw && !sectionHasMatch(section, kw)) {
+        return '<div class="section-block tree-node is-hidden" data-node-id="' + section.id + '"></div>';
+      }
+      var collapsed = shouldCollapse(section);
+      if (kw && sectionHasMatch(section, kw)) collapsed = false;
+      var resources = (section.resources || []).map(function (r) { return renderResource(r, kw); }).join('');
+      return (
+        '<div class="section-block tree-node' + (collapsed ? ' collapsed' : '') + '" data-node-id="' + section.id + '" data-depth="' + section.depth + '">' +
+          '<div class="section-header">' +
+            '<div class="section-toggle"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg></div>' +
+            '<div class="section-title">' + escapeHtml(section.title) + '</div>' +
+            '<span class="node-status draft">未发布</span>' +
+          '</div>' +
+          '<div class="section-body"><div class="resource-list">' + resources + '</div></div>' +
+        '</div>'
+      );
+    }
+
+    function renderUnit(unit, kw) {
+      if (kw && !subtreeHasMatch(unit, kw)) {
+        return '<div class="unit-block tree-node is-hidden" data-node-id="' + unit.id + '"></div>';
+      }
+      var collapsed = shouldCollapse(unit);
+      if (kw && subtreeHasMatch(unit, kw)) collapsed = false;
+      var sections = (unit.children || []).map(function (s) { return renderSection(s, kw); }).join('');
+      return (
+        '<div class="unit-block tree-node' + (collapsed ? ' collapsed' : '') + '" data-node-id="' + unit.id + '" data-depth="' + unit.depth + '">' +
+          '<div class="unit-header">' +
+            '<div class="unit-toggle"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg></div>' +
+            '<div class="unit-title">' + escapeHtml(unit.title) + '</div>' +
+          '</div>' +
+          '<div class="unit-body">' + sections + '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderModule(mod, kw) {
+      if (kw && !subtreeHasMatch(mod, kw)) {
+        return '<div class="module-block tree-node is-hidden" data-node-id="' + mod.id + '"></div>';
+      }
+      var collapsed = shouldCollapse(mod);
+      if (kw && subtreeHasMatch(mod, kw)) collapsed = false;
+      var units = (mod.children || []).map(function (u) { return renderUnit(u, kw); }).join('');
+      var count = countResources(mod);
+      return (
+        '<div class="module-block tree-node' + (collapsed ? ' collapsed' : '') + '" data-node-id="' + mod.id + '" data-depth="' + mod.depth + '">' +
+          '<div class="module-header">' +
+            '<div class="module-toggle"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg></div>' +
+            '<div class="module-title">' + escapeHtml(mod.title) + '</div>' +
+            '<span class="module-meta">' + count + ' 项</span>' +
+          '</div>' +
+          '<div class="module-body">' + units + '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderTree() {
+      var kw = searchKeyword.trim();
+      var rootCollapsed = shouldCollapse(COURSE_TREE);
+      if (kw) rootCollapsed = false;
+
+      var modules = (COURSE_TREE.children || []).map(function (m) { return renderModule(m, kw); }).join('');
+      var html =
+        '<div class="module-block tree-node' + (rootCollapsed ? ' collapsed' : '') + '" data-node-id="root" data-depth="1">' +
+          '<div class="module-header">' +
+            '<div class="module-toggle"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg></div>' +
+            '<div class="module-title">' + escapeHtml(COURSE_TREE.title) + '</div>' +
+            '<span class="module-meta">0B</span>' +
+            '<span class="node-status draft">未发布</span>' +
+          '</div>' +
+          '<div class="module-body">' + modules + '</div>' +
+        '</div>';
+
+      document.getElementById('chapterTree').innerHTML = html;
+
+      var hint = document.getElementById('searchHint');
+      if (kw) {
+        var matchCount = document.querySelectorAll('.resource-item:not(.is-hidden)').length;
+        hint.hidden = false;
+        hint.innerHTML = matchCount
+          ? '搜索「<strong>' + escapeHtml(kw) + '</strong>」找到 <strong>' + matchCount + '</strong> 个资源，已自动展开匹配路径'
+          : '未找到与「<strong>' + escapeHtml(kw) + '</strong>」匹配的资源';
+      } else {
+        hint.hidden = true;
+      }
+    }
+
+    function renderCatalog() {
+      var html = getAllNodes().map(function (node) {
+        var depth = node.depth;
+        var active = node.id === activeCatalogId ? ' active' : '';
+        return '<button type="button" class="catalog-item' + active + '" data-depth="' + depth + '" data-catalog-id="' + node.id + '" title="' + escapeHtml(node.title) + '">' + escapeHtml(node.title) + '</button>';
+      }).join('');
+      document.getElementById('catalogNav').innerHTML = html;
+    }
+
+    function expandToNode(id) {
+      var node = findNodeById(id);
+      if (!node) return;
+      manualCollapsed['root'] = false;
+      manualCollapsed[id] = false;
+      var cur = node;
+      while (cur) {
+        manualCollapsed[cur.id] = false;
+        cur = findParent(cur.id);
+      }
+    }
+
+    function findParent(id, node, parent) {
+      node = node || COURSE_TREE;
+      if (node.id === id) return parent || null;
+      if (!node.children) return null;
+      for (var i = 0; i < node.children.length; i++) {
+        var found = findParent(id, node.children[i], node);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function scrollToNode(id) {
+      var el = document.querySelector('[data-node-id="' + id + '"]');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'background 0.3s';
+        el.style.background = '#FFFBE6';
+        setTimeout(function () { el.style.background = ''; }, 1200);
+      }
+    }
+
+    function renderAll() {
+      renderCatalog();
+      renderTree();
+    }
+
+    document.getElementById('chapterTree').addEventListener('click', function (e) {
+      var header = e.target.closest('.module-header, .unit-header, .section-header');
+      if (!header) return;
+      var block = header.closest('[data-node-id]');
+      if (!block) return;
+      var id = block.dataset.nodeId;
+      var willCollapse = !block.classList.contains('collapsed');
+      manualCollapsed[id] = willCollapse;
+      block.classList.toggle('collapsed');
+    });
+
+    document.getElementById('catalogNav').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-catalog-id]');
+      if (!btn) return;
+      activeCatalogId = btn.dataset.catalogId;
+      expandToNode(activeCatalogId);
+      renderAll();
+      scrollToNode(activeCatalogId);
+    });
+
+    document.getElementById('expandLevel').addEventListener('change', function (e) {
+      expandLevel = Number(e.target.value);
+      manualCollapsed = {};
+      renderTree();
+    });
+
+    document.getElementById('resourceSearch').addEventListener('input', function (e) {
+      searchKeyword = e.target.value;
+      document.getElementById('searchClear').classList.toggle('show', !!searchKeyword.trim());
+      if (searchKeyword.trim()) manualCollapsed = {};
+      renderTree();
+    });
+
+    document.getElementById('searchClear').addEventListener('click', function () {
+      document.getElementById('resourceSearch').value = '';
+      searchKeyword = '';
+      document.getElementById('searchClear').classList.remove('show');
+      renderTree();
+    });
+
+    var isEditMode = false;
+
+    function showPageToast(msg) {
+      var t = document.getElementById('pageToast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+
+    function getDraftCount() {
+      return getAllNodes().reduce(function (count, node) {
+        return count + (node.resources || []).filter(function (item) { return item.status === 'draft'; }).length;
+      }, 0);
+    }
+
+    function updateDraftCount() {
+      var n = getDraftCount();
+      document.getElementById('draftCountNum').textContent = String(n);
+      document.getElementById('draftTipNum').textContent = String(n);
+    }
+
+    function setEditMode(on) {
+      isEditMode = on;
+      document.body.classList.toggle('is-edit-mode', on);
+      document.body.classList.remove('show-edit-catalog');
+      var editBtn = document.getElementById('btnEdit');
+      var catalogToggle = document.getElementById('editCatalogToggle');
+      if (editBtn) editBtn.textContent = on ? '退出编辑' : '编辑';
+      document.getElementById('btnUploadResource').hidden = !on;
+      catalogToggle.hidden = !on;
+      catalogToggle.setAttribute('aria-expanded', 'false');
+      renderAll();
+    }
+
+    document.getElementById('editCatalogToggle').addEventListener('click', function () {
+      if (!isEditMode) return;
+      var expanded = document.body.classList.toggle('show-edit-catalog');
+      this.setAttribute('aria-expanded', String(expanded));
+    });
+
+    document.getElementById('btnBatchPublish').addEventListener('click', function () {
+      showPageToast('批量发布（原型）：将发布当前班级下 ' + getDraftCount() + ' 个未发布资源');
+    });
+
+    document.getElementById('btnEdit').addEventListener('click', function () {
+      setEditMode(!isEditMode);
+      showPageToast(isEditMode ? '已进入编辑模式，可调整章节与资源' : '已退出编辑模式');
+    });
+
+    var _renderAll = renderAll;
+    renderAll = function () {
+      _renderAll();
+      updateDraftCount();
+    };
+
+    var focusSection = simulationContext.get('section');
+    var focusNode = focusSection ? findNodeById(focusSection) : null;
+    if (focusNode && focusNode.depth === 4) {
+      activeCatalogId = focusNode.id;
+    } else if (courseCatalog.showDraft && window.WPSSimulationCase.focusCourseDraft) {
+      activeCatalogId = courseCatalog.draftSectionId;
+    }
+    if (activeCatalogId !== 'root') expandToNode(activeCatalogId);
+
+    function setupSimulationImporter() {
+      const upload = document.getElementById('btnUploadResource');
+      const dialog = document.getElementById('resourceUploadDialog');
+      const title = document.getElementById('resourceUploadTitle');
+      const types = document.getElementById('resourceUploadTypes');
+      const picker = document.getElementById('simulationResourcePicker');
+      const simulationType = document.getElementById('pickSimulationCases');
+      const target = document.getElementById('simulationTargetSection');
+      const search = document.getElementById('simulationPickerSearch');
+      const list = document.getElementById('simulationPickerList');
+      const count = document.getElementById('simulationPickerCount');
+      const add = document.getElementById('addSimulationResources');
+      const { catalog, sections, attach, save } = courseCatalog;
+      const availableIds = new Set(catalog.map(entry => entry.id));
+      const sectionLookup = new Map(sections.map(section => [section.id, section]));
+      const selected = new Set();
+
+      target.replaceChildren(...sections.map(section => {
+        const option = document.createElement('option');
+        option.value = section.id;
+        option.textContent = findParent(section.id).title + ' / ' + section.title;
+        return option;
+      }));
+
+      function updateSelection() {
+        count.textContent = '已选 ' + selected.size + ' 个案例';
+        add.disabled = !selected.size || !sectionLookup.has(target.value);
+      }
+
+      function renderChoices() {
+        const keyword = search.value.trim().toLowerCase();
+        const section = sectionLookup.get(target.value);
+        const existing = new Set((section?.resources || []).map(resource => resource.caseId));
+        const matches = catalog.filter(entry => [entry.title, entry.summary, ...entry.systems].some(value => value.toLowerCase().includes(keyword)));
+        list.replaceChildren(...matches.map(entry => {
+          const label = document.createElement('label');
+          const check = document.createElement('input');
+          const copy = document.createElement('span');
+          const name = document.createElement('strong');
+          const systems = document.createElement('small');
+          const preview = document.createElement('a');
+          const isAdded = existing.has(entry.id);
+          label.className = 'simulation-picker-case';
+          check.type = 'checkbox';
+          check.value = entry.id;
+          check.disabled = isAdded;
+          check.checked = isAdded || selected.has(entry.id);
+          name.textContent = entry.title;
+          systems.textContent = '仿真系统：' + entry.systems.join(' · ') + (isAdded ? '　已添加' : '');
+          copy.className = 'simulation-picker-case-copy';
+          copy.append(name, systems);
+          preview.className = 'simulation-picker-preview';
+          preview.href = simulationPreview.detailHref(entry.id);
+          preview.target = '_blank';
+          preview.rel = 'noopener';
+          preview.textContent = '预览';
+          preview.addEventListener('click', event => event.stopPropagation());
+          label.append(check, copy, preview);
+          return label;
+        }));
+        if (!matches.length) {
+          const empty = document.createElement('p');
+          empty.className = 'simulation-picker-hint';
+          empty.textContent = catalog.length ? '未找到匹配的仿真案例。' : '未能加载仿真案例库。';
+          list.append(empty);
+        }
+        updateSelection();
+      }
+
+      function showTypes() {
+        title.textContent = '上传资源';
+        picker.hidden = true;
+        types.hidden = false;
+      }
+
+      upload.addEventListener('click', () => {
+        if (!isEditMode) return;
+        showTypes();
+        upload.focus();
+        dialog.showModal();
+        title.focus();
+      });
+      document.getElementById('closeResourceUpload').addEventListener('click', () => dialog.close());
+      document.getElementById('backToResourceTypes').addEventListener('click', () => {
+        showTypes();
+        simulationType.focus();
+      });
+      simulationType.addEventListener('click', () => {
+        const active = findNodeById(activeCatalogId);
+        const defaultSection = sections.find(section => section.id === activeCatalogId ||
+          (active && findNodeById(section.id, active)));
+        target.value = defaultSection?.id || sections[0]?.id || '';
+        selected.clear();
+        search.value = '';
+        title.textContent = '选择仿真案例';
+        types.hidden = true;
+        picker.hidden = false;
+        renderChoices();
+        target.focus();
+      });
+      target.addEventListener('change', () => {
+        selected.clear();
+        renderChoices();
+      });
+      search.addEventListener('input', renderChoices);
+      list.addEventListener('change', event => {
+        const check = event.target;
+        if (!check.matches('input[type="checkbox"]:not(:disabled)') || !availableIds.has(check.value)) return;
+        if (check.checked) selected.add(check.value);
+        else selected.delete(check.value);
+        updateSelection();
+      });
+      add.addEventListener('click', () => {
+        const section = sectionLookup.get(target.value);
+        if (!isEditMode || !section || !selected.size) return;
+        let added = 0;
+        for (const id of selected) {
+          if (attach(section.id, id)) added += 1;
+        }
+        if (!added) {
+          selected.clear();
+          renderChoices();
+          return;
+        }
+        const persisted = save();
+        dialog.close();
+        activeCatalogId = section.id;
+        expandToNode(section.id);
+        if (searchKeyword) {
+          searchKeyword = '';
+          document.getElementById('resourceSearch').value = '';
+          document.getElementById('searchClear').classList.remove('show');
+        }
+        renderAll();
+        scrollToNode(section.id);
+        showPageToast('已添加 ' + added + ' 个仿真案例' + (persisted ? '，待发布' : '，仅保留在当前页面'));
+      });
+    }
+
+    setupSimulationImporter();
+    renderAll();
+    if (activeCatalogId !== 'root') {
+      requestAnimationFrame(function () { scrollToNode(activeCatalogId); });
+    }
+
+    var courseParams = new URLSearchParams(location.search);
+    var courseName = courseParams.get('course');
+    var topName = document.getElementById('courseTopName');
+    if (courseName) {
+      var coverTitle = document.querySelector('.course-cover-main-title');
+      if (coverTitle) coverTitle.textContent = courseName;
+      if (topName) topName.textContent = courseName;
+      document.title = '课程学习 - ' + courseName + ' · WPS 教学平台';
+    }
+    var simLink = document.getElementById('navSimulation');
+    if (simLink) simLink.href = 'simulation-case-list.html' + location.search;
+    document.getElementById('btnCourseBack').addEventListener('click', function () {
+      location.href = 'my-courses-restore.html';
+    });
+    var courseCover = document.getElementById('courseCover');
+    if (courseCover && courseParams.get('archived') === '0') {
+      courseCover.classList.remove('is-archived');
+      var badge = courseCover.querySelector('.course-cover-archived-badge');
+      if (badge) badge.remove();
+    }
+  </script>
+</body>
+</html>

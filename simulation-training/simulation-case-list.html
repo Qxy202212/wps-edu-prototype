@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仿真案例 - WPS 教学平台</title>
+  <style>
+    :root {
+      --blue: #3370ff;
+      --blue-hover: #245bdb;
+      --text: #1f2329;
+      --text-2: #4e5969;
+      --text-3: #86909c;
+      --line: #e5e6eb;
+      --bg: #f7f8fa;
+      --card: #fff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .course-topbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 16px 0 8px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .course-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: min(420px, 46vw);
+      height: 32px;
+      padding: 0 8px 0 6px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .course-back:hover { background: #f2f3f5; }
+    .course-back svg { flex-shrink: 0; color: #4e5969; }
+    .course-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .course-top-ext { display: grid; place-items: center; width: 22px; height: 22px; color: #86909c; }
+
+    .layout { display: flex; min-height: calc(100vh - 48px); }
+    .course-sidebar {
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding: 16px 12px;
+    }
+    .course-cover {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(29, 33, 41, 0.06);
+    }
+    .course-cover-bg {
+      height: 110px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        linear-gradient(135deg, #ffe8f5 0%, #bfe6ff 48%, #dffbf6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 12px 22px;
+    }
+    .course-cover-bg::before {
+      content: '';
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff7ab6, #7a7cff 52%, #16d4c4);
+      transform: rotate(45deg);
+      opacity: .92;
+    }
+    .course-cover-main-title {
+      position: relative;
+      z-index: 1;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      color: #e85d8f;
+      text-shadow: 0 1px 0 rgba(255,255,255,.65);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .course-cover-intro-btn {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 2;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(29, 33, 41, .42);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .course-cover.is-archived .course-cover-bg { filter: grayscale(.72) saturate(.45) brightness(.88); }
+    .course-cover.is-archived::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(29,33,41,.08), rgba(29,33,41,.24));
+      z-index: 3;
+      pointer-events: none;
+    }
+    .course-cover-archived-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      padding: 4px 10px 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(78, 89, 105, .9);
+      border-radius: 0 12px 0 10px;
+    }
+    .course-nav { flex: 1; }
+    .course-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #1f2329;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+    .course-nav-item:hover { background: #f5f6f8; color: #1f2329; }
+    .course-nav-item.active,
+    a.course-nav-item.active:hover {
+      background: #e8f1ff;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .course-nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .content-area {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .page-title { font-size: 16px; font-weight: 600; }
+    .btn-create {
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-create:hover { background: var(--blue-hover); }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-row .btn-create { margin-left: auto; }
+    .filter-select, .filter-search, .btn-query, .btn-reset {
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid #d9d9d9;
+      background: #fff;
+    }
+    .filter-select {
+      min-width: 112px;
+      padding: 0 28px 0 10px;
+      color: var(--text-2);
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #86909c 50%), linear-gradient(135deg, #86909c 50%, transparent 50%);
+      background-position: calc(100% - 14px) 14px, calc(100% - 9px) 14px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .filter-search { width: 180px; padding: 0 10px; outline: none; }
+    .filter-search:focus, .filter-select:focus { border-color: var(--blue); outline: none; }
+    .btn-query, .btn-reset { padding: 0 14px; cursor: pointer; }
+    .btn-query { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-query:hover { background: var(--blue-hover); }
+    .btn-reset { color: var(--text-2); }
+    .btn-reset:hover { color: var(--blue); border-color: var(--blue); }
+
+    .table-card {
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+    }
+    .table-scroll { overflow: auto; flex: 1; }
+    .data-table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: #fafafa;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f2f3f5;
+      font-size: 13px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover { background: #f7f9fc; }
+    .data-table tbody tr.is-current { background: #eef4ff; }
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sort-caret { display: inline-flex; flex-direction: column; gap: 1px; color: #c9cdd4; }
+    .sort-caret i {
+      width: 0;
+      height: 0;
+      border-left: 3.5px solid transparent;
+      border-right: 3.5px solid transparent;
+    }
+    .sort-caret .up { border-bottom: 4px solid currentColor; }
+    .sort-caret .down { border-top: 4px solid currentColor; }
+    .sort-btn.is-asc .up, .sort-btn.is-desc .down { color: var(--blue); }
+    .ellipsis {
+      display: block;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    a.case-preview { color: var(--blue); text-decoration: none; }
+    a.case-preview:hover { text-decoration: underline; }
+    .publisher { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffe08a;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .avatar.alt { background: #c8f0d4; }
+    .avatar svg { width: 12px; height: 12px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--text-2); }
+    .status i { width: 6px; height: 6px; border-radius: 50%; background: #c9cdd4; }
+    .status.ongoing { color: var(--blue); }
+    .status.ongoing i { background: var(--blue); }
+    .ops { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .ops button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+    }
+    .ops button:hover { color: var(--blue-hover); }
+    .empty-row { text-align: center; color: var(--text-3); padding: 48px 12px !important; }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 10px 16px;
+      border-top: 1px solid #f2f3f5;
+      color: var(--text-2);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .pager-total { margin-right: auto; }
+    .pager-pages { display: flex; align-items: center; gap: 4px; }
+    .pager-pages button, .page-size {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      color: var(--text-2);
+    }
+    .pager-pages button.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .pager-pages button:disabled { color: #c9cdd4; cursor: default; }
+    .page-size { padding-right: 22px; }
+    .jump { display: inline-flex; align-items: center; gap: 6px; }
+    .jump input {
+      width: 42px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      text-align: center;
+      outline: none;
+    }
+    .jump input:focus { border-color: var(--blue); }
+
+    .mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 33, 41, .45);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .mask[hidden] { display: none; }
+    .dialog {
+      width: min(640px, 100%);
+      max-height: min(80vh, 720px);
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(29, 33, 41, .18);
+      display: flex;
+      flex-direction: column;
+    }
+    .dialog header, .dialog footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+    .dialog header { border-bottom: 1px solid #f2f3f5; }
+    .dialog header h2 { font-size: 16px; font-weight: 600; }
+    .dialog footer { border-top: 1px solid #f2f3f5; justify-content: flex-end; gap: 8px; }
+    .dialog .body { padding: 16px 20px; overflow: auto; }
+    .icon-x {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      font-size: 18px;
+      color: #86909c;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .icon-x:hover { background: #f2f3f5; color: var(--text); }
+    .form-grid { display: grid; grid-template-columns: 88px 1fr; gap: 12px 10px; align-items: center; }
+    .form-grid label { color: var(--text-2); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 6px 10px;
+      outline: none;
+    }
+    .form-grid textarea { min-height: 72px; resize: vertical; }
+    .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--blue); }
+    .req { color: #f53f3f; margin-right: 2px; }
+    .btn-line, .btn-fill, .btn-danger {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-line { border: 1px solid #d9d9d9; background: #fff; }
+    .btn-fill { border: 0; background: var(--blue); color: #fff; }
+    .btn-fill:hover { background: var(--blue-hover); }
+    .btn-danger { border: 0; background: #f53f3f; color: #fff; }
+    .mini-table { width: 100%; border-collapse: collapse; }
+    .mini-table th, .mini-table td { padding: 8px 10px; border-bottom: 1px solid #f2f3f5; text-align: left; font-size: 13px; }
+    .mini-table th { color: var(--text-2); font-weight: 500; background: #fafafa; }
+    .mini-table input[type="number"] { width: 72px; height: 28px; border: 1px solid #d9d9d9; border-radius: 4px; padding: 0 8px; }
+    .report-list { display: grid; grid-template-columns: 88px 1fr; gap: 8px 12px; }
+    .report-list dt { color: var(--text-3); }
+    .hint { margin-bottom: 12px; color: var(--text-2); }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 1px solid #b7eb8f;
+      color: #389e0d;
+      border-radius: 6px;
+      padding: 8px 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.08);
+      z-index: 70;
+    }
+    .toast[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header class="course-topbar">
+    <button type="button" class="course-back" id="btnCourseBack" title="返回我的课程">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      <span id="courseTopName">人工智能通识</span>
+    </button>
+    <span class="course-top-ext" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5H3.5V12.5H12.5V10"/><path d="M8.5 3.5H12.5V7.5"/><path d="M12.2 3.8 7.5 8.5"/></svg>
+    </span>
+  </header>
+  <div class="layout">
+    <aside class="course-sidebar">
+      <div class="course-cover is-archived" id="courseCover">
+        <div class="course-cover-bg">
+          <div class="course-cover-main-title" id="coverTitle">人工智能通识</div>
+          <button type="button" class="course-cover-intro-btn">课程介绍 &gt;</button>
+        </div>
+        <span class="course-cover-archived-badge">已归档</span>
+      </div>
+      <nav class="course-nav">
+        <a class="course-nav-item" id="navLearning" href="course-learning.html">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.2c1.8-.9 3.6-.4 6 .9 2.4-1.3 4.2-1.8 6-.9v9.2c-1.8-.9-3.6-.4-6 .9-2.4-1.3-4.2-1.8-6-.9z"/><path d="M10 6.1v9.2"/></svg>
+          <span>课程学习</span>
+        </a>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.2" width="10" height="13.6" rx="1.6"/><path d="M8 3.2h4V5H8zM7.4 10.2 9 11.8l3.4-3.6"/></svg>
+          <span>实训测验</span>
+        </div>
+        <div class="course-nav-item active">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3 6.2 3.3v6.4L10 16l-6.2-3.3V6.3z"/><path d="M10 9.3 16.2 6.3M10 9.3 3.8 6.3M10 9.3V16"/></svg>
+          <span>仿真案例</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.6"/><path d="M7 8h6M7 11.5h4"/></svg>
+          <span>在线考试</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10S5.4 5.5 10 5.5 17.5 10 17.5 10 14.6 14.5 10 14.5 2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2"/></svg>
+          <span>监考管理</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V10M10 16V4.5M16 16V8"/></svg>
+          <span>学习统计</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2h5.2L15 7v9.8H6z"/><path d="M11 3.4V7h3.6M8 10.5h4M8 13.2h3"/></svg>
+          <span>成绩管理</span>
+        </div>
+        <div class="course-nav-item">
+          <svg class="course-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7" r="2"/><circle cx="13.2" cy="8" r="1.5"/><path d="M3.6 15.2c.4-2.2 1.9-3.3 3.6-3.3s3.2 1.1 3.6 3.3M11.2 15c.3-1.4 1.2-2.2 2.3-2.2 1 0 1.8.6 2.1 1.7"/></svg>
+          <span>课程班级</span>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content-area">
+      <h1 class="page-title">仿真案例</h1>
+      <div class="filter-row">
+        <select class="filter-select" id="filterClass" aria-label="班级">
+          <option value="">班级全部</option>
+          <option>课程包班级</option>
+          <option>产研班级</option>
+          <option>新开班级</option>
+        </select>
+        <select class="filter-select" id="filterSource" aria-label="来源">
+          <option value="">来源全部</option>
+          <option value="library">案例库</option>
+          <option value="course">课程内</option>
+        </select>
+        <select class="filter-select" id="filterStatus" aria-label="状态">
+          <option value="">状态全部</option>
+          <option value="ongoing">进行中</option>
+          <option value="ended">已结束</option>
+        </select>
+        <select class="filter-select" id="filterPublisher" aria-label="发布人">
+          <option value="">发布人全部</option>
+          <option>讲师甲</option>
+          <option>讲师乙</option>
+        </select>
+        <input class="filter-search" id="filterName" type="search" placeholder="搜索案例名称" autocomplete="off">
+        <button type="button" class="btn-query" id="btnQuery">查询</button>
+        <button type="button" class="btn-reset" id="btnReset">重置</button>
+        <button type="button" class="btn-create" id="btnCreate">创建案例</button>
+      </div>
+
+      <section class="table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>案例名称</th>
+                <th>案例要求</th>
+                <th><button type="button" class="sort-btn" data-sort="start">开始时间<span class="sort-caret" aria-hidden="true"><i class="up"></i><i class="down"></i></span></button></th>
+                <th><button type="button" class="sort-btn" data-sort="end">截止时间<span class="sort-caret" aria-hidden="true"><i class="up"></i><i class="down"></i></span></button></th>
+                <th>发布班级</th>
+                <th>发布人</th>
+                <th>作答次数</th>
+                <th>提交情况</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span class="pager-total" id="pagerTotal">第 0 条 / 共 0 条</span>
+          <div class="pager-pages" id="pagerPages"></div>
+          <select class="page-size" id="pageSize" aria-label="每页条数">
+            <option value="10">10条/页</option>
+            <option value="20" selected>20条/页</option>
+            <option value="50">50条/页</option>
+          </select>
+          <label class="jump">前往<input id="jumpPage" inputmode="numeric" aria-label="跳转页码">页</label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="mask" id="mask" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <header>
+        <h2 id="dialogTitle">编辑案例</h2>
+        <button type="button" class="icon-x" id="dialogClose" aria-label="关闭">×</button>
+      </header>
+      <div class="body" id="dialogBody"></div>
+      <footer id="dialogFoot"></footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="student-simulation-cases.js"></script>
+  <script>
+    (function () {
+      var STUDENTS = ['学员01', '学员02', '学员03', '学员04', '学员05', '学员06', '学员07', '学员08', '学员09', '学员10', '学员11', '学员12', '学员13', '学员14', '学员15', '学员16', '学员17', '学员18', '学员19', '学员20', '学员21'];
+      var CLASS_SIZE = { '课程包班级': 6, '产研班级': 21, '新开班级': 18 };
+      var SEED = [
+        { id: '360-review', name: '360 干部环评', requirement: '验证重复发起不新增任务', start: '2026-11-20 10:58', end: '2026-12-11 23:36', klass: '课程包班级', publisher: '讲师甲', attempts: '3', submit: '5/6', status: 'ended', source: 'library', scores: { '学员01': 86, '学员02': 92, '学员03': 74, '学员04': 88 } },
+        { id: 'approval-automation', name: '轻审批业务流程自动化开发', requirement: '按金额分派审批路线', start: '2026-11-06 14:42', end: '2026-11-26 14:42', klass: '课程包班级', publisher: '讲师甲', attempts: '无限', submit: '6/6', status: 'ended', source: 'library', scores: { '学员01': 92, '学员02': 88, '学员03': 76, '学员04': 81, '学员05': 90, '学员06': 85 } },
+        { id: 'knowledge-service', name: '基于智能知识库的客服智能体开发', requirement: '引用出处并识别转人工', start: '2026-11-04 17:29', end: '2026-11-07 17:34', klass: '课程包班级', publisher: '讲师甲', attempts: '无限', submit: '4/6', status: 'ended', source: 'course', scores: { '学员01': 81, '学员02': 90, '学员03': 67 } },
+        { id: 'inventory-check', name: '库存盘点一致性校验与准确率评估', requirement: '按物料和库位核对账实', start: '2026-11-03 15:14', end: '-', klass: '课程包班级', publisher: '讲师甲', attempts: '无限', submit: '4/6', status: 'ongoing', source: 'library', scores: { '学员01': 85, '学员02': 79, '学员03': 91 } },
+        { id: 'thesis-quality', name: '毕业设计质量检查官', requirement: '提交可复核的检查清单', start: '2026-10-15 17:50', end: '-', klass: '产研班级', publisher: '讲师乙', attempts: '无限', submit: '8/21', status: 'ongoing', source: 'library', scores: { '学员01': 84, '学员02': 90, '学员03': 73, '学员04': 88, '学员05': 69 } },
+        { id: 'contract-extraction', name: '标书与合同要素抽取智能体开发', requirement: '保留原文出处并标记冲突', start: '2026-10-15 17:50', end: '-', klass: '产研班级', publisher: '讲师甲', attempts: '无限', submit: '6/21', status: 'ongoing', source: 'course', scores: { '学员01': 82, '学员02': 77, '学员03': 93, '学员04': 86 } },
+        { id: 'ticket-risk', name: '服务工单风险预警与协同催办', requirement: '同级预警不重复催办', start: '2026-10-15 17:50', end: '-', klass: '产研班级', publisher: '讲师乙', attempts: '无限', submit: '5/21', status: 'ongoing', source: 'library', scores: { '学员01': 80, '学员02': 87, '学员03': 71 } },
+        { id: 'recruitment-workflow', name: '招聘业务全流程智能协同管理', requirement: '候选人结论由招聘人员确认', start: '2026-10-15 17:50', end: '-', klass: '产研班级', publisher: '讲师甲', attempts: '无限', submit: '7/21', status: 'ongoing', source: 'library', scores: { '学员01': 89, '学员02': 76, '学员03': 83, '学员04': 94, '学员05': 70 } }
+      ];
+
+      var params = new URLSearchParams(location.search);
+      var courseName = params.get('course') || '人工智能通识';
+      var previewContext = new URLSearchParams(params);
+      previewContext.set('course', courseName);
+      var teacherPreview = window.WPSStudentSimulation.teacherPreview(previewContext, 'management');
+      var previewable = new Set(window.WPSStudentSimulation.cases.map(function (item) { return item.id; }));
+      var storeKey = 'wps.simulation-demo.simulation-case-list.v2:' + courseName;
+      var cases = loadCases();
+      var applied = { klass: '', source: '', status: '', publisher: '', name: '' };
+      var sortKey = '';
+      var sortDir = 'desc';
+      var page = 1;
+      var pageSize = 20;
+      var currentId = '';
+
+      document.getElementById('courseTopName').textContent = courseName;
+      document.getElementById('coverTitle').textContent = courseName;
+      document.title = '仿真案例 - ' + courseName + ' · WPS 教学平台';
+      document.getElementById('navLearning').href = 'course-learning.html' + location.search;
+      if (params.get('archived') === '0') {
+        var cover = document.getElementById('courseCover');
+        cover.classList.remove('is-archived');
+        var badge = cover.querySelector('.course-cover-archived-badge');
+        if (badge) badge.remove();
+      }
+
+      document.getElementById('btnCourseBack').addEventListener('click', function () {
+        location.href = 'my-courses-restore.html';
+      });
+      document.getElementById('btnQuery').addEventListener('click', applyFilter);
+      document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterClass', 'filterSource', 'filterStatus', 'filterPublisher', 'filterName'].forEach(function (id) {
+          document.getElementById(id).value = '';
+        });
+        applied = { klass: '', source: '', status: '', publisher: '', name: '' };
+        page = 1;
+        render();
+      });
+      document.getElementById('filterName').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') applyFilter();
+      });
+      document.getElementById('pageSize').addEventListener('change', function () {
+        pageSize = parseInt(this.value, 10) || 20;
+        page = 1;
+        render();
+      });
+      document.getElementById('jumpPage').addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') return;
+        var next = parseInt(this.value, 10);
+        var pages = Math.max(1, Math.ceil(visible().length / pageSize));
+        if (next >= 1 && next <= pages) {
+          page = next;
+          render();
+        }
+      });
+      document.querySelectorAll('.sort-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-sort');
+          sortDir = sortKey === key && sortDir === 'desc' ? 'asc' : 'desc';
+          sortKey = key;
+          render();
+        });
+      });
+      document.getElementById('tableBody').addEventListener('click', function (event) {
+        var btn = event.target.closest('button[data-act]');
+        if (!btn) return;
+        openAction(btn.getAttribute('data-act'), btn.getAttribute('data-id'));
+      });
+      document.getElementById('btnCreate').addEventListener('click', openCreate);
+      document.getElementById('dialogClose').addEventListener('click', closeDialog);
+      document.getElementById('mask').addEventListener('click', function (event) {
+        if (event.target.id === 'mask') closeDialog();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeDialog();
+      });
+
+      applyFocus();
+      render();
+      window.addEventListener('pageshow', function (event) {
+        if (!event.persisted) return;
+        cases = loadCases();
+        applyFocus();
+        render();
+      });
+
+      function loadCases() {
+        try {
+          var raw = sessionStorage.getItem(storeKey);
+          if (raw) {
+          return JSON.parse(raw).map(function (item) {
+            item.scores = item.scores || {};
+            return item;
+          });
+        }
+        } catch (err) { /* 使用内置样例 */ }
+        return SEED.map(function (item) {
+          return Object.assign({}, item, { scores: Object.assign({}, item.scores) });
+        });
+      }
+
+      function saveCases() {
+        try { sessionStorage.setItem(storeKey, JSON.stringify(cases)); } catch (err) { /* 仅保留当前页 */ }
+      }
+
+      function applyFilter() {
+        applied = {
+          klass: document.getElementById('filterClass').value,
+          source: document.getElementById('filterSource').value,
+          status: document.getElementById('filterStatus').value,
+          publisher: document.getElementById('filterPublisher').value,
+          name: document.getElementById('filterName').value.trim().toLowerCase()
+        };
+        page = 1;
+        render();
+      }
+
+      function visible() {
+        return cases.filter(function (item) {
+          if (applied.klass && item.klass !== applied.klass) return false;
+          if (applied.source && item.source !== applied.source) return false;
+          if (applied.status && item.status !== applied.status) return false;
+          if (applied.publisher && item.publisher !== applied.publisher) return false;
+          if (applied.name && item.name.toLowerCase().indexOf(applied.name) === -1) return false;
+          return true;
+        }).sort(function (a, b) {
+          if (!sortKey) return 0;
+          var av = a[sortKey] === '-' ? '' : a[sortKey];
+          var bv = b[sortKey] === '-' ? '' : b[sortKey];
+          if (av === bv) return 0;
+          if (!av) return 1;
+          if (!bv) return -1;
+          return sortDir === 'asc' ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+        });
+      }
+
+      function render() {
+        var list = visible();
+        var pages = Math.max(1, Math.ceil(list.length / pageSize));
+        if (page > pages) page = pages;
+        var start = (page - 1) * pageSize;
+        var rows = list.slice(start, start + pageSize);
+        var body = document.getElementById('tableBody');
+        document.querySelectorAll('.sort-btn').forEach(function (btn) {
+          btn.classList.toggle('is-asc', btn.getAttribute('data-sort') === sortKey && sortDir === 'asc');
+          btn.classList.toggle('is-desc', btn.getAttribute('data-sort') === sortKey && sortDir === 'desc');
+        });
+        if (!rows.length) {
+          body.innerHTML = '<tr><td class="empty-row" colspan="10">暂无符合条件的仿真案例</td></tr>';
+        } else {
+          body.innerHTML = rows.map(function (item) {
+            var statusClass = item.status === 'ongoing' ? 'ongoing' : 'ended';
+            var statusText = item.status === 'ongoing' ? '进行中' : '已结束';
+            var name = esc(item.name);
+            var caseName = previewable.has(item.id)
+              ? '<a class="ellipsis case-preview" title="' + name + '" href="' + esc(teacherPreview.detailHref(item.id)) + '">' + name + '</a>'
+              : '<span class="ellipsis" title="' + name + '">' + name + '</span>';
+            return '<tr class="' + (item.id === currentId ? 'is-current' : '') + '">' +
+              '<td>' + caseName + '</td>' +
+              '<td><span class="ellipsis" title="' + esc(item.requirement) + '">' + esc(item.requirement || '无') + '</span></td>' +
+              '<td>' + esc(item.start) + '</td>' +
+              '<td>' + esc(item.end || '-') + '</td>' +
+              '<td>' + esc(item.klass) + '</td>' +
+              '<td>' + publisher(item.publisher) + '</td>' +
+              '<td>' + esc(item.attempts) + '</td>' +
+              '<td>' + esc(item.submit) + '</td>' +
+              '<td><span class="status ' + statusClass + '"><i></i>' + statusText + '</span></td>' +
+              '<td><div class="ops">' + op('编辑', 'edit', item.id) + op('评分', 'score', item.id) + op('成绩', 'grades', item.id) + op('报告', 'report', item.id) + op('删除', 'delete', item.id) + '</div></td>' +
+              '</tr>';
+          }).join('');
+        }
+        var from = list.length ? start + 1 : 0;
+        var to = Math.min(start + pageSize, list.length);
+        document.getElementById('pagerTotal').textContent = '第 ' + from + '-' + to + ' 条 / 共 ' + list.length + ' 条';
+        var pagesHtml = '<button type="button" data-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹</button>';
+        for (var i = 1; i <= pages; i += 1) {
+          pagesHtml += '<button type="button" data-page="' + i + '" class="' + (i === page ? 'is-on' : '') + '">' + i + '</button>';
+        }
+        pagesHtml += '<button type="button" data-page="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>›</button>';
+        var pager = document.getElementById('pagerPages');
+        pager.innerHTML = pagesHtml;
+        pager.querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+          });
+        });
+        document.getElementById('jumpPage').value = String(page);
+      }
+
+      function op(label, act, id) {
+        return '<button type="button" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
+      }
+
+      function publisher(name) {
+        var alt = name === '讲师乙' ? ' alt' : '';
+        return '<span class="publisher"><span class="avatar' + alt + '" aria-hidden="true"><svg viewBox="0 0 12 12" fill="#8a5a00"><circle cx="6" cy="4" r="2"/><path d="M2.2 10.2c.4-2 1.8-3 3.8-3s3.4 1 3.8 3z"/></svg></span>' + esc(name) + '</span>';
+      }
+
+      function findCase(id) {
+        return cases.filter(function (item) { return item.id === id; })[0];
+      }
+
+      function parseSubmit(item) {
+        var parts = String(item.submit || '0/0').split('/');
+        var done = parseInt(parts[0], 10) || 0;
+        var total = parseInt(parts[1], 10) || CLASS_SIZE[item.klass] || 0;
+        return { done: done, total: total };
+      }
+
+      function roster(item) {
+        var info = parseSubmit(item);
+        var list = [];
+        for (var i = 0; i < info.total; i += 1) {
+          var name = STUDENTS[i % STUDENTS.length] + (i >= STUDENTS.length ? (i + 1) : '');
+          list.push({ name: name, submitted: i < info.done, score: item.scores[name] });
+        }
+        return list;
+      }
+
+      function openAction(act, id) {
+        var item = findCase(id);
+        if (!item) return;
+        currentId = id;
+        render();
+        if (act === 'edit') openEdit(item);
+        else if (act === 'score') openScore(item);
+        else if (act === 'grades') openGrades(item);
+        else if (act === 'report') openReport(item);
+        else if (act === 'delete') openDelete(item);
+      }
+
+      function openEdit(item) {
+        showDialog('编辑案例',
+          '<div class="form-grid">' +
+            field('案例名称', '<input id="fName" value="' + esc(item.name) + '">', true) +
+            field('案例要求', '<textarea id="fReq">' + esc(item.requirement) + '</textarea>') +
+            field('发布班级', selectHtml('fClass', ['课程包班级', '产研班级', '新开班级'], item.klass)) +
+            field('开始时间', '<input id="fStart" value="' + esc(item.start) + '">') +
+            field('截止时间', '<input id="fEnd" value="' + esc(item.end === '-' ? '' : item.end) + '" placeholder="不填表示不限">') +
+            field('作答次数', selectHtml('fAttempts', ['无限', '1', '2', '3'], item.attempts)) +
+          '</div>',
+          foot(function () {
+            var name = document.getElementById('fName').value.trim();
+            if (!name) { document.getElementById('fName').focus(); return; }
+            item.name = name;
+            item.requirement = document.getElementById('fReq').value.trim() || '无';
+            item.klass = document.getElementById('fClass').value;
+            item.start = document.getElementById('fStart').value.trim() || item.start;
+            item.end = document.getElementById('fEnd').value.trim() || '-';
+            item.attempts = document.getElementById('fAttempts').value;
+            var info = parseSubmit(item);
+            var total = CLASS_SIZE[item.klass] || info.total;
+            item.submit = Math.min(info.done, total) + '/' + total;
+            saveCases();
+            closeDialog();
+            toast('已保存「' + item.name + '」');
+            render();
+          }, '保存')
+        );
+      }
+
+      function applyFocus() {
+        try {
+          var focusId = sessionStorage.getItem(storeKey + ':focus');
+          if (!focusId) return;
+          currentId = focusId;
+          sessionStorage.removeItem(storeKey + ':focus');
+        } catch (err) { /* 高亮仅作辅助 */ }
+      }
+
+      function openScore(item) {
+        try { sessionStorage.setItem(storeKey + ':focus', item.id); } catch (err) { /* 返回后不高亮 */ }
+        var q = new URLSearchParams(location.search);
+        q.set('id', item.id);
+        location.href = 'simulation-case-score.html?' + q.toString();
+      }
+
+      function openGrades(item) {
+        var rows = roster(item);
+        var body = '<table class="mini-table"><thead><tr><th>学生</th><th>班级</th><th>提交</th><th>成绩</th></tr></thead><tbody>' +
+          rows.map(function (row) {
+            return '<tr><td>' + esc(row.name) + '</td><td>' + esc(item.klass) + '</td><td>' + (row.submitted ? '已提交' : '未提交') + '</td><td>' + (row.score == null ? '-' : row.score) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+        showDialog('成绩 · ' + item.name, body, foot(null, ''));
+      }
+
+      function openReport(item) {
+        var rows = roster(item);
+        var submitted = rows.filter(function (row) { return row.submitted; });
+        var scored = submitted.filter(function (row) { return row.score != null; });
+        var avg = scored.length ? Math.round(scored.reduce(function (sum, row) { return sum + Number(row.score); }, 0) / scored.length) : null;
+        var max = scored.length ? Math.max.apply(null, scored.map(function (row) { return Number(row.score); })) : null;
+        var min = scored.length ? Math.min.apply(null, scored.map(function (row) { return Number(row.score); })) : null;
+        var rate = rows.length ? Math.round(submitted.length / rows.length * 100) : 0;
+        showDialog('报告 · ' + item.name,
+          '<dl class="report-list">' +
+            row('案例', item.name) +
+            row('案例要求', item.requirement || '无') +
+            row('发布班级', item.klass) +
+            row('状态', item.status === 'ongoing' ? '进行中' : '已结束') +
+            row('提交情况', item.submit + '（' + rate + '%）') +
+            row('已评分', scored.length + ' / ' + submitted.length) +
+            row('平均分', avg == null ? '-' : String(avg)) +
+            row('最高 / 最低', max == null ? '-' : (max + ' / ' + min)) +
+          '</dl>',
+          foot(null, '')
+        );
+      }
+
+      function openDelete(item) {
+        showDialog('删除案例', '<p class="hint">确定删除「' + esc(item.name) + '」？删除后学生不能继续作答，成绩和报告也会一并移除。</p>',
+          '<button type="button" class="btn-line" data-close="1">取消</button><button type="button" class="btn-danger" id="dialogOk">删除</button>');
+        document.getElementById('dialogOk').addEventListener('click', function () {
+          cases = cases.filter(function (row) { return row.id !== item.id; });
+          saveCases();
+          currentId = '';
+          closeDialog();
+          toast('已删除「' + item.name + '」');
+          render();
+        });
+      }
+
+      function openCreate() {
+        showDialog('创建案例',
+          '<div class="form-grid">' +
+            field('案例名称', '<input id="fName" placeholder="请输入案例名称">', true) +
+            field('案例要求', '<textarea id="fReq" placeholder="请输入案例要求"></textarea>') +
+            field('发布班级', selectHtml('fClass', ['课程包班级', '产研班级', '新开班级'], '课程包班级')) +
+            field('开始时间', '<input id="fStart" value="' + nowText() + '">') +
+            field('截止时间', '<input id="fEnd" placeholder="不填表示不限">') +
+            field('作答次数', selectHtml('fAttempts', ['无限', '1', '2', '3'], '无限')) +
+            field('来源', selectHtml('fSource', [['library', '案例库'], ['course', '课程内']], 'course')) +
+          '</div>',
+          foot(function () {
+            var name = document.getElementById('fName').value.trim();
+            if (!name) { document.getElementById('fName').focus(); return; }
+            var klass = document.getElementById('fClass').value;
+            cases.unshift({
+              id: 'case-' + Date.now(),
+              name: name,
+              requirement: document.getElementById('fReq').value.trim() || '无',
+              start: document.getElementById('fStart').value.trim() || nowText(),
+              end: document.getElementById('fEnd').value.trim() || '-',
+              klass: klass,
+              publisher: '讲师甲',
+              attempts: document.getElementById('fAttempts').value,
+              submit: '0/' + (CLASS_SIZE[klass] || 0),
+              status: 'ongoing',
+              source: document.getElementById('fSource').value,
+              scores: {}
+            });
+            saveCases();
+            page = 1;
+            closeDialog();
+            toast('已创建「' + name + '」');
+            render();
+          }, '创建')
+        );
+      }
+
+      function field(label, control, required) {
+        return '<label>' + (required ? '<span class="req">*</span>' : '') + label + '</label>' + control;
+      }
+
+      function selectHtml(id, options, current) {
+        return '<select id="' + id + '">' + options.map(function (opt) {
+          var value = Array.isArray(opt) ? opt[0] : opt;
+          var text = Array.isArray(opt) ? opt[1] : opt;
+          return '<option value="' + esc(value) + '"' + (value === current ? ' selected' : '') + '>' + esc(text) + '</option>';
+        }).join('') + '</select>';
+      }
+
+      function row(label, value) {
+        return '<dt>' + label + '</dt><dd>' + esc(value) + '</dd>';
+      }
+
+      function foot(onOk, okText) {
+        var html = '<button type="button" class="btn-line" data-close="1">关闭</button>';
+        if (okText) html += '<button type="button" class="btn-fill" id="dialogOk">' + okText + '</button>';
+        return {
+          html: html,
+          bind: function () {
+            var ok = document.getElementById('dialogOk');
+            if (ok && onOk) ok.addEventListener('click', onOk);
+            document.querySelectorAll('#dialogFoot [data-close]').forEach(function (btn) {
+              btn.addEventListener('click', closeDialog);
+            });
+          }
+        };
+      }
+
+      function showDialog(title, body, footer) {
+        document.getElementById('dialogTitle').textContent = title;
+        document.getElementById('dialogBody').innerHTML = body;
+        document.getElementById('dialogFoot').innerHTML = typeof footer === 'string' ? footer : footer.html;
+        document.getElementById('mask').hidden = false;
+        if (footer && footer.bind) footer.bind();
+        else {
+          document.querySelectorAll('#dialogFoot [data-close]').forEach(function (btn) {
+            btn.addEventListener('click', closeDialog);
+          });
+        }
+      }
+
+      function closeDialog() {
+        document.getElementById('mask').hidden = true;
+        currentId = '';
+        render();
+      }
+
+      function toast(text) {
+        var el = document.getElementById('toast');
+        el.textContent = text;
+        el.hidden = false;
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { el.hidden = true; }, 2200);
+      }
+
+      function nowText() {
+        var d = new Date();
+        function pad(n) { return n < 10 ? '0' + n : String(n); }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function esc(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    })();
+  </script>
+</body>
+</html>

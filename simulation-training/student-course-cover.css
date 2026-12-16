@@ -1,0 +1,36 @@
+.student-course-cover {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--edu-brand-1, #edf4ff);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.student-course-cover__title {
+  position: absolute;
+  inset: 16px 12px auto;
+  color: var(--edu-brand-7, #1e5fc7);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.student-course-cover__actions {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+}
+
+.student-course-cover .student-course-cover__intro {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--edu-text-brand, #1e5fc7);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-decoration: none;
+  cursor: pointer;
+}

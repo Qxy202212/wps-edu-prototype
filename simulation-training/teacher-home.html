@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPS 教学平台 - 教师端首页</title>
+  <link rel="stylesheet" href="teacher-platform-shared.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    /* 首页专属样式（侧栏与通用布局见 teacher-platform-shared.css） */
+
+    .right-panel {
+      width: 300px;
+      flex-shrink: 0;
+      padding: 20px 20px 20px 0;
+      overflow-y: auto;
+    }
+
+    /* ========== 顶部 Banner（纯视觉） ========== */
+    .home-banner-visual {
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      min-height: 140px;
+      background: linear-gradient(120deg, #e8f4ff 0%, #f0e8ff 35%, #fff5e8 70%, #e8fff5 100%);
+      position: relative;
+    }
+
+    .home-banner-visual svg {
+      width: 100%;
+      height: 140px;
+      display: block;
+    }
+
+    /* ========== 中间双栏 ========== */
+    .home-middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .home-middle-row { grid-template-columns: 1fr; }
+    }
+
+    .notice-empty-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      min-height: 160px;
+      text-align: center;
+    }
+
+    .notice-empty-center svg {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 12px;
+    }
+
+    .notice-empty-center p {
+      font-size: 13px;
+      color: #8c8c8c;
+      margin: 0;
+    }
+
+    .stats-select {
+      height: 32px;
+      padding: 0 28px 0 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #595959;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238c8c8c' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .wps-id-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .wps-id-bar strong {
+      color: #595959;
+      font-weight: 500;
+    }
+
+    /* ========== 顶部 Banner（轮播 · 保留备用） ========== */
+    .home-banner {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      min-height: 168px;
+      background: linear-gradient(115deg, #1677ff 0%, #4096ff 42%, #722ed1 100%);
+      box-shadow: 0 4px 20px rgba(22, 119, 255, 0.18);
+    }
+
+    .home-banner::before,
+    .home-banner::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .home-banner::before {
+      width: 220px;
+      height: 220px;
+      top: -80px;
+      right: 120px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .home-banner::after {
+      width: 140px;
+      height: 140px;
+      bottom: -50px;
+      left: 35%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .banner-track {
+      position: relative;
+      height: 168px;
+    }
+
+    .banner-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 32px;
+      gap: 24px;
+      opacity: 0;
+      transform: translateX(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+
+    .banner-slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .banner-text {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .banner-greet {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .banner-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.6;
+      max-width: 420px;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .banner-btn.primary {
+      background: #fff;
+      color: #1677ff;
+    }
+
+    .banner-btn.primary:hover {
+      background: #f0f7ff;
+      color: #4096ff;
+    }
+
+    .banner-btn.ghost {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .banner-btn.ghost:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .banner-illus {
+      flex-shrink: 0;
+      width: 120px;
+      height: 120px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .banner-illus svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .banner-dots {
+      position: absolute;
+      bottom: 16px;
+      right: 24px;
+      z-index: 2;
+      display: flex;
+      gap: 6px;
+    }
+
+    .banner-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: width 0.25s, background 0.25s;
+    }
+
+    .banner-dot.active {
+      width: 18px;
+      border-radius: 3px;
+      background: #fff;
+    }
+
+    @media (max-width: 960px) {
+      .banner-illus {
+        display: none;
+      }
+    }
+
+    /* ========== 最近消息 ========== */
+    .notice-card {
+      padding: 16px 20px;
+    }
+
+    .notice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .notice-head h2 {
+      font-size: 15px;
+      font-weight: 500;
+      color: #262626;
+    }
+
+    .notice-more {
+      font-size: 13px;
+      color: #8c8c8c;
+    }
+
+    .notice-more:hover {
+      color: #1677ff;
+    }
+
+    .notice-list {
+      list-style: none;
+    }
+
+    .notice-list li {
+      font-size: 13px;
+      color: #595959;
+      line-height: 1.8;
+      padding: 6px 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .notice-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .notice-list .tag {
+      color: #262626;
+      font-weight: 500;
+    }
+
+    /* ========== AI 教学建议 ========== */
+    .ai-suggest-card {
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #f9f0ff 0%, #fff 28%);
+      border: 1px solid #efdbff;
+    }
+
+    .ai-suggest-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .ai-suggest-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .ai-suggest-title .ai-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #722ed1, #1677ff);
+      color: #fff;
+    }
+
+    .ai-suggest-actions-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .ai-suggest-actions-head a {
+      color: #1677ff;
+    }
+
+    .ai-suggest-actions-head button {
+      border: none;
+      background: none;
+      color: #8c8c8c;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .ai-suggest-actions-head button:hover {
+      color: #595959;
+    }
+
+    .ai-suggest-list {
+      list-style: none;
+    }
+
+    .ai-suggest-list li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid #f5f5f5;
+      font-size: 13px;
+      color: #595959;
+      line-height: 1.6;
+    }
+
+    .ai-suggest-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .ai-suggest-list .suggest-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-suggest-list .suggest-text strong {
+      color: #262626;
+      font-weight: 500;
+    }
+
+    .ai-suggest-list .suggest-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ai-suggest-list .btn-link {
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .ai-suggest-card.is-collapsed .ai-suggest-list,
+    .ai-suggest-card.is-collapsed .ai-suggest-actions-head a:first-child {
+      display: none;
+    }
+
+    .ai-suggest-empty {
+      font-size: 13px;
+      color: #8c8c8c;
+      padding: 4px 0;
+    }
+
+    /* ========== 常用功能 ========== */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .quick-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+
+    .quick-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-icon.blue { background: #e6f4ff; color: #1677ff; }
+    .quick-icon.purple { background: #f9f0ff; color: #722ed1; }
+    .quick-icon.cyan { background: #e6fffb; color: #13c2c2; }
+    .quick-icon.ai {
+      background: linear-gradient(135deg, #f9f0ff 0%, #e6f4ff 100%);
+      color: #722ed1;
+      position: relative;
+    }
+
+    .quick-card.is-ai {
+      border: 1px solid #efdbff;
+    }
+
+    .quick-card.is-ai .quick-text h3 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-card .ai-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #722ed1, #1677ff);
+      color: #fff;
+      line-height: 16px;
+    }
+
+    .quick-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .quick-text h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: #262626;
+      margin-bottom: 6px;
+    }
+
+    .quick-text p {
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.5;
+    }
+
+    /* ========== 数据统计 ========== */
+    .stats-card {
+      padding: 20px 24px;
+    }
+
+    .stats-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stats-header h2 {
+      font-size: 16px;
+      font-weight: 500;
+      color: #262626;
+    }
+
+    .stats-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #bfbfbf;
+      background: #fff;
+    }
+
+    .date-range svg {
+      width: 14px;
+      height: 14px;
+      color: #8c8c8c;
+    }
+
+    .month-filter-picker input[type="month"] {
+      padding: 3px 10px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #595959;
+      background: #fff;
+    }
+
+    .month-filter-picker:not(.is-active) input[type="month"] {
+      background: #fafafa;
+      color: #8c8c8c;
+      pointer-events: none;
+    }
+
+    .month-filter-picker.is-active input[type="month"] {
+      border-color: #1677ff;
+      background: #e6f4ff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stat-item {
+      background: #fafafa;
+      border-radius: 6px;
+      padding: 16px 20px;
+    }
+
+    .stat-item .label {
+      font-size: 13px;
+      color: #8c8c8c;
+      margin-bottom: 8px;
+    }
+
+    .stat-item .value {
+      font-size: 28px;
+      font-weight: 600;
+      color: #262626;
+      line-height: 1;
+    }
+
+    /* ========== 教学数据趋势 ========== */
+    .chart-card {
+      padding: 20px 24px 16px;
+    }
+
+    .chart-header {
+      margin-bottom: 16px;
+    }
+
+    .chart-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .chart-header h2 {
+      font-size: 16px;
+      font-weight: 500;
+      color: #262626;
+    }
+
+    .chart-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-tabs {
+      display: flex;
+      gap: 28px;
+      margin-top: 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .chart-tab {
+      padding: 10px 0;
+      font-size: 14px;
+      border: none;
+      background: transparent;
+      color: #8c8c8c;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      position: relative;
+      margin-bottom: -1px;
+    }
+
+    .chart-tab:hover {
+      color: #595959;
+    }
+
+    .chart-tab.active {
+      color: #1677ff;
+      font-weight: 500;
+    }
+
+    .chart-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: #1677ff;
+      border-radius: 1px 1px 0 0;
+    }
+
+    .chart-filters .date-range {
+      color: #595959;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: #595959;
+      margin-bottom: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .legend-dot.mine { background: #597ef7; }
+    .legend-dot.avg { background: #adc6ff; }
+    .legend-line {
+      width: 16px;
+      height: 2px;
+      background: #fa8c16;
+      border-radius: 1px;
+    }
+
+    #trendChart {
+      width: 100%;
+      height: 280px;
+    }
+
+    .chart-body {
+      width: 100%;
+    }
+
+    /* ========== 右侧面板 ========== */
+    .profile-card {
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(180deg, #ffd6e7 0%, #ffadd2 100%);
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profile-name span:first-child {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .badge-teacher {
+      font-size: 11px;
+      padding: 2px 8px;
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+      border-radius: 4px;
+    }
+
+    .profile-school {
+      font-size: 13px;
+      color: #8c8c8c;
+      margin-bottom: 16px;
+    }
+
+    .profile-detail {
+      text-align: left;
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.8;
+      padding: 0 4px;
+    }
+
+    .profile-detail .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .profile-detail .label {
+      color: #8c8c8c;
+      flex-shrink: 0;
+    }
+
+    .profile-detail .value {
+      color: #595959;
+    }
+
+    .copy-icon {
+      display: inline-flex;
+      vertical-align: middle;
+      margin-left: 4px;
+      cursor: pointer;
+      color: #bfbfbf;
+    }
+
+    .copy-icon:hover {
+      color: #1677ff;
+    }
+
+    .section-card {
+      padding: 16px 20px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-header h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: #262626;
+    }
+
+    .section-header .more {
+      font-size: 12px;
+      color: #8c8c8c;
+    }
+
+    .course-list {
+      list-style: none;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f5f5f5;
+      gap: 12px;
+    }
+
+    .course-cover-thumb {
+      flex-shrink: 0;
+      width: 56px;
+      height: 40px;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-cover-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.28), transparent 55%);
+      pointer-events: none;
+    }
+
+    .cover-blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .cover-purple { background: linear-gradient(135deg, #b37feb 0%, #722ed1 100%); }
+    .cover-green { background: linear-gradient(135deg, #36cfc9 0%, #08979c 100%); }
+    .cover-orange { background: linear-gradient(135deg, #ffc069 0%, #fa8c16 100%); }
+    .cover-cyan { background: linear-gradient(135deg, #69c0ff 0%, #1677ff 100%); }
+    .cover-pink { background: linear-gradient(135deg, #ff85c0 0%, #eb2f96 100%); }
+
+    .course-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .course-item:first-child {
+      padding-top: 0;
+    }
+
+    .course-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .course-info .title {
+      font-size: 13px;
+      color: #262626;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .course-progress-track {
+      flex: 1;
+      height: 4px;
+      background: #f0f0f0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .course-progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #69b1ff, #1677ff);
+    }
+
+    .course-progress-pct {
+      font-size: 11px;
+      color: #8c8c8c;
+      flex-shrink: 0;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .course-info .meta {
+      font-size: 12px;
+      color: #bfbfbf;
+    }
+
+    .course-enter {
+      font-size: 12px;
+      color: #1677ff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ========== 体验中心 ========== */
+    .experience-section {
+      padding: 16px 16px 18px;
+    }
+
+    .experience-section .section-header {
+      margin-bottom: 12px;
+    }
+
+    .experience-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .exp-item {
+      background: #fafbfc;
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-height: 128px;
+    }
+
+    .exp-item:hover {
+      border-color: #d6e4ff;
+      box-shadow: 0 2px 8px rgba(22, 119, 255, 0.08);
+    }
+
+    .exp-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .exp-icon svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .exp-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #262626;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .exp-desc {
+      font-size: 11px;
+      color: #bfbfbf;
+      line-height: 1.45;
+      padding: 0 2px;
+    }
+
+    .exp-desc span {
+      display: block;
+    }
+
+    .ai-scenario-groups {
+      margin-bottom: 14px;
+    }
+
+    .ai-scenario-block {
+      margin-bottom: 10px;
+    }
+
+    .ai-scenario-block:last-child {
+      margin-bottom: 12px;
+    }
+
+    .ai-scenario-label {
+      font-size: 11px;
+      color: #8c8c8c;
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .ai-scenario-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ai-scenario-links a {
+      font-size: 12px;
+      padding: 6px 10px;
+      background: #fff;
+      border: 1px solid #f0f0f0;
+      border-radius: 6px;
+      color: #595959;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .ai-scenario-links a:hover {
+      border-color: #1677ff;
+      color: #1677ff;
+    }
+
+    .ai-scenario-links a.is-ai {
+      border-color: #efdbff;
+      background: #faf5ff;
+      color: #722ed1;
+    }
+
+    /* 灵犀悬浮按钮 · 原胶囊样式 */
+    .lingxi-fab {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px 0 14px;
+      background: linear-gradient(135deg, #1677ff 0%, #722ed1 100%);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(22, 119, 255, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .lingxi-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(22, 119, 255, 0.4);
+    }
+
+    .lingxi-fab svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .lingxi-fab.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    /* 悬浮智能体面板 · Cryon 风格 */
+    .agent-panel {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: 520px;
+      max-width: calc(100vw - 24px);
+      z-index: 950;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .agent-panel.is-expanded {
+      display: flex;
+    }
+
+    .agent-panel.is-wide {
+      width: 780px;
+    }
+
+    .agent-panel-layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .agent-sidebar {
+      width: 188px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #f0f2f5;
+      background: #fafbfc;
+      min-height: 0;
+    }
+
+    .agent-sidebar-section {
+      padding: 12px 10px 10px;
+      flex-shrink: 0;
+    }
+
+    .agent-sidebar-section.agent-sidebar-history {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: 4px;
+      border-top: 1px solid #f0f2f5;
+    }
+
+    .agent-sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8c8c8c;
+      letter-spacing: 0.02em;
+      padding: 0 6px 8px;
+    }
+
+    .agent-entry-list,
+    .agent-history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .agent-entry {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 12px;
+      color: #434343;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .agent-entry:hover {
+      background: #f0f2f5;
+      color: #1a1a1a;
+    }
+
+    .agent-entry.is-active {
+      background: #e6f4ff;
+      color: #1677ff;
+      font-weight: 500;
+    }
+
+    .agent-entry-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .agent-entry-icon.lingxi { background: linear-gradient(135deg, #e6f4ff, #f9f0ff); color: #1677ff; }
+    .agent-entry-icon.lesson { background: #f6ffed; color: #52c41a; }
+    .agent-entry-icon.data { background: #fff7e6; color: #fa8c16; }
+    .agent-entry-icon.quiz { background: #fff0f6; color: #eb2f96; }
+    .agent-entry-icon.more { background: #f5f5f5; color: #8c8c8c; }
+
+    .agent-entry span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .agent-history-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 4px 8px;
+    }
+
+    .agent-history-group {
+      margin-bottom: 10px;
+    }
+
+    .agent-history-group-label {
+      font-size: 11px;
+      color: #bfbfbf;
+      padding: 4px 6px 6px;
+    }
+
+    .agent-history-item {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 12px;
+      color: #595959;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .agent-history-item:hover {
+      background: #f0f2f5;
+      color: #1a1a1a;
+    }
+
+    .agent-history-item.is-active {
+      background: #fff;
+      color: #1677ff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .agent-main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .agent-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0f2f5;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .agent-panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .agent-panel-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .agent-head-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: #8c8c8c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .agent-head-btn:hover {
+      background: #f5f7fa;
+      color: #434343;
+    }
+
+    .agent-head-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .agent-head-btn.is-active {
+      background: #f0f7ff;
+      color: #1677ff;
+    }
+
+    .agent-body {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        linear-gradient(#fafbfc 1px, transparent 1px),
+        linear-gradient(90deg, #fafbfc 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-color: #fcfcfd;
+    }
+
+    /* —— comate Skill 对话 —— */
+    .agent-chat {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .agent-chat[hidden] { display: none !important; }
+    .agent-canvas[hidden] { display: none !important; }
+
+    .skill-msg { display: flex; max-width: 100%; }
+    .skill-msg-user { justify-content: flex-end; }
+    .skill-msg-bot { justify-content: flex-start; }
+    .skill-bubble {
+      max-width: 92%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1f1f1f;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .skill-msg-user .skill-bubble {
+      background: #1677ff;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .skill-msg-bot .skill-bubble {
+      background: #fff;
+      border: 1px solid #eceef2;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .skill-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border: 1px solid #e8ecf2;
+      border-radius: 12px;
+      padding: 12px 12px 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .skill-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .skill-card-desc {
+      font-size: 12px;
+      color: #595959;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .skill-card-hint {
+      font-size: 11px;
+      color: #8c8c8c;
+      margin-top: 8px;
+    }
+    .skill-time-tag {
+      display: inline-block;
+      font-size: 11px;
+      color: #1677ff;
+      background: #e6f4ff;
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-bottom: 8px;
+    }
+    .skill-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .skill-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      border: 1px solid #d6e4ff;
+      background: #f5f9ff;
+      color: #1677ff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .skill-chip:hover { border-color: #1677ff; background: #e6f4ff; }
+    .skill-chip-meta { font-size: 10px; color: #8c8c8c; font-weight: 400; }
+
+    .skill-option-list { display: flex; flex-direction: column; gap: 6px; }
+    .skill-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid #eceef2;
+      background: #fafbfc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .skill-option:hover { border-color: #91caff; background: #f0f7ff; }
+    .skill-option-cover {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, #1677ff, #722ed1);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; flex-shrink: 0;
+    }
+    .skill-option-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .skill-option-text strong { font-size: 12px; color: #1a1a1a; }
+    .skill-option-text em { font-size: 11px; color: #8c8c8c; font-style: normal; }
+
+    .skill-detail-list {
+      margin: 0 0 10px; padding-left: 18px;
+      font-size: 12px; color: #595959; line-height: 1.6;
+    }
+    .skill-line { font-size: 12px; color: #595959; margin-bottom: 4px; }
+    .skill-metrics { margin-bottom: 10px; }
+    .skill-metric { font-size: 12px; color: #434343; line-height: 1.55; padding: 2px 0; }
+    .skill-metric.is-lead { color: #1a1a1a; font-weight: 500; margin-bottom: 4px; }
+
+    .skill-card-actions {
+      display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap;
+    }
+    .skill-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 30px; padding: 0 12px; border-radius: 6px;
+      font-size: 12px; cursor: pointer; font-family: inherit;
+      text-decoration: none; border: 1px solid transparent;
+    }
+    .skill-btn-primary { background: #1677ff; color: #fff; border-color: #1677ff; }
+    .skill-btn-primary:hover { background: #4096ff; color: #fff; }
+    .skill-btn-ghost { background: #fff; color: #595959; border-color: #d9d9d9; }
+    .skill-btn-ghost:hover { border-color: #1677ff; color: #1677ff; }
+    .skill-btn-sm { height: 26px; padding: 0 8px; font-size: 11px; }
+    .skill-link-btn {
+      margin-top: 8px; border: none; background: none; color: #1677ff;
+      font-size: 12px; cursor: pointer; font-family: inherit; padding: 0;
+    }
+
+    .skill-invite-row { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
+    .skill-qr {
+      width: 96px; height: 96px; border: 1px solid #eceef2; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; background: #fff;
+    }
+    .skill-qr:hover { border-color: #91caff; }
+    .skill-invite-meta { font-size: 12px; color: #595959; display: flex; flex-direction: column; gap: 8px; }
+    .skill-invite-code { color: #1677ff; letter-spacing: 0.06em; }
+
+    .skill-thumb {
+      display: block; border-radius: 8px; overflow: hidden;
+      border: 1px solid #eceef2; text-decoration: none; margin-top: 4px;
+    }
+    .skill-thumb:hover { border-color: #91caff; }
+    .skill-thumb-fake {
+      height: 100px; background: linear-gradient(135deg, #eef4ff 0%, #f7f0ff 100%);
+      padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .skill-thumb-fake span { font-size: 12px; color: #1677ff; font-weight: 500; }
+    .skill-thumb-bars { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
+    .skill-thumb-bars i {
+      display: block; width: 14px; border-radius: 3px 3px 0 0;
+      background: rgba(22, 119, 255, 0.45);
+    }
+    .skill-thumb-bars i:nth-child(1) { height: 40%; }
+    .skill-thumb-bars i:nth-child(2) { height: 70%; }
+    .skill-thumb-bars i:nth-child(3) { height: 55%; }
+    .skill-thumb-bars i:nth-child(4) { height: 85%; background: rgba(114, 46, 209, 0.45); }
+
+    .agent-canvas {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px 12px;
+      overflow: visible;
+    }
+
+    .agent-orb-wrap {
+      position: relative;
+      width: 300px;
+      height: 272px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      overflow: visible;
+    }
+
+    .agent-orb-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(89, 126, 247, 0.12);
+      animation: agentRingPulse 4s ease-in-out infinite;
+    }
+
+    .agent-orb-ring.r1 { width: 196px; height: 196px; }
+    .agent-orb-ring.r2 { width: 152px; height: 152px; animation-delay: 0.6s; }
+    .agent-orb-ring.r3 { width: 108px; height: 108px; animation-delay: 1.2s; }
+
+    @keyframes agentRingPulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.02); }
+    }
+
+    .agent-orb {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #b37feb 0%, #597ef7 45%, #1677ff 100%);
+      box-shadow:
+        0 0 40px rgba(89, 126, 247, 0.45),
+        0 0 80px rgba(179, 127, 235, 0.25);
+      position: relative;
+      z-index: 1;
+    }
+
+    .agent-orb::after {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(255,255,255,0.5), transparent 60%);
+    }
+
+    .agent-float-pill {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #434343;
+      background: #fff;
+      border: 1px solid #eceef2;
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      z-index: 2;
+    }
+
+    .agent-float-pill:hover {
+      border-color: #91caff;
+      box-shadow: 0 6px 20px rgba(22, 119, 255, 0.12);
+      transform: translateY(-1px);
+      color: #1677ff;
+    }
+
+    .agent-float-pill svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .agent-float-pill.p-top { top: 0; left: 50%; transform: translateX(-50%); }
+    .agent-float-pill.p-top:hover { transform: translateX(-50%) translateY(-1px); }
+    .agent-float-pill.p-left { left: 0; top: 50%; transform: translateY(-50%); }
+    .agent-float-pill.p-left:hover { transform: translateY(-50%) translateX(-1px); }
+    .agent-float-pill.p-right { right: 0; top: 50%; transform: translateY(-50%); }
+    .agent-float-pill.p-right:hover { transform: translateY(-50%) translateX(1px); }
+    .agent-float-pill.p-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
+    .agent-float-pill.p-bottom:hover { transform: translateX(-50%) translateY(-1px); }
+
+    .agent-canvas-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      text-align: center;
+      line-height: 1.4;
+      margin-top: 0;
+      padding: 0 8px;
+      max-width: 100%;
+    }
+
+    .agent-canvas-name {
+      display: block;
+    }
+
+    .agent-canvas-hint {
+      color: #8c8c8c;
+      font-weight: 400;
+      font-size: 13px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .agent-compose {
+      padding: 0 16px 14px;
+      flex-shrink: 0;
+    }
+
+    .agent-compose-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid #e8ecf0;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .agent-compose-box:focus-within {
+      border-color: #91caff;
+      box-shadow: 0 6px 24px rgba(22, 119, 255, 0.1);
+    }
+
+    .agent-compose-box textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: #262626;
+      outline: none;
+      min-height: 22px;
+      max-height: 80px;
+      line-height: 1.5;
+    }
+
+    .agent-compose-box textarea::placeholder {
+      color: #bfbfbf;
+    }
+
+    .agent-compose-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .agent-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: #8c8c8c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .agent-icon-btn:hover {
+      background: #f5f7fa;
+      color: #1677ff;
+    }
+
+    .agent-icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .agent-send-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 10px;
+      background: #1677ff;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .agent-send-btn:hover { background: #4096ff; }
+    .agent-send-btn svg { width: 14px; height: 14px; }
+
+    .agent-view-all {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #8c8c8c;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .agent-view-all:hover { color: #1677ff; }
+
+    /* 智能备课抽屉 */
+    .ai-drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .ai-drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ai-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 400px;
+      max-width: 100%;
+      height: 100%;
+      background: #fff;
+      z-index: 1001;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ai-drawer.open {
+      transform: translateX(0);
+    }
+
+    .ai-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ai-drawer-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .ai-drawer-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f5f5f5;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      color: #8c8c8c;
+    }
+
+    .ai-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .ai-form-group {
+      margin-bottom: 16px;
+    }
+
+    .ai-form-group label {
+      display: block;
+      font-size: 13px;
+      color: #595959;
+      margin-bottom: 8px;
+    }
+
+    .ai-form-group input,
+    .ai-form-group select,
+    .ai-form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .ai-form-group textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .ai-drawer-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .ai-toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      font-size: 14px;
+      z-index: 1100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .ai-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- 左侧导航 -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#E85D04"/>
+          <path d="M8 10h12v2H8v-2zm0 4h8v2H8v-2zm0 4h10v2H8v-2z" fill="#fff"/>
+        </svg>
+        WPS 教学平台
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-item active">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2L2 7v9h5v-5h4v5h5V7L9 2z"/></svg>
+          首页
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><circle cx="12" cy="5" r="2.5"/><path d="M2 15c0-2.2 1.8-4 4-4M12 11c2.2 0 4 1.8 4 4"/></svg>
+          师生管理
+          <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+        </div>
+        <a class="nav-item" href="my-courses-restore.html" style="text-decoration:none;color:inherit">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>
+          我的课程
+        </a>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="14" height="12" rx="1"/><path d="M6 8l2 2 4-4"/></svg>
+          在线考试
+        </div>
+        <div class="nav-group open">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h12v10H3V4z"/><path d="M6 7h6M6 10h4"/></svg>
+            官方资源
+            <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+          </div>
+          <div class="nav-sub">
+            <a class="nav-sub-item" href="index.html#scope">官方题库</a>
+            <a class="nav-sub-item" href="index.html#scope">官方试卷库</a>
+            <a class="nav-sub-item" href="index.html#scope">官方课程库</a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3h10l-1 12H5L4 3z"/><path d="M7 7h4"/></svg>
+          校本资源
+          <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="14" height="14" rx="2"/><path d="M6 6h6M6 9h4"/></svg>
+          任务中心
+        </div>
+      </nav>
+
+      <div class="sidebar-footer-area">
+        <a class="switch-student" href="student-home.html" style="text-decoration:none;color:inherit">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 6h8M4 10h8M2 4l2-2 2 2M10 12l2 2 2-2"/>
+          </svg>
+          切换到学生版
+        </a>
+        <div class="sidebar-user-wrap">
+          <div class="sidebar-user-trigger">
+            <div class="sidebar-profile-avatar"></div>
+            <div class="sidebar-user-brief">
+              <span class="sidebar-user-name">演示教师</span>
+              <span class="sidebar-user-school">办公职业技能平台</span>
+            </div>
+            <span class="sidebar-user-more">···</span>
+          </div>
+          <div class="sidebar-profile-panel">
+            <div class="sidebar-profile-head">
+              <div class="sidebar-profile-user">
+                <div class="sidebar-profile-avatar"></div>
+                <div class="sidebar-profile-meta">
+                  <div class="sidebar-profile-name">演示教师 <span class="role-tag">教师</span></div>
+                  <div class="sidebar-profile-id">WPS ID：DEMO-001</div>
+                  <div class="sidebar-profile-school">办公职业技能平台</div>
+                </div>
+              </div>
+              <div class="sidebar-profile-stats">
+                <div class="stat"><strong>33</strong><span>我的课程</span></div>
+                <div class="stat"><strong>68</strong><span>学生人数</span></div>
+                <div class="stat"><strong>40</strong><span>课程班级</span></div>
+              </div>
+            </div>
+            <nav class="sidebar-profile-menu">
+              <a href="#" class="profile-menu-item">
+                <svg class="menu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+                个人资料
+              </a>
+              <a href="#" class="profile-menu-item">
+                <svg class="menu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>
+                账号设置
+              </a>
+              <a href="#" class="profile-menu-item">
+                <svg class="menu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h12v8H2V4z"/><path d="M2 6l6 4 6-4"/></svg>
+                我的消息
+              </a>
+            </nav>
+            <a href="#" class="sidebar-profile-logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <!-- 主内容区 -->
+      <main class="main-content">
+        <!-- 顶部 Banner -->
+        <section class="home-banner-visual" aria-hidden="true">
+          <svg viewBox="0 0 800 140" preserveAspectRatio="xMidYMid slice" fill="none">
+            <defs>
+              <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#dbeafe"/>
+                <stop offset="50%" stop-color="#ede9fe"/>
+                <stop offset="100%" stop-color="#fef3c7"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="140" fill="url(#bg1)"/>
+            <ellipse cx="120" cy="90" rx="70" ry="40" fill="#93c5fd" opacity="0.5"/>
+            <ellipse cx="280" cy="50" rx="50" ry="50" fill="#c4b5fd" opacity="0.45"/>
+            <rect x="380" y="35" width="90" height="70" rx="12" fill="#60a5fa" opacity="0.35" transform="rotate(-8 425 70)"/>
+            <circle cx="580" cy="75" r="45" fill="#f9a8d4" opacity="0.4"/>
+            <path d="M650 100 L720 40 L780 110 Z" fill="#34d399" opacity="0.3"/>
+            <rect x="200" y="80" width="60" height="40" rx="8" fill="#fff" opacity="0.5"/>
+          </svg>
+        </section>
+
+        <!-- 常用功能 -->
+        <section class="quick-actions">
+          <div class="quick-card">
+            <div class="quick-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            </div>
+            <div class="quick-text">
+              <h3>选择官方课程</h3>
+              <p>从官方课程库选用，直接开课上课</p>
+            </div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <div class="quick-text">
+              <h3>自主创建课程</h3>
+              <p>创建章节目录，自由构建上课单元</p>
+            </div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon purple">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="quick-text">
+              <h3>发起考试</h3>
+              <p>快速发起考试，及时检验学生学习情况</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 数据统计 -->
+        <section class="card stats-card">
+          <div class="stats-header">
+            <h2>数据统计</h2>
+            <div class="stats-filters">
+              <select class="stats-select">
+                <option selected>近30天</option>
+                <option>近半年</option>
+                <option>近一年</option>
+              </select>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item"><div class="label">我的课程</div><div class="value">33</div></div>
+            <div class="stat-item"><div class="label">学生人数</div><div class="value">68</div></div>
+            <div class="stat-item"><div class="label">课程班级</div><div class="value">40</div></div>
+            <div class="stat-item"><div class="label">创建试卷数</div><div class="value">4</div></div>
+            <div class="stat-item"><div class="label">创建考试</div><div class="value">22</div></div>
+            <div class="stat-item"><div class="label">发布考试数</div><div class="value">22</div></div>
+            <div class="stat-item"><div class="label">发布测验</div><div class="value">22</div></div>
+          </div>
+        </section>
+
+        <!-- 最近访问课程 + 通知公告 -->
+        <div class="home-middle-row">
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>最近访问课程</h3>
+              <a href="my-courses-restore.html" class="more">更多 &gt;</a>
+            </div>
+            <ul class="course-list">
+              <li class="course-item">
+                <div class="course-cover-thumb cover-green" aria-hidden="true"></div>
+                <div class="course-info">
+                  <div class="title">人工智能通识课程</div>
+                  <div class="course-progress">
+                    <div class="course-progress-track"><div class="course-progress-fill" style="width:78%"></div></div>
+                    <span class="course-progress-pct">78%</span>
+                  </div>
+                  <div class="meta">45班 · 90资源</div>
+                </div>
+                <a href="course-learning.html?course=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E9%80%9A%E8%AF%86%E8%AF%BE%E7%A8%8B&amp;archived=0" class="course-enter">进入 &gt;</a>
+              </li>
+              <li class="course-item">
+                <div class="course-cover-thumb cover-blue" aria-hidden="true"></div>
+                <div class="course-info">
+                  <div class="title">WPS 办公应用实训</div>
+                  <div class="course-progress">
+                    <div class="course-progress-track"><div class="course-progress-fill" style="width:65%"></div></div>
+                    <span class="course-progress-pct">65%</span>
+                  </div>
+                  <div class="meta">32班 · 56资源</div>
+                </div>
+                <a href="course-learning.html?course=WPS%20%E5%8A%9E%E5%85%AC%E5%BA%94%E7%94%A8%E5%AE%9E%E8%AE%AD&amp;archived=0" class="course-enter">进入 &gt;</a>
+              </li>
+              <li class="course-item">
+                <div class="course-cover-thumb cover-orange" aria-hidden="true"></div>
+                <div class="course-info">
+                  <div class="title">计算机基础与应用</div>
+                  <div class="course-progress">
+                    <div class="course-progress-track"><div class="course-progress-fill" style="width:42%"></div></div>
+                    <span class="course-progress-pct">42%</span>
+                  </div>
+                  <div class="meta">28班 · 42资源</div>
+                </div>
+                <a href="course-learning.html?course=%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%BA%94%E7%94%A8&amp;archived=0" class="course-enter">进入 &gt;</a>
+              </li>
+            </ul>
+          </section>
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>通知公告</h3>
+              <a href="#" class="more">更多 &gt;</a>
+            </div>
+            <div class="notice-empty-center">
+              <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <circle cx="40" cy="40" r="30" fill="#f7f9fc"/>
+                <path d="M40 24c-6.6 0-12 5.4-12 12v6l-3 5c-.6 1 .1 2.3 1.3 2.3h27.4c1.2 0 1.9-1.3 1.3-2.3l-3-5v-6c0-6.6-5.4-12-12-12z" fill="#ffffff" stroke="#d9d9d9" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M35 53.5a5 5 0 0 0 10 0" fill="#ffffff" stroke="#d9d9d9" stroke-width="2"/>
+                <circle cx="40" cy="22" r="2.6" fill="#91caff"/>
+              </svg>
+              <p>暂无通知</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- 教学数据趋势 -->
+        <section class="card chart-card">
+          <div class="chart-header">
+            <div class="chart-header-top">
+              <h2>教学数据趋势</h2>
+              <div class="chart-filters">
+                <select class="stats-select" id="chartRangeSelect">
+                  <option value="30d" selected>近30天</option>
+                  <option value="6m">近半年</option>
+                  <option value="1y">近1年</option>
+                </select>
+                <div class="date-range">
+                  <span id="chartDateRange">06-15 - 06-21</span>
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="2" width="12" height="11" rx="1"/><path d="M1 5h12M4 1v2M10 1v2"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="chart-tabs" id="chartSegments">
+              <button type="button" class="chart-tab active" data-tab="resource">参与课程资源学生人数</button>
+              <button type="button" class="chart-tab" data-tab="quiz">提交测验人数</button>
+              <button type="button" class="chart-tab" data-tab="exam">参与考试人数</button>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot mine"></span>人数</span>
+            </div>
+            <div id="trendChart"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 右侧面板 -->
+      <aside class="right-panel">
+        <div class="wps-id-bar">
+          WPS ID：<strong>DEMO-001</strong>
+          <span class="copy-icon" title="复制">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M2 10V3a1 1 0 011-1h7"/></svg>
+          </span>
+        </div>
+
+        <section class="card profile-card">
+          <div class="profile-avatar"></div>
+          <div class="profile-name">
+            <span>演示教师</span>
+            <span class="badge-teacher">教师</span>
+          </div>
+          <div class="profile-school">办公职业技能平台</div>
+          <div class="profile-detail">
+            <div class="row"><span class="label">角色：</span><span class="value">综合岗位部门管理员</span></div>
+          </div>
+        </section>
+
+        <section class="card experience-section">
+          <div class="section-header">
+            <h3>体验中心</h3>
+            <a href="index.html#scope" class="more">更多 &gt;</a>
+          </div>
+          <div class="experience-grid">
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#E6F4FF"/><path d="M16 32V18l8 6 8-6v14" stroke="#1677FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="exp-title">WPS 灵犀</div>
+              <div class="exp-desc"><span>智能问答与</span><span>文档协作助手</span></div>
+            </a>
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#FFF7E6"/><rect x="14" y="16" width="20" height="16" rx="2" stroke="#FA8C16" stroke-width="2"/></svg>
+              </div>
+              <div class="exp-title">AI 百宝箱</div>
+              <div class="exp-desc"><span>聚合 PPT、表格</span><span>等 AI 工具</span></div>
+            </a>
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#F9F0FF"/><path d="M24 14l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1 4-8z" stroke="#722ED1" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="exp-title">WPS AI 实验室</div>
+              <div class="exp-desc"><span>AI 实训与</span><span>智能创作</span></div>
+            </a>
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#E6FFFB"/><path d="M16 34V18h16v16M20 22h8M20 26h6" stroke="#13C2C2" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="exp-title">KOS 考试</div>
+              <div class="exp-desc"><span>认证考试</span><span>模拟练习</span></div>
+            </a>
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#F6FFED"/><rect x="14" y="16" width="20" height="14" rx="2" stroke="#52C41A" stroke-width="2"/><path d="M18 34h12" stroke="#52C41A" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="exp-title">计算机二级</div>
+              <div class="exp-desc"><span>等级考试</span><span>专项训练</span></div>
+            </a>
+            <a class="exp-item" href="index.html#scope" style="text-decoration:none;color:inherit">
+              <div class="exp-icon">
+                <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#FFF0F6"/><rect x="14" y="16" width="20" height="14" rx="2" stroke="#EB2F96" stroke-width="2"/><path d="M18 34h12" stroke="#EB2F96" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="exp-title">计算机一级</div>
+              <div class="exp-desc"><span>基础操作</span><span>模拟实训</span></div>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <button type="button" class="lingxi-fab" id="lingxiFab" aria-label="打开 comate教学助手" aria-expanded="false" aria-controls="agentPanel">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2l1.2 3.6L15 7l-3 2.4.8 3.6L10 11.2 7.2 13l.8-3.6L5 7l3.8-1.4L10 2z" fill="currentColor" opacity="0.95"/><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.2" opacity="0.35"/></svg>
+    comate教学助手
+  </button>
+
+  <aside class="agent-panel" id="agentPanel" aria-label="comate教学助手">
+    <div class="agent-panel-layout">
+      <nav class="agent-sidebar" aria-label="智能体与历史">
+        <div class="agent-sidebar-section">
+          <div class="agent-sidebar-label">智能体入口</div>
+          <ul class="agent-entry-list">
+            <li>
+              <button type="button" class="agent-entry is-active" data-agent="lingxi">
+                <span class="agent-entry-icon lingxi">C</span>
+                <span>comate教学助手</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="agent-entry" data-agent="lesson">
+                <span class="agent-entry-icon lesson">备</span>
+                <span>智能备课</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="agent-entry" data-agent="data">
+                <span class="agent-entry-icon data">数</span>
+                <span>教学数据分析</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="agent-entry" data-agent="quiz">
+                <span class="agent-entry-icon quiz">题</span>
+                <span>AI 出题助手</span>
+              </button>
+            </li>
+            <li>
+              <a class="agent-entry" href="index.html#scope" style="text-decoration:none">
+                <span class="agent-entry-icon more">+</span>
+                <span>更多智能体</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="agent-sidebar-section agent-sidebar-history">
+          <div class="agent-sidebar-label">历史记录</div>
+          <div class="agent-history-scroll">
+            <div class="agent-history-group">
+              <div class="agent-history-group-label">今天</div>
+              <ul class="agent-history-list">
+                <li><button type="button" class="agent-history-item is-active" data-prompt="我要查询人工智能通识课程演示教师的学情">演示教师学生学情</button></li>
+                <li><button type="button" class="agent-history-item" data-prompt="查询人工智能通识课程总览学情">课程总览学情</button></li>
+              </ul>
+            </div>
+            <div class="agent-history-group">
+              <div class="agent-history-group-label">昨天</div>
+              <ul class="agent-history-list">
+                <li><button type="button" class="agent-history-item" data-prompt="查询 45 班的学情">45班班级学情</button></li>
+                <li><button type="button" class="agent-history-item" data-prompt="查询课后作业 1 的完成情况">任务完成情况</button></li>
+              </ul>
+            </div>
+            <div class="agent-history-group">
+              <div class="agent-history-group-label">更早</div>
+              <ul class="agent-history-list">
+                <li><button type="button" class="agent-history-item" data-prompt="帮我创建一个官方课程">创建官方课程</button></li>
+                <li><button type="button" class="agent-history-item" data-prompt="在人工智能通识课程下创建一个叫春1班的班级">创建班级</button></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="agent-main">
+        <div class="agent-panel-head">
+          <span class="agent-panel-title">comate教学助手</span>
+          <div class="agent-panel-head-actions">
+            <button type="button" class="agent-head-btn" id="agentNew" title="新对话">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>
+            </button>
+            <button type="button" class="agent-head-btn" id="agentWiden" title="放大面板" aria-pressed="false">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg>
+            </button>
+            <button type="button" class="agent-head-btn" id="agentClose" title="收起" aria-label="收起">×</button>
+          </div>
+        </div>
+        <div class="agent-body" id="agentBody">
+      <div class="agent-canvas" id="agentCanvas">
+        <div class="agent-orb-wrap">
+          <span class="agent-orb-ring r1"></span>
+          <span class="agent-orb-ring r2"></span>
+          <span class="agent-orb-ring r3"></span>
+          <button type="button" class="agent-float-pill p-top" data-prompt="我要查询人工智能通识课程演示教师的学情">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 11l3-4 3 2 4-6"/></svg>
+            学生学情
+          </button>
+          <button type="button" class="agent-float-pill p-left" data-prompt="帮我创建一个官方课程">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 3h8v8H3z"/><path d="M5 7h4"/></svg>
+            创建官方课
+          </button>
+          <button type="button" class="agent-float-pill p-right" data-prompt="查询人工智能通识课程总览学情">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="10" height="10" rx="1"/><path d="M5 9V6M7 9V4M9 9V7"/></svg>
+            总览学情
+          </button>
+          <button type="button" class="agent-float-pill p-bottom" data-prompt="在人工智能通识课程下创建一个叫春1班的班级">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4h10v7H2z"/><path d="M4 7h6"/></svg>
+            创建班级
+          </button>
+          <div class="agent-orb" aria-hidden="true"></div>
+        </div>
+        <h3 class="agent-canvas-title">
+          <span class="agent-canvas-name" id="agentCanvasTitleText">comate教学助手</span>
+          <span class="agent-canvas-hint" id="agentCanvasSubtitle">试试：查询学情 / 创建官方课 / 建班</span>
+        </h3>
+      </div>
+      <div class="agent-chat" id="agentChat" hidden></div>
+      <div class="agent-compose">
+        <div class="agent-compose-box">
+          <textarea id="agentInput" rows="1" placeholder="例如：我要查询人工智能通识课程演示教师的学情"></textarea>
+          <div class="agent-compose-actions">
+            <button type="button" class="agent-icon-btn" title="AI 能力">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2l1 3 3 .5-2 2 .5 3-2.5-1.5L5 11l.5-3-2-2 3-.5L8 2z"/></svg>
+            </button>
+            <button type="button" class="agent-icon-btn" title="附件">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 3l4 4-5 5a2.5 2.5 0 01-3.5-3.5l6-6"/></svg>
+            </button>
+            <button type="button" class="agent-send-btn" id="agentSend" title="发送">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="agent-view-all" id="agentViewAll">查看全部能力 ▾</button>
+      </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ai-drawer-overlay" id="aiDrawerOverlay"></div>
+  <aside class="ai-drawer" id="aiDrawer" aria-labelledby="aiDrawerTitle">
+    <div class="ai-drawer-header">
+      <h3 id="aiDrawerTitle">AI 智能备课</h3>
+      <button type="button" class="ai-drawer-close" id="aiDrawerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="ai-drawer-body">
+      <div class="ai-form-group">
+        <label for="lessonCourse">关联课程</label>
+        <select id="lessonCourse">
+          <option>人工智能通识课程</option>
+          <option>新建课程（稍后命名）</option>
+        </select>
+      </div>
+      <div class="ai-form-group">
+        <label for="lessonGoal">教学目标</label>
+        <input type="text" id="lessonGoal" placeholder="例如：掌握 WPS 表格基础函数与图表" value="理解 AI 基础概念与办公智能化应用">
+      </div>
+      <div class="ai-form-group">
+        <label for="lessonHours">计划学时</label>
+        <select id="lessonHours">
+          <option>2 学时</option>
+          <option selected>4 学时</option>
+          <option>8 学时</option>
+          <option>16 学时</option>
+        </select>
+      </div>
+      <div class="ai-form-group">
+        <label for="lessonExtra">补充说明（选填）</label>
+        <textarea id="lessonExtra" placeholder="班级基础、侧重实训或理论等"></textarea>
+      </div>
+    </div>
+    <div class="ai-drawer-footer">
+      <button type="button" class="btn btn-default" id="aiDrawerCancel">取消</button>
+      <button type="button" class="btn btn-primary" id="aiDrawerSubmit">生成章节草案</button>
+    </div>
+  </aside>
+
+  <div class="ai-toast" id="aiToast" role="status"></div>
+
+  <script src="comate-skill-chat.js"></script>
+  <script>
+    (function () {
+      var toast = document.getElementById('aiToast');
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { toast.classList.remove('show'); }, 2400);
+      }
+
+      var suggestCard = document.getElementById('aiSuggestCard');
+      var btnCollapse = document.getElementById('btnCollapseSuggest');
+      if (btnCollapse && suggestCard) {
+        btnCollapse.addEventListener('click', function () {
+          var collapsed = suggestCard.classList.toggle('is-collapsed');
+          btnCollapse.textContent = collapsed ? '展开' : '收起';
+        });
+      }
+
+      var overlay = document.getElementById('aiDrawerOverlay');
+      var drawer = document.getElementById('aiDrawer');
+      function openDrawer() {
+        overlay.classList.add('open');
+        drawer.classList.add('open');
+      }
+      function closeDrawer() {
+        overlay.classList.remove('open');
+        drawer.classList.remove('open');
+      }
+
+      var btnAiLesson = document.getElementById('btnAiLesson');
+      var linkAiLesson = document.getElementById('linkAiLesson');
+      if (btnAiLesson) {
+        btnAiLesson.addEventListener('click', openDrawer);
+        btnAiLesson.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(); }
+        });
+      }
+      if (linkAiLesson) linkAiLesson.addEventListener('click', function (e) { e.preventDefault(); openDrawer(); });
+
+      document.getElementById('aiDrawerClose').addEventListener('click', closeDrawer);
+      document.getElementById('aiDrawerCancel').addEventListener('click', closeDrawer);
+      overlay.addEventListener('click', closeDrawer);
+
+      document.getElementById('aiDrawerSubmit').addEventListener('click', function () {
+        closeDrawer();
+        showToast('正在生成章节草案，完成后将跳转课程编辑（原型）');
+      });
+
+      var agentPanel = document.getElementById('agentPanel');
+      var lingxiFab = document.getElementById('lingxiFab');
+      var agentInput = document.getElementById('agentInput');
+      var agentWiden = document.getElementById('agentWiden');
+      var agentPanelTitle = document.querySelector('.agent-panel-title');
+      var agentCanvasTitleText = document.getElementById('agentCanvasTitleText');
+      var agentCanvasSubtitle = document.getElementById('agentCanvasSubtitle');
+
+      var agentNames = {
+        lingxi: 'comate教学助手',
+        lesson: '智能备课',
+        data: '教学数据分析',
+        quiz: 'AI 出题助手'
+      };
+
+      var skillChat = null;
+      if (window.ComateSkillChat) {
+        skillChat = new ComateSkillChat({
+          bodyEl: document.getElementById('agentBody'),
+          canvasEl: document.getElementById('agentCanvas'),
+          chatEl: document.getElementById('agentChat'),
+          inputEl: agentInput,
+          toastFn: showToast
+        });
+      }
+
+      function setAgentWide(wide) {
+        agentPanel.classList.toggle('is-wide', wide);
+        agentWiden.classList.toggle('is-active', wide);
+        agentWiden.setAttribute('aria-pressed', wide ? 'true' : 'false');
+        agentWiden.title = wide ? '缩小面板' : '放大面板';
+        var widenPath = agentWiden.querySelector('path');
+        if (widenPath) {
+          widenPath.setAttribute('d', wide ? 'M5 5h6v6M11 11h-6v-6' : 'M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3');
+        }
+      }
+
+      function setAgentExpanded(expanded) {
+        agentPanel.classList.toggle('is-expanded', expanded);
+        lingxiFab.classList.toggle('is-hidden', expanded);
+        lingxiFab.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (!expanded) setAgentWide(false);
+      }
+
+      function setActiveAgent(agentKey) {
+        document.querySelectorAll('.agent-entry[data-agent]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-agent') === agentKey);
+        });
+        var title = agentNames[agentKey] || agentNames.lingxi;
+        if (agentPanelTitle) agentPanelTitle.textContent = title;
+        if (agentCanvasTitleText) agentCanvasTitleText.textContent = title;
+        if (agentCanvasSubtitle) {
+          agentCanvasSubtitle.textContent = agentKey === 'lesson'
+            ? '填写课程信息，一键生成章节草案'
+            : '试试：查询学情 / 创建官方课 / 建班';
+        }
+      }
+
+      function fillAgentPrompt(text, autoSend) {
+        setAgentExpanded(true);
+        setActiveAgent('lingxi');
+        if (autoSend && skillChat && text) {
+          agentInput.value = '';
+          skillChat.handleUserText(text);
+          return;
+        }
+        agentInput.value = text || '';
+        agentInput.focus();
+      }
+
+      lingxiFab.addEventListener('click', function () {
+        setAgentExpanded(true);
+        agentInput.focus();
+      });
+
+      document.getElementById('agentClose').addEventListener('click', function () {
+        setAgentExpanded(false);
+      });
+
+      agentWiden.addEventListener('click', function () {
+        setAgentWide(!agentPanel.classList.contains('is-wide'));
+      });
+
+      document.getElementById('agentNew').addEventListener('click', function () {
+        agentInput.value = '';
+        document.querySelectorAll('.agent-history-item').forEach(function (item) {
+          item.classList.remove('is-active');
+        });
+        if (skillChat) skillChat.reset();
+        setAgentExpanded(true);
+        agentInput.focus();
+      });
+
+      document.querySelectorAll('.agent-entry[data-agent]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-agent');
+          if (key === 'lesson') {
+            setAgentExpanded(false);
+            openDrawer();
+            return;
+          }
+          setActiveAgent(key);
+          agentInput.value = '';
+          if (skillChat && key === 'lingxi') skillChat.reset();
+          agentInput.focus();
+        });
+      });
+
+      document.querySelectorAll('.agent-history-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          document.querySelectorAll('.agent-history-item').forEach(function (el) {
+            el.classList.remove('is-active');
+          });
+          item.classList.add('is-active');
+          fillAgentPrompt(item.getAttribute('data-prompt'), true);
+        });
+      });
+
+      document.querySelectorAll('.agent-float-pill[data-prompt]').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          fillAgentPrompt(pill.getAttribute('data-prompt'), true);
+        });
+      });
+
+      function sendAgentMessage() {
+        var text = agentInput.value.trim();
+        if (!text) return;
+        agentInput.value = '';
+        if (skillChat) {
+          skillChat.handleUserText(text);
+        } else {
+          showToast('comate正在处理：「' + (text.length > 20 ? text.slice(0, 20) + '…' : text) + '」');
+        }
+      }
+
+      document.getElementById('agentSend').addEventListener('click', sendAgentMessage);
+      agentInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendAgentMessage();
+        }
+      });
+
+      document.getElementById('agentViewAll').addEventListener('click', function () {
+        window.location.href = 'index.html#scope';
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!agentPanel.classList.contains('is-expanded')) return;
+        if (agentPanel.contains(e.target)) return;
+        if (lingxiFab.contains(e.target)) return;
+        setAgentExpanded(false);
+      });
+
+      var bannerAiLesson = document.getElementById('bannerAiLesson');
+      if (bannerAiLesson) bannerAiLesson.addEventListener('click', openDrawer);
+
+      var bannerSlides = document.querySelectorAll('.banner-slide');
+      var bannerDots = document.querySelectorAll('.banner-dot');
+      var bannerIndex = 0;
+      var bannerTimer;
+
+      function goBannerSlide(index) {
+        bannerIndex = index;
+        bannerSlides.forEach(function (s, i) { s.classList.toggle('active', i === index); });
+        bannerDots.forEach(function (d, i) { d.classList.toggle('active', i === index); });
+      }
+
+      function nextBannerSlide() {
+        goBannerSlide((bannerIndex + 1) % bannerSlides.length);
+      }
+
+      function startBannerAuto() {
+        clearInterval(bannerTimer);
+        bannerTimer = setInterval(nextBannerSlide, 6000);
+      }
+
+      bannerDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          goBannerSlide(parseInt(dot.getAttribute('data-index'), 10));
+          startBannerAuto();
+        });
+      });
+
+      if (bannerSlides.length > 1) startBannerAuto();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var chartDom = document.getElementById('trendChart');
+      var myChart = echarts.init(chartDom);
+      var chartDateRangeEl = document.getElementById('chartDateRange');
+
+      var timeRanges = {
+        '30d': {
+          labels: ['06-15~06-21'],
+          dateRangeText: '06-15 - 06-21',
+          barWidth: 48,
+          isWeekly: false
+        },
+        '6m': {
+          labels: ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'],
+          dateRangeText: '2026-01 - 2026-06',
+          barWidth: 18,
+          isWeekly: false
+        },
+        '1y': {
+          labels: [
+            '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12',
+            '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'
+          ],
+          dateRangeText: '2025-07 - 2026-06',
+          barWidth: 14,
+          isWeekly: false
+        },
+        custom: {
+          labels: [
+            '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12',
+            '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'
+          ],
+          dateRangeText: '2025-07 - 2026-06',
+          barWidth: 14,
+          isWeekly: false
+        }
+      };
+
+      var chartData = {
+        resource: {
+          '30d': [86],
+          '6m': [91, 88, 95, 102, 98, 108],
+          '1y': [58, 62, 68, 72, 78, 85, 91, 88, 95, 102, 98, 108],
+          custom: [58, 62, 68, 72, 78, 85, 91, 88, 95, 102, 98, 108]
+        },
+        quiz: {
+          '30d': [42],
+          '6m': [58, 62, 68, 74, 71, 79],
+          '1y': [32, 38, 42, 45, 48, 52, 58, 62, 68, 74, 71, 79],
+          custom: [32, 38, 42, 45, 48, 52, 58, 62, 68, 74, 71, 79]
+        },
+        exam: {
+          '30d': [58],
+          '6m': [128, 132, 138, 142, 135, 145],
+          '1y': [88, 95, 102, 108, 115, 120, 128, 132, 138, 142, 135, 145],
+          custom: [88, 95, 102, 108, 115, 120, 128, 132, 138, 142, 135, 145]
+        }
+      };
+
+      var activeTab = 'resource';
+      var activeRange = '30d';
+
+      function getRangeConfig(range) {
+        return timeRanges[range] || timeRanges['1y'];
+      }
+
+      function buildOption(tab, range) {
+        var rangeCfg = getRangeConfig(range);
+        var values = chartData[tab][range] || chartData[tab]['1y'];
+        var maxVal = Math.max.apply(null, values);
+        return {
+          grid: { left: 48, right: 16, top: 24, bottom: rangeCfg.isWeekly ? 48 : 40 },
+          tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(255,255,255,0.96)',
+            borderColor: '#eee',
+            borderWidth: 1,
+            textStyle: { color: '#333', fontSize: 12 },
+            formatter: function (params) {
+              var p = params[0];
+              if (!p) return '';
+              return '<div style="padding:4px 0">' +
+                '<div style="color:#8c8c8c;font-size:11px;margin-bottom:4px">' + p.axisValue + '</div>' +
+                '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + p.color + ';margin-right:6px"></span>人数：' + p.value +
+                '</div>';
+            }
+          },
+          xAxis: {
+            type: 'category',
+            data: rangeCfg.labels,
+            axisLine: { lineStyle: { color: '#e8e8e8' } },
+            axisTick: { show: false },
+            axisLabel: {
+              color: '#8c8c8c',
+              fontSize: 11,
+              interval: 0,
+              rotate: rangeCfg.isWeekly ? 24 : 0
+            }
+          },
+          yAxis: {
+            type: 'value',
+            max: Math.ceil(maxVal / 20) * 20 || 100,
+            interval: 20,
+            min: 0,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            splitLine: { lineStyle: { color: '#f0f0f0', type: 'dashed' } },
+            axisLabel: { color: '#8c8c8c', fontSize: 11 }
+          },
+          series: [
+            {
+              name: 'mine',
+              type: 'bar',
+              barWidth: rangeCfg.barWidth,
+              itemStyle: { color: '#597ef7', borderRadius: [2, 2, 0, 0] },
+              data: values
+            }
+          ]
+        };
+      }
+
+      function refreshChart() {
+        var rangeCfg = getRangeConfig(activeRange);
+        if (chartDateRangeEl) chartDateRangeEl.textContent = rangeCfg.dateRangeText;
+        myChart.setOption(buildOption(activeTab, activeRange), true);
+        myChart.dispatchAction({
+          type: 'showTip',
+          seriesIndex: 0,
+          dataIndex: rangeCfg.labels.length - 1
+        });
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('#chartSegments .chart-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        refreshChart();
+      }
+
+      function switchRange(range) {
+        activeRange = range;
+        refreshChart();
+      }
+
+      switchTab('resource');
+
+      window.addEventListener('resize', function () { myChart.resize(); });
+
+      document.querySelectorAll('#chartSegments .chart-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      var chartRangeSelect = document.getElementById('chartRangeSelect');
+      if (chartRangeSelect) {
+        chartRangeSelect.addEventListener('change', function () {
+          switchRange(chartRangeSelect.value);
+        });
+      }
+
+      document.querySelectorAll('.stats-card .stats-filters .filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.stats-card .stats-filters .filter-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

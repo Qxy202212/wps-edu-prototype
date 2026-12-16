@@ -1,0 +1,153 @@
+.web-office {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--edu-fill-regular);
+}
+
+.web-office__toolbar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  min-height: 40px;
+  margin: 4px 8px 0;
+  padding: 4px 8px;
+  overflow: auto;
+  background: var(--edu-white);
+  border: 1px solid var(--edu-line-light);
+  border-radius: var(--edu-radius-lg);
+  white-space: nowrap;
+}
+
+.web-office__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 4px;
+}
+
+.web-office__group + .web-office__group {
+  border-left: 1px solid var(--edu-line-regular);
+  padding-inline-start: 8px;
+}
+
+.web-office__tool, .web-office__select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--edu-radius-sm);
+  background: transparent;
+  color: var(--edu-gray-8);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.web-office__tool:hover:not(:disabled), .web-office__select:hover:not(:disabled) {
+  background: var(--edu-fill-light);
+}
+
+.web-office__tool[aria-pressed="true"] { background: var(--edu-fill-medium); color: var(--edu-text-primary); }
+.web-office__tool:disabled, .web-office__select:disabled { opacity: .4; cursor: default; }
+.web-office__select:focus-visible { outline: 2px solid var(--edu-brand-6); outline-offset: -2px; }
+.web-office__tool svg { flex: none; }
+.web-office__tool--color svg { color: var(--edu-brand-7); }
+.web-office__tool--marker svg { color: var(--edu-warning); }
+.web-office__tool--insert svg { color: var(--edu-success); }
+.web-office__font { min-width: 76px; }
+.web-office__size { min-width: 44px; }
+.web-office__style { min-width: 64px; }
+
+.web-office__surface {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 24px 24px;
+}
+
+.web-office__toolbar, .web-office__surface { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.web-office__toolbar:is(:hover, :focus-within), .web-office__surface:is(:hover, :focus-within) {
+  scrollbar-color: var(--edu-line-medium) transparent;
+}
+
+.web-office__paper {
+  width: min(794px, 100%);
+  min-height: 1123px;
+  margin: 0 auto;
+  padding: 64px 80px;
+  background: var(--edu-white);
+  box-shadow: var(--edu-shadow-xs);
+  color: var(--edu-text-primary);
+  font: 16px/1.65 SimSun, "Songti SC", serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  zoom: var(--paper-zoom, 1);
+}
+
+.web-office__paper:focus-visible { outline: 0; }
+.web-office__paper h1 { margin: 0 0 20px; font-size: 24px; }
+.web-office__paper h2 { margin: 16px 0 8px; font-size: 18px; }
+.web-office__paper p { margin: 0 0 8px; }
+.web-office__paper table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.web-office__paper td { padding: 4px 8px; border: 1px solid var(--edu-line-medium); height: 32px; }
+.web-office__paper tr:first-child td { background: var(--edu-fill-light); }
+
+.web-office__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 12px;
+  background: var(--edu-white);
+  border-top: 1px solid var(--edu-line-light);
+  color: var(--edu-text-secondary);
+  font-size: 12px;
+}
+
+.web-office__status .web-office__select { height: 24px; }
+.web-office__view-label { padding: 0 8px; color: var(--edu-text-secondary); font-size: 12px; }
+.web-office__surface--slides { padding: 0; }
+
+.web-office__formula {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  color: var(--edu-text-secondary);
+  font-size: 12px;
+}
+
+.web-office__formula output {
+  min-width: 48px;
+  padding: 4px 8px;
+  border: 1px solid var(--edu-line-regular);
+  border-radius: var(--edu-radius-sm);
+  text-align: center;
+}
+
+.web-office__formula input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--edu-line-regular);
+  border-radius: var(--edu-radius-sm);
+  color: var(--edu-text-primary);
+}
+
+@media (max-width: 768px) {
+  .web-office__surface { padding-inline: 8px; }
+  .web-office__surface--slides { padding: 0; }
+  .web-office__paper { padding: 32px 24px; min-height: 720px; }
+}

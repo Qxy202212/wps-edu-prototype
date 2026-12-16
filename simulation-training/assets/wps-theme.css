@@ -1,0 +1,375 @@
+/* ==========================================================================
+   WPS 教学平台 视觉主题 (edu-study-platform)
+   来源：https://edu.wps.cn/app/study-platform 线上样式表 + 渲染实测
+   用法：<link rel="stylesheet" href="theme.css">，然后使用 .edu-* 类
+   ========================================================================== */
+
+:root {
+  /* ---------- 品牌蓝阶 ---------- */
+  --edu-brand-1: #EDF4FF;
+  --edu-brand-2: #D6E6FF;
+  --edu-brand-3: #A6C8FF;
+  --edu-brand-4: #74A9FD;
+  --edu-brand-5: #458BFA;
+  --edu-brand-6: #1F69E0;   /* 主色：按钮、选中、链接 */
+  --edu-brand-7: #1E5FC7;   /* 按压、深色文字 */
+  --edu-brand-8: #174CA0;
+  --edu-brand-9: #0F3A80;
+  --edu-brand-10: #0A306C;
+
+  /* ---------- 品牌渐变（登录页左栏） ---------- */
+  --edu-gradient-brand: linear-gradient(135deg, #2F59F1 0%, #214BCB 100%);
+  --edu-gradient-brand-soft: linear-gradient(135deg, #458BFA 0%, #1F69E0 100%);
+  --edu-gradient-header: linear-gradient(90deg, #1F69E0 0%, #2F59F1 100%);
+
+  /* ---------- 中性灰阶 ---------- */
+  --edu-gray-1: #F5F5F5;
+  --edu-gray-2: #F0F0F0;
+  --edu-gray-3: #E6E6E6;
+  --edu-gray-4: #DBDBDB;
+  --edu-gray-5: #C2C2C2;
+  --edu-gray-6: #919191;
+  --edu-gray-7: #6B6B6B;
+  --edu-gray-8: #575757;
+  --edu-gray-9: #333333;
+  --edu-gray-10: #0D0D0D;
+  --edu-white: #FFFFFF;
+
+  /* ---------- 语义色 ---------- */
+  --edu-text-primary: #0D0D0D;
+  --edu-text-secondary: #6B6B6B;
+  --edu-text-tertiary: rgba(13, 13, 13, 0.46);
+  --edu-text-disabled: rgba(13, 13, 13, 0.27);
+  --edu-text-inverse: #FFFFFF;
+  --edu-text-brand: #1E5FC7;
+
+  --edu-line-light: rgba(13, 13, 13, 0.06);
+  --edu-line-regular: rgba(13, 13, 13, 0.12);
+  --edu-line-medium: rgba(13, 13, 13, 0.24);
+  --edu-line-heavy: rgba(13, 13, 13, 0.48);
+
+  --edu-fill-light: #F5F5F5;
+  --edu-fill-regular: #F0F0F0;
+  --edu-fill-medium: #E6E6E6;
+  --edu-fill-heavy: #DBDBDB;
+  --edu-bg-page: #F5F5F5;
+  --edu-bg-card: #FFFFFF;
+  --edu-bg-hover: rgba(13, 13, 13, 0.06);
+  --edu-bg-pressed: rgba(13, 13, 13, 0.1);
+
+  /* ---------- 状态色 ---------- */
+  --edu-success: #347317;
+  --edu-success-bg: #E9F6E3;
+  --edu-warning: #C25010;
+  --edu-warning-bg: #FEF1EA;
+  --edu-error: #BB2726;
+  --edu-error-bg: #FEF1F1;
+  --edu-info: #1E5FC7;
+  --edu-info-bg: #EDF4FF;
+  --edu-ai: #682AEF;
+  --edu-ai-bg: #F6F9FF;
+
+  /* ---------- 字体 ---------- */
+  --edu-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", "PingFang SC", "Noto Sans", "Noto Sans CJK SC",
+    "Microsoft YaHei", "微软雅黑", sans-serif;
+  --edu-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --edu-fs-xs: 12px;
+  --edu-fs-sm: 14px;
+  --edu-fs-base: 16px;
+  --edu-fs-md: 18px;
+  --edu-fs-lg: 20px;
+  --edu-fs-xl: 24px;
+  --edu-fs-2xl: 28px;
+  --edu-fs-display: 48px;
+
+  --edu-fw-regular: 400;
+  --edu-fw-bold: 600;
+
+  /* ---------- 圆角 ---------- */
+  --edu-radius-xs: 2px;
+  --edu-radius-sm: 4px;
+  --edu-radius-md: 6px;
+  --edu-radius-lg: 8px;
+  --edu-radius-xl: 12px;
+  --edu-radius-pill: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --edu-shadow-xs: 0 2px 6px rgba(13, 13, 13, 0.06);
+  --edu-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06);
+  --edu-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+  --edu-shadow-lg: 0 12px 32px rgba(13, 13, 13, 0.08);   /* 卡片展示态 */
+  --edu-shadow-pop: 0 12px 32px 4px rgba(0, 0, 0, 0.04), 0 8px 20px rgba(0, 0, 0, 0.08);
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --edu-space-1: 4px;
+  --edu-space-2: 8px;
+  --edu-space-3: 12px;
+  --edu-space-4: 16px;
+  --edu-space-5: 20px;
+  --edu-space-6: 24px;
+  --edu-space-8: 32px;
+  --edu-space-10: 40px;
+  --edu-space-12: 48px;
+
+  /* ---------- 动效 ---------- */
+  --edu-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --edu-duration: 0.2s;
+}
+
+/* --------------------------------------------------------------------------
+   基础
+   -------------------------------------------------------------------------- */
+.edu-root,
+.edu-root * {
+  box-sizing: border-box;
+}
+
+.edu-root {
+  font-family: var(--edu-font-family);
+  font-size: var(--edu-fs-sm);
+  line-height: 1.5;
+  color: var(--edu-text-primary);
+  background: var(--edu-bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   按钮
+   -------------------------------------------------------------------------- */
+.edu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--edu-space-2);
+  height: 32px;
+  padding: 0 var(--edu-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--edu-radius-md);
+  font-family: inherit;
+  font-size: var(--edu-fs-sm);
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--edu-duration) var(--edu-ease),
+    border-color var(--edu-duration) var(--edu-ease),
+    color var(--edu-duration) var(--edu-ease);
+}
+
+.edu-btn--primary {
+  background: var(--edu-brand-6);
+  color: var(--edu-text-inverse);
+}
+.edu-btn--primary:hover { background: var(--edu-brand-5); }
+.edu-btn--primary:active { background: var(--edu-brand-7); }
+
+.edu-btn--default {
+  background: var(--edu-white);
+  border-color: var(--edu-line-regular);
+  color: var(--edu-text-primary);
+}
+.edu-btn--default:hover {
+  background: var(--edu-fill-light);
+  border-color: var(--edu-line-medium);
+}
+
+.edu-btn--text {
+  background: transparent;
+  color: var(--edu-text-brand);
+  padding: 0 var(--edu-space-2);
+}
+.edu-btn--text:hover { background: var(--edu-brand-1); }
+
+.edu-btn--danger {
+  background: var(--edu-white);
+  border-color: var(--edu-error);
+  color: var(--edu-error);
+}
+.edu-btn--danger:hover { background: var(--edu-error-bg); }
+
+.edu-btn--lg {
+  height: 54px;
+  padding: 0 19px;
+  font-size: var(--edu-fs-md);
+  border-radius: var(--edu-radius-md);
+}
+.edu-btn--sm { height: 26px; padding: 0 var(--edu-space-3); font-size: var(--edu-fs-xs); }
+.edu-btn--block { width: 100%; }
+.edu-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* --------------------------------------------------------------------------
+   卡片
+   -------------------------------------------------------------------------- */
+.edu-card {
+  background: var(--edu-bg-card);
+  border-radius: var(--edu-radius-lg);
+  padding: var(--edu-space-6);
+}
+.edu-card--bordered { border: 1px solid var(--edu-line-regular); }
+.edu-card--elevated { box-shadow: var(--edu-shadow-lg); }
+.edu-card__title {
+  margin: 0 0 var(--edu-space-4);
+  font-size: var(--edu-fs-base);
+  font-weight: var(--edu-fw-bold);
+  color: var(--edu-text-primary);
+}
+.edu-card__desc { color: var(--edu-text-secondary); font-size: var(--edu-fs-xs); }
+
+/* 数据卡（白底浮起小卡 + 图标 + 标签 + 数值） */
+.edu-stat {
+  background: var(--edu-white);
+  border-radius: var(--edu-radius-lg);
+  box-shadow: var(--edu-shadow-lg);
+  padding: var(--edu-space-4);
+  min-width: 180px;
+}
+.edu-stat__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--edu-fs-xs);
+  font-weight: var(--edu-fw-bold);
+  color: var(--edu-text-primary);
+}
+.edu-stat__label .edu-dot {
+  width: 6px; height: 6px; border-radius: var(--edu-radius-pill);
+  background: var(--edu-brand-6);
+}
+.edu-stat__value {
+  margin-top: var(--edu-space-1);
+  font-size: var(--edu-fs-xl);
+  font-weight: var(--edu-fw-bold);
+  color: var(--edu-brand-7);
+  font-variant-numeric: tabular-nums;
+}
+.edu-stat__meta { margin-top: 2px; font-size: 11px; color: var(--edu-text-tertiary); }
+
+/* --------------------------------------------------------------------------
+   表单
+   -------------------------------------------------------------------------- */
+.edu-field { display: flex; flex-direction: column; gap: 6px; }
+.edu-label {
+  font-size: var(--edu-fs-sm);
+  color: var(--edu-text-primary);
+}
+.edu-label--required::after { content: " *"; color: var(--edu-error); }
+.edu-input {
+  height: 36px;
+  padding: 0 var(--edu-space-3);
+  border: 1px solid var(--edu-line-regular);
+  border-radius: var(--edu-radius-md);
+  background: var(--edu-white);
+  font-family: inherit;
+  font-size: var(--edu-fs-sm);
+  color: var(--edu-text-primary);
+  outline: none;
+  transition: border-color var(--edu-duration) var(--edu-ease),
+    box-shadow var(--edu-duration) var(--edu-ease);
+}
+.edu-input::placeholder { color: var(--edu-text-tertiary); }
+.edu-input:hover { border-color: var(--edu-line-medium); }
+.edu-input:focus {
+  border-color: var(--edu-brand-6);
+  box-shadow: 0 0 0 2px var(--edu-brand-2);
+}
+.edu-input--error { border-color: var(--edu-error); }
+.edu-help { font-size: var(--edu-fs-xs); color: var(--edu-text-tertiary); }
+
+/* --------------------------------------------------------------------------
+   标签
+   -------------------------------------------------------------------------- */
+.edu-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--edu-space-2);
+  border-radius: var(--edu-radius-sm);
+  font-size: var(--edu-fs-xs);
+  background: var(--edu-fill-regular);
+  color: var(--edu-text-secondary);
+}
+.edu-tag--brand { background: var(--edu-brand-1); color: var(--edu-brand-7); }
+.edu-tag--success { background: var(--edu-success-bg); color: var(--edu-success); }
+.edu-tag--warning { background: var(--edu-warning-bg); color: var(--edu-warning); }
+.edu-tag--error { background: var(--edu-error-bg); color: var(--edu-error); }
+.edu-tag--ai { background: var(--edu-ai-bg); color: var(--edu-ai); }
+
+/* --------------------------------------------------------------------------
+   表格
+   -------------------------------------------------------------------------- */
+.edu-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--edu-white);
+  border-radius: var(--edu-radius-lg);
+  overflow: hidden;
+  font-size: var(--edu-fs-sm);
+}
+.edu-table th {
+  height: 44px;
+  padding: 0 var(--edu-space-4);
+  text-align: left;
+  font-weight: var(--edu-fw-bold);
+  color: var(--edu-text-primary);
+  background: var(--edu-fill-light);
+  border-bottom: 1px solid var(--edu-line-light);
+}
+.edu-table td {
+  height: 48px;
+  padding: 0 var(--edu-space-4);
+  color: var(--edu-text-primary);
+  border-bottom: 1px solid var(--edu-line-light);
+}
+.edu-table tbody tr:last-child td { border-bottom: none; }
+.edu-table tbody tr:hover td { background: var(--edu-bg-hover); }
+
+/* --------------------------------------------------------------------------
+   侧边导航
+   -------------------------------------------------------------------------- */
+.edu-sider {
+  width: 200px;
+  background: var(--edu-white);
+  border-right: 1px solid var(--edu-line-light);
+  padding: var(--edu-space-3);
+}
+.edu-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--edu-space-2);
+  height: 40px;
+  padding: 0 var(--edu-space-3);
+  border-radius: var(--edu-radius-md);
+  color: var(--edu-text-primary);
+  font-size: var(--edu-fs-sm);
+  cursor: pointer;
+}
+.edu-menu-item:hover { background: var(--edu-bg-hover); }
+.edu-menu-item.is-active {
+  background: var(--edu-brand-1);
+  color: var(--edu-brand-7);
+  font-weight: var(--edu-fw-bold);
+}
+
+/* --------------------------------------------------------------------------
+   布局工具
+   -------------------------------------------------------------------------- */
+.edu-page { min-height: 100vh; background: var(--edu-bg-page); }
+.edu-header {
+  height: 56px;
+  padding: 0 var(--edu-space-6);
+  background: var(--edu-white);
+  border-bottom: 1px solid var(--edu-line-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.edu-container { max-width: 1200px; margin: 0 auto; padding: var(--edu-space-6); }
+.edu-grid { display: grid; gap: var(--edu-space-4); }
+.edu-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.edu-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.edu-text-secondary { color: var(--edu-text-secondary); }
+.edu-text-tertiary { color: var(--edu-text-tertiary); }
+.edu-title { font-size: var(--edu-fs-xl); font-weight: var(--edu-fw-bold); margin: 0 0 var(--edu-space-1); }
+.edu-subtitle { font-size: var(--edu-fs-sm); color: var(--edu-text-secondary); margin: 0; }

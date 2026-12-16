@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课程学习 - 计算机应用基础 · WPS 教学平台</title>
+  <link rel="stylesheet" href="student-course-cover.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: #262626;
+      background: #f3f6fb;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font-family: inherit; }
+
+    .topbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #262626;
+    }
+    .back:hover { background: #f5f5f5; }
+    .fold {
+      width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid #d9d9d9; border-radius: 4px; background: #fff; color: #8c8c8c; cursor: pointer; padding: 0;
+    }
+    .fold:hover { color: #262626; background: #fafafa; }
+    .course-side.is-collapsed { width: 0; padding: 0; border: 0; overflow: hidden; }
+
+    .layout { display: flex; min-height: calc(100vh - 48px); }
+    .course-side {
+      width: 220px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #f0f0f0;
+      padding: 16px 12px;
+    }
+    .cover {
+      height: 112px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(160deg, #d7ecff 0%, #8ec8ff 42%, #5aa8f5 100%);
+    }
+    .cover svg { width: 100%; height: 100%; display: block; }
+    .cover .student-course-cover__actions {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    .cover .student-course-cover__intro {
+      border: 0;
+      background: rgba(255,255,255,.92);
+      color: #1677ff;
+      font-size: 12px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .course-nav { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
+    .course-nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      color: #595959;
+      font-size: 14px;
+    }
+    .course-nav a svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .course-nav a.active { background: #e6f4ff; color: #1677ff; font-weight: 600; }
+    .course-nav a:hover:not(.active) { background: #fafafa; }
+
+    .main { flex: 1; min-width: 0; padding: 16px 20px 40px; }
+    .page-title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+    .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .level {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #8c8c8c;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .level select, .search {
+      height: 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .level select { padding: 0 28px 0 10px; min-width: 120px; }
+    .search {
+      width: min(360px, 46vw);
+      padding: 0 12px 0 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%23bfbfbf' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px 50%;
+      outline: none;
+    }
+    .search:focus, .level select:focus { border-color: #1677ff; outline: none; }
+
+    #catalog {
+      min-height: calc(100vh - 136px);
+      padding: 8px 12px 24px;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tree { background: transparent; }
+    .res, .node-hd {
+      display: flex; align-items: flex-start; gap: 8px; width: 100%;
+      padding: 6px 4px; border: 0; border-radius: 4px; background: transparent;
+      color: #262626; font-size: 14px; line-height: 22px;
+    }
+    .node-hd { align-items: center; cursor: pointer; text-align: left; font-weight: 600; }
+    .res:hover,
+    .res:focus-visible { background: #e6f4ff; }
+    .res-main { min-width: 0; flex: 1; }
+    .res-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    a.res { text-decoration: none; }
+    .caret {
+      width: 14px; height: 14px;
+      color: #8c8c8c;
+      flex-shrink: 0;
+      transition: transform .15s;
+    }
+    .node.closed > .node-hd .caret { transform: rotate(-90deg); }
+    .node.closed > .node-bd { display: none; }
+    .node-bd { padding-left: 22px; }
+    .doc-ico, .play, .ppt, .folder { width: 16px; height: 16px; flex-shrink: 0; margin-top: 3px; }
+    .node-hd .folder { margin-top: 0; }
+    .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .node-hd .name { flex: 1; font-weight: 600; }
+    .badge {
+      flex-shrink: 0; font-size: 12px; line-height: 18px;
+    }
+    .badge.done, .badge.ended { color: #8c8c8c; }
+    .badge.doing { color: #52c41a; }
+    .badge.wait, .badge.todo { color: #1677ff; }
+    .meta { display: block; margin-top: 2px; font-size: 12px; color: #bfbfbf; line-height: 18px; }
+    .go-on {
+      margin-left: 8px; align-self: center; flex-shrink: 0;
+      color: #1677ff; font-size: 14px; line-height: 22px;
+      opacity: 0; pointer-events: none;
+    }
+    .res:hover .go-on,
+    .res:focus-visible .go-on { opacity: 1; }
+    .empty {
+      padding: 48px 16px;
+      text-align: center;
+      color: #8c8c8c;
+      background: #fff;
+      border-radius: 8px;
+    }
+    .panel { display: none; }
+    .panel.show { display: block; }
+    .exam-card, .learn-card, .quiz-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .exam-card h3, .quiz-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .muted { color: #8c8c8c; font-size: 13px; }
+    .learn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .learn-card b { display: block; font-size: 22px; margin-bottom: 4px; }
+    .learn-card span { color: #8c8c8c; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="back" id="backBtn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      <span id="courseName">计算机应用基础</span>
+    </button>
+    <button type="button" class="fold" id="foldBtn" aria-label="收起菜单" title="收起菜单">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.75" y="2.25" width="12.5" height="11.5" rx="1.5"/><path d="M6 2.25v11.5"/></svg>
+    </button>
+  </header>
+  <div class="layout">
+    <aside class="course-side" id="courseSide">
+      <div class="student-course-cover" id="cover">
+        <div class="student-course-cover__title" id="coverTitle">计算机<br>应用基础</div>
+        <svg viewBox="0 0 196 112" id="coverArt" aria-hidden="true" style="display: none"></svg>
+        <div class="student-course-cover__actions">
+          <button type="button" class="student-course-cover__intro">课程介绍</button>
+        </div>
+      </div>
+      <nav class="course-nav">
+        <a href="#" data-tab="study" class="active">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h12M4 10h12M4 15h8"/></svg>
+          课程学习
+        </a>
+        <a href="#" data-tab="quiz">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="10" height="14" rx="1.5"/><path d="M8 9.5 9.4 11 12.5 8"/></svg>
+          实训测验
+        </a>
+        <a href="student-simulation-list.html" id="simulationEntry">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m10 3 6.2 3.3v6.4L10 16l-6.2-3.3V6.3z"/><path d="M10 9.3 16.2 6.3M10 9.3 3.8 6.3M10 9.3V16"/></svg>
+          仿真案例
+        </a>
+        <a href="#" data-tab="exam">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 8h6M7 11h6"/></svg>
+          我的考试
+        </a>
+        <a href="#" data-tab="learn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15V9M10 15V5M16 15v-6"/></svg>
+          我的学情
+        </a>
+      </nav>
+    </aside>
+    <main class="main">
+      <section class="panel show" id="panel-study">
+        <h1 class="page-title">课程学习</h1>
+        <div class="toolbar" id="studyTools">
+          <label class="level">默认层级
+            <select id="level">
+              <option value="1">1 级 · 模块</option>
+              <option value="2">2 级 · 单元</option>
+              <option value="3">3 级 · 节</option>
+              <option value="all" selected>全部展开</option>
+            </select>
+          </label>
+          <input class="search" id="search" type="search" placeholder="搜索目录/资源名称" autocomplete="off">
+        </div>
+        <div id="catalog"></div>
+      </section>
+      <section class="panel" id="panel-quiz">
+        <h1 class="page-title">实训测验</h1>
+        <article class="quiz-card">
+          <h3>计算机基础-小节测验</h3>
+          <p class="muted">计算机应用基础 · 未完成</p>
+        </article>
+      </section>
+      <section class="panel" id="panel-exam">
+        <h1 class="page-title">我的考试</h1>
+        <article class="exam-card">
+          <h3>遇到随考的操作</h3>
+          <p class="muted">12月14日 00:00 开放 · 随到随考 · 计算机应用基础</p>
+        </article>
+      </section>
+      <section class="panel" id="panel-learn">
+        <h1 class="page-title">我的学情</h1>
+        <div class="learn-grid">
+          <article class="learn-card"><b>0%</b><span>学习进度</span></article>
+          <article class="learn-card"><b>0 h</b><span>学习时长</span></article>
+          <article class="learn-card"><b>0</b><span>已完成资源</span></article>
+          <article class="learn-card"><b>—</b><span>最近成绩</span></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    var COURSES = {
+      cs: {
+        name: '计算机应用基础',
+        tone: 'cs',
+        resources: true
+      },
+      ai: {
+        name: '人工智能通识',
+        tone: 'ai',
+        resources: false,
+        empty: '该课程暂无已发布的学习目录'
+      },
+      kos: {
+        name: '金山办公的第一堂课',
+        tone: 'kos',
+        resources: false,
+        empty: '该课程暂无已发布的学习目录'
+      }
+    };
+
+    var TREE = [
+      { type: 'file', kind: 'doc', name: '《计算机应用基础》-课程方案', status: 'done', statusText: '已完成', meta: '资料　无截止时间　72.82 KB' },
+      { type: 'folder', name: '模块1 计算机基础与数字素养', children: [
+        { type: 'folder', name: '单元1 计算机基础', children: [
+          { type: 'folder', name: '第1节 计算机的诞生与发展', children: [
+            { type: 'file', kind: 'video', name: '计算机的诞生与发展', status: 'doing', statusText: '进行中', meta: '视频　无截止时间　148.91 MB', active: true, cont: true },
+            { type: 'file', kind: 'ppt', name: '计算机的诞生与发展', status: 'done', statusText: '已完成', meta: '课件　无截止时间　5.61 MB' }
+          ]},
+          { type: 'folder', name: '第2节 信息与编码', children: [
+            { type: 'file', kind: 'video', name: '信息与编码', status: 'doing', statusText: '进行中', meta: '视频　无截止时间　122.84 MB' },
+            { type: 'file', kind: 'ppt', name: '信息与编码', status: 'done', statusText: '已完成', meta: '课件　无截止时间　5.45 MB' }
+          ]}
+        ]},
+        { type: 'folder', name: '单元2 计算机的工作原理', children: [
+          { type: 'folder', name: '第1节 计算机的系统构成', children: [
+            { type: 'file', kind: 'video', name: '计算机的系统构成', status: 'todo', statusText: '待完成', meta: '视频　无截止时间　171.54 MB' }
+          ]}
+        ]},
+        { type: 'folder', name: '单元4 计算机网络与网络安全', children: [
+          { type: 'folder', name: '第1节 计算机网络基础', children: [
+            { type: 'file', kind: 'video', name: '计算机网络基础', status: 'todo', statusText: '待完成', meta: '视频　无截止时间　112.96 MB' }
+          ]}
+        ]}
+      ]},
+      { type: 'folder', name: '仿真案例', children: [
+        { type: 'file', kind: 'case', name: '360 干部环评', status: 'ended', statusText: '已结束', href: 'student-simulation-detail.html?id=360-review', meta: '案例　案例库　截止 2026-12-11 23:36' },
+        { type: 'file', kind: 'case', name: '轻审批业务流程自动化开发', status: 'ended', statusText: '已结束', href: 'student-simulation-detail.html?id=approval-automation', meta: '案例　案例库　截止 2026-11-26 14:42' },
+        { type: 'file', kind: 'case', name: '基于智能知识库的客服智能体开发', status: 'ended', statusText: '已结束', href: 'student-simulation-detail.html?id=knowledge-service', meta: '案例　课程内　截止 2026-11-07 17:34' },
+        { type: 'file', kind: 'case', name: '库存盘点一致性校验与准确率评估', status: 'doing', statusText: '进行中', href: 'student-simulation-detail.html?id=inventory-check', meta: '案例　案例库　截止 不限' },
+        { type: 'file', kind: 'case', name: '毕业设计质量检查官', status: 'doing', statusText: '进行中', href: 'student-simulation-detail.html?id=thesis-quality', meta: '案例　案例库　截止 不限' },
+        { type: 'file', kind: 'case', name: '标书与合同要素抽取智能体开发', status: 'doing', statusText: '进行中', href: 'student-simulation-detail.html?id=contract-extraction', meta: '案例　课程内　截止 不限' },
+        { type: 'file', kind: 'case', name: '服务工单风险预警与协同催办', status: 'doing', statusText: '进行中', href: 'student-simulation-detail.html?id=ticket-risk', meta: '案例　案例库　截止 不限' },
+        { type: 'file', kind: 'case', name: '招聘业务全流程智能协同管理', status: 'doing', statusText: '进行中', href: 'student-simulation-detail.html?id=recruitment-workflow', meta: '案例　课程内　截止 不限' }
+      ]},
+      { type: 'folder', name: '模块测验', closed: true, children: [] }
+    ];
+
+    var ICO = {
+      doc: '<svg class="doc-ico" viewBox="0 0 16 16" fill="none" stroke="#1677ff" stroke-width="1.4"><path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3"/></svg>',
+      video: '<svg class="play" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#fff7e6"/><path d="M6.5 5.2v5.6L11 8z" fill="#fa8c16"/></svg>',
+      ppt: '<svg class="ppt" viewBox="0 0 16 16" fill="none" stroke="#1677ff" stroke-width="1.3"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 6h4M6 8.5h4M6 11h2"/></svg>',
+      case: '<svg class="doc-ico" viewBox="0 0 16 16" fill="none" stroke="#1677ff" stroke-width="1.3"><path d="m8 2 5 2.6v5.8L8 13 3 10.4V4.6z"/><path d="M8 7.2 13 4.6M8 7.2 3 4.6M8 7.2V13"/></svg>',
+      folder: '<svg class="folder" viewBox="0 0 16 16" fill="#69b1ff"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3H6l1.2 1.4H12.5A1.5 1.5 0 0 1 14 5.9v6.1A1.5 1.5 0 0 1 12.5 13.5h-9A1.5 1.5 0 0 1 2 12V4.5z"/></svg>'
+    };
+
+    var params = new URLSearchParams(location.search);
+    var courseKey = params.get('course') || 'cs';
+    if (!COURSES[courseKey]) courseKey = 'cs';
+    var course = COURSES[courseKey];
+    document.getElementById('courseName').textContent = course.name;
+    document.title = '课程学习 - ' + course.name + ' · WPS 教学平台';
+    if (courseKey === 'cs') {
+      document.getElementById('simulationEntry').href = 'training-workspace.html?from=student&case=contract-extraction&back=case-list';
+    }
+
+    var cover = document.getElementById('coverArt');
+    if (course.tone !== 'cs') {
+      document.getElementById('cover').className = 'cover';
+      document.getElementById('coverTitle').hidden = true;
+      cover.style.display = '';
+    }
+    if (course.tone === 'ai') {
+      cover.innerHTML = '<rect width="196" height="112" fill="#5b4bdb"/><text x="16" y="48" fill="#fff" font-size="16" font-family="Microsoft YaHei,sans-serif">人工智能</text><text x="16" y="70" fill="#fff" font-size="16" font-family="Microsoft YaHei,sans-serif">通识课</text>';
+    } else if (course.tone === 'kos') {
+      cover.innerHTML = '<rect width="196" height="112" fill="#2f6bff"/><text x="16" y="58" fill="#fff" font-size="16" font-family="Microsoft YaHei,sans-serif">金山办公的第一堂课</text>';
+    }
+
+    document.getElementById('backBtn').addEventListener('click', function () {
+      location.href = 'student-my-courses.html';
+    });
+    document.getElementById('foldBtn').addEventListener('click', function () {
+      var side = document.getElementById('courseSide');
+      var folded = side.classList.toggle('is-collapsed');
+      this.setAttribute('aria-label', folded ? '展开菜单' : '收起菜单');
+      this.title = folded ? '展开菜单' : '收起菜单';
+    });
+
+    function fileRow(node) {
+      var action = node.kind === 'case' ? '' :
+        '<span class="go-on">' + (node.status === 'doing' ? '继续学习' : '开始学习') + '</span>';
+      var inner = ICO[node.kind] +
+        '<span class="res-main"><span class="res-line"><span class="name">' + node.name + '</span>' +
+        '<span class="badge ' + node.status + '">' + node.statusText + '</span></span>' +
+        (node.meta ? '<span class="meta">' + node.meta + '</span>' : '') + '</span>' +
+        action;
+      var cls = 'res' + (node.active ? ' on' : '');
+      if (node.href) return '<a class="' + cls + '" data-name="' + node.name + '" href="' + node.href + '">' + inner + '</a>';
+      return '<div class="' + cls + '" data-name="' + node.name + '">' + inner + '</div>';
+    }
+
+    function folderRow(node) {
+      var cls = 'node' + (node.closed ? ' closed' : '');
+      var kids = (node.children || []).map(renderNode).join('');
+      return '<div class="' + cls + '" data-name="' + node.name + '">' +
+        '<button type="button" class="node-hd">' +
+        '<svg class="caret" viewBox="0 0 16 16" fill="currentColor"><path d="M4 6l4 4 4-4"/></svg>' +
+        ICO.folder + '<span class="name">' + node.name + '</span></button>' +
+        '<div class="node-bd">' + kids + '</div></div>';
+    }
+
+    function renderNode(node) {
+      return node.type === 'file' ? fileRow(node) : folderRow(node);
+    }
+
+    var catalog = document.getElementById('catalog');
+    if (!course.resources) {
+      document.getElementById('studyTools').hidden = true;
+      catalog.innerHTML = '<div class="empty">' + course.empty + '</div>';
+      document.getElementById('panel-quiz').innerHTML = '<h1 class="page-title">实训测验</h1><div class="empty">暂无测验</div>';
+      document.getElementById('panel-exam').innerHTML = '<h1 class="page-title">我的考试</h1><div class="empty">暂无考试</div>';
+    } else {
+      catalog.innerHTML = '<div class="tree">' + TREE.map(renderNode).join('') + '</div>';
+      catalog.addEventListener('click', function (event) {
+        var hd = event.target.closest('.node-hd');
+        if (!hd) return;
+        hd.parentElement.classList.toggle('closed');
+      });
+    }
+
+    var level = document.getElementById('level');
+    level.addEventListener('change', function () {
+      var depth = level.value === 'all' ? 99 : Number(level.value);
+      catalog.querySelectorAll('.node').forEach(function (node) {
+        var d = 0;
+        var p = node.parentElement;
+        while (p && p !== catalog) {
+          if (p.classList && p.classList.contains('node')) d += 1;
+          p = p.parentElement;
+        }
+        node.classList.toggle('closed', d >= depth);
+      });
+    });
+
+    document.getElementById('search').addEventListener('input', function (event) {
+      var q = event.target.value.trim();
+      catalog.querySelectorAll('.res, .node').forEach(function (el) {
+        if (!el.dataset.name) return;
+        var hit = !q || el.dataset.name.indexOf(q) !== -1 || el.textContent.indexOf(q) !== -1;
+        el.style.display = hit ? '' : 'none';
+      });
+    });
+
+    document.querySelectorAll('.course-nav a').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (!link.dataset.tab) return;
+        event.preventDefault();
+        document.querySelectorAll('.course-nav a').forEach(function (item) { item.classList.remove('active'); });
+        link.classList.add('active');
+        document.querySelectorAll('.panel').forEach(function (panel) { panel.classList.remove('show'); });
+        document.getElementById('panel-' + link.dataset.tab).classList.add('show');
+      });
+    });
+
+    var tab = params.get('tab');
+    if (tab && document.querySelector('.course-nav a[data-tab="' + tab + '"]')) {
+      document.querySelector('.course-nav a[data-tab="' + tab + '"]').click();
+    }
+  </script>
+</body>
+</html>

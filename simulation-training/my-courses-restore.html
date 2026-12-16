@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的课程 - WPS 教学平台</title>
+  <link rel="stylesheet" href="teacher-platform-shared.css">
+  <link rel="stylesheet" href="simulation-case-library.css">
+  <style>
+    /* 顶部环境时间胶囊（还原截图右上角） */
+    .env-banner {
+      position: fixed;
+      top: 6px;
+      right: 10px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(38, 38, 38, 0.82);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11px;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .env-banner .dot { width: 6px; height: 6px; border-radius: 50%; background: #52c41a; }
+
+    /* 状态标签页 */
+    .course-tabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--tp-border);
+      margin-bottom: 16px;
+    }
+    .course-tab {
+      position: relative;
+      padding: 8px 2px 12px;
+      font-size: 14px;
+      color: var(--tp-text-2);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+    .course-tab:hover { color: var(--tp-primary); }
+    .course-tab.active { color: var(--tp-primary); font-weight: 500; }
+    .course-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--tp-primary);
+    }
+
+    /* 工具栏：搜索 + 视图切换 + 新建 */
+    .courses-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-box {
+      position: relative;
+      width: 260px;
+    }
+    .search-box input {
+      width: 100%;
+      height: 32px;
+      padding: 0 12px 0 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: var(--tp-radius-sm);
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-box input:focus {
+      border-color: var(--tp-primary);
+      box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: #bfbfbf;
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .view-toggle {
+      display: flex;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .view-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #fff;
+      cursor: pointer;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view-btn.active { background: #e6f4ff; color: #1677ff; }
+    .view-btn + .view-btn { border-left: 1px solid #d9d9d9; }
+
+    .btn-split {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-split svg { width: 10px; height: 10px; opacity: 0.85; }
+
+    /* 课程网格 */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 1400px) { .course-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 1100px) { .course-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .course-card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      border: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    a.course-card {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .course-cover {
+      height: 116px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+    }
+    /* WPS 蓝默认封面 + 网格纹理 */
+    .course-cover.wps {
+      background: linear-gradient(135deg, #1f6dff 0%, #3a8bff 55%, #5aa6ff 100%);
+    }
+    .course-cover.wps::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: radial-gradient(circle at 70% 30%, #000, transparent 75%);
+    }
+    .course-cover .wps-logo {
+      position: relative;
+      z-index: 1;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: 0.95;
+    }
+    .course-cover .banner-title {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      line-height: 1.3;
+    }
+    .course-cover .banner-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+    .course-cover.green { background: linear-gradient(135deg, #36cfc9 0%, #08979c 100%); }
+    .course-cover.purple { background: linear-gradient(135deg, #b37feb 0%, #722ed1 100%); }
+    .course-cover.pink { background: linear-gradient(135deg, #ff85c0 0%, #eb2f96 100%); }
+    .course-cover.orange { background: linear-gradient(135deg, #ffc069 0%, #fa8c16 100%); }
+    .course-cover.sky { background: linear-gradient(135deg, #69c0ff 0%, #1677ff 100%); }
+    .course-cover .emoji { position: relative; z-index: 1; font-size: 44px; }
+
+    .course-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .course-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #262626;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .course-meta {
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.6;
+      margin-bottom: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .course-meta .label { color: #bfbfbf; }
+    .course-intro {
+      font-size: 12px;
+      color: #8c8c8c;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .course-footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #f2f3f5;
+      font-size: 12px;
+      color: #8c8c8c;
+    }
+    .course-footer span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .course-footer svg { width: 14px; height: 14px; color: #bfbfbf; }
+
+    /* 分页 */
+    .course-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 8px;
+      font-size: 13px;
+      color: var(--tp-text-3);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-size-select {
+      height: 32px;
+      padding: 0 26px 0 10px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 13px;
+      appearance: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238c8c8c' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+    }
+    .pager-jump { display: inline-flex; align-items: center; gap: 6px; }
+    .pager-jump input {
+      width: 40px; height: 32px; text-align: center;
+      border: 1px solid #d9d9d9; border-radius: 6px; font-size: 13px; outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="env-banner"><span class="dot"></span>已更新至最新：2026-06-24 14:32:51</div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#1e6fff"/>
+          <path d="M6 9l2.4 10L11 11l2.6 8L16 9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        WPS 教学平台
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item" href="teacher-home.html">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2L2 7v9h5v-5h4v5h5V7L9 2z"/></svg>
+          首页
+        </a>
+        <div class="nav-group">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><circle cx="12" cy="5" r="2.5"/><path d="M2 15c0-2.2 1.8-4 4-4M12 11c2.2 0 4 1.8 4 4"/></svg>
+            师生管理
+            <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+          </div>
+          <div class="nav-sub">
+            <a class="nav-sub-item" href="#">班级管理</a>
+            <a class="nav-sub-item" href="#">学生管理</a>
+          </div>
+        </div>
+        <a class="nav-item active" id="myCoursesNav" href="my-courses-restore.html" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>
+          我的课程
+        </a>
+        <a class="nav-item" href="index.html#scope">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="14" height="12" rx="1"/><path d="M6 8l2 2 4-4"/></svg>
+          在线考试
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="6.5" r="4"/><path d="M6.5 10l-1 5 3.5-2 3.5 2-1-5"/></svg>
+          证书管理
+        </a>
+        <div class="nav-group">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h12v10H3V4z"/><path d="M6 7h6M6 10h4"/></svg>
+            官方资源
+            <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+          </div>
+          <div class="nav-sub">
+            <a class="nav-sub-item" href="index.html#scope">官方题库</a>
+            <a class="nav-sub-item" href="index.html#scope">官方课程</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3h10l-1 12H5L4 3z"/><path d="M7 7h4"/></svg>
+            校本资源
+            <svg class="arrow" viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+          </div>
+          <div class="nav-sub">
+            <a class="nav-sub-item" href="index.html#scope">校本题库</a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="14" height="14" rx="2"/><path d="M6 6h6M6 9h4"/></svg>
+          任务中心
+        </div>
+        <a class="nav-item" id="simulationCaseNav" href="my-courses-restore.html?view=simulation">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2"/><path d="M2 7h14M6 10l-1.5 1.5L6 13m6-3 1.5 1.5L12 13"/></svg>
+          仿真案例库
+        </a>
+      </nav>
+
+      <div class="sidebar-footer-area">
+        <a class="switch-student" href="student-home.html" style="text-decoration:none">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h8M4 10h8M2 4l2-2 2 2M10 12l2 2 2-2"/></svg>
+          切换到学生端
+        </a>
+        <div class="sidebar-user-wrap">
+          <div class="sidebar-user-trigger">
+            <div class="sidebar-profile-avatar"></div>
+            <div class="sidebar-user-brief">
+              <span class="sidebar-user-name">演示教师</span>
+              <span class="sidebar-user-school">办公软件应用与实训</span>
+            </div>
+            <span class="sidebar-user-more">···</span>
+          </div>
+          <div class="sidebar-profile-panel">
+            <div class="sidebar-profile-head">
+              <div class="sidebar-profile-user">
+                <div class="sidebar-profile-avatar"></div>
+                <div class="sidebar-profile-meta">
+                  <div class="sidebar-profile-name">演示教师 <span class="role-tag">教师</span></div>
+                  <div class="sidebar-profile-id">WPS ID：DEMO-002</div>
+                  <div class="sidebar-profile-school">办公软件应用与实训</div>
+                </div>
+              </div>
+              <div class="sidebar-profile-stats">
+                <div class="stat"><strong>33</strong><span>我的课程</span></div>
+                <div class="stat"><strong>68</strong><span>学生人数</span></div>
+                <div class="stat"><strong>12</strong><span>课程班级</span></div>
+              </div>
+            </div>
+            <a href="#" class="sidebar-profile-logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div class="page-content" id="myCoursesContent">
+        <h1 class="page-title">我的课程</h1>
+
+        <div class="course-tabs">
+          <button type="button" class="course-tab active" data-tab="all">全部</button>
+          <button type="button" class="course-tab" data-tab="active">进行中</button>
+          <button type="button" class="course-tab" data-tab="archived">归档</button>
+        </div>
+
+        <div class="courses-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.5"/><path d="M10 10l3 3"/></svg>
+            <input type="text" id="searchInput" placeholder="请输入课程名称">
+          </div>
+          <div class="toolbar-right">
+            <div class="view-toggle">
+              <button type="button" class="view-btn active" title="卡片视图">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+              </button>
+              <button type="button" class="view-btn" title="列表视图">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-primary btn-split">
+              + 新建课程
+              <svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="course-grid" id="courseGrid"></div>
+
+        <div class="course-pager">
+          <span>第 1-30 条 / 共 33 条</span>
+          <div class="pager-controls">
+            <button type="button" class="page-btn" disabled>‹</button>
+            <button type="button" class="page-btn active">1</button>
+            <button type="button" class="page-btn">2</button>
+            <button type="button" class="page-btn">›</button>
+            <select class="page-size-select">
+              <option>30 条/页</option>
+              <option>50 条/页</option>
+              <option>100 条/页</option>
+            </select>
+            <span class="pager-jump">跳至 <input type="text" value="1"> 页</span>
+          </div>
+        </div>
+      </div>
+      <main class="page-content simulation-library" id="simulationLibrary" hidden aria-labelledby="simulationLibraryTitle">
+        <header class="simulation-hero">
+          <div class="simulation-hero-content">
+            <h1 class="page-title" id="simulationLibraryTitle">仿真案例库</h1>
+            <p class="simulation-intro">按业务场景查找案例，在仿真环境中动手练习。</p>
+          </div>
+          <svg class="simulation-hero-art" viewBox="0 0 260 120" fill="none" aria-hidden="true">
+            <path d="M22 104 85 51l44 29 67-54 42 21M51 111l78-31 45 21 64-54M85 51l48-33 63 8M133 18l41 83" stroke="currentColor" stroke-opacity=".44"/>
+            <circle cx="85" cy="51" r="4" fill="currentColor"/><circle cx="129" cy="80" r="6" fill="currentColor"/>
+            <circle cx="133" cy="18" r="3" fill="currentColor"/><circle cx="196" cy="26" r="5" fill="currentColor"/>
+            <circle cx="174" cy="101" r="3" fill="currentColor"/><circle cx="238" cy="47" r="4" fill="currentColor"/>
+          </svg>
+        </header>
+        <div class="courses-toolbar simulation-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M10 10l3 3"/></svg>
+            <input id="simulationSearch" type="search" aria-label="搜索案例名称或业务关键词" placeholder="搜索案例名称或业务关键词">
+          </div>
+          <span class="simulation-count" id="simulationCount" role="status"></span>
+        </div>
+        <div class="course-grid simulation-grid" id="simulationGrid"></div>
+        <template id="simulationCardTemplate">
+          <article class="course-card simulation-card">
+            <div class="course-body">
+              <div class="simulation-card-heading">
+                <svg class="simulation-topic-art" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <path class="simulation-topic-icon" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2 class="course-title"><button type="button" class="simulation-card-title"></button></h2>
+              </div>
+              <p class="simulation-summary"></p>
+              <div class="simulation-card-systems">
+                <span>仿真系统</span>
+                <p class="simulation-tags"></p>
+              </div>
+              <div class="simulation-card-actions">
+                <span class="simulation-hint"></span>
+                <button type="button" class="simulation-card-action">查看案例</button>
+              </div>
+            </div>
+          </article>
+        </template>
+        <p class="simulation-empty" id="simulationEmpty" hidden>未找到匹配案例，请尝试「环评」「库存」或「工单」。</p>
+      </main>
+      <main class="page-content simulation-library simulation-practice" id="simulationPractice" hidden aria-labelledby="simulationPracticeTitle">
+        <header class="simulation-hero simulation-hero-practice">
+          <div class="simulation-hero-content">
+            <a class="simulation-detail-back-btn" id="simulationPracticeBack" href="my-courses-restore.html?view=simulation&amp;case=360-review">返回</a>
+            <h1 class="page-title" id="simulationPracticeTitle">360 干部环评 · 实操</h1>
+            <p class="simulation-intro" id="simulationPracticeIntro">模拟 HR：确认评价名单、批量发起并验证重复发起。</p>
+          </div>
+        </header>
+        <div class="simulation-detail-layout" id="simulationReviewWorkspace" hidden>
+          <section class="simulation-panel simulation-practice-panel">
+            <h2>实操步骤</h2>
+            <ol class="simulation-step-list">
+              <li><div><strong>确认评价名单</strong><p>从预置组织名单中选定本轮参评人员。</p></div><button class="btn btn-default" type="button" id="simulationConfirmRoster">确认名单</button></li>
+              <li><div><strong>模拟批量发起</strong><p>为名单中的每名评价者创建一条模拟表单任务。</p></div><button class="btn btn-default" type="button" id="simulationLaunchBatch" disabled>批量发起</button></li>
+              <li><div><strong>验证重复发起</strong><p>对同一份名单再次执行，新增任务应为 0。</p></div><button class="btn btn-default" type="button" id="simulationVerifyBatch" disabled>运行验证</button></li>
+            </ol>
+          </section>
+          <aside class="simulation-panel simulation-practice-panel">
+            <h2>仿真环境</h2>
+            <p class="simulation-hint">本地模拟，不发送真实问卷，不连接 Comate、HRM 或 WPS 表单。</p>
+            <fieldset id="simulationRoster" class="simulation-roster">
+              <legend>预置评价名单</legend>
+              <label><input type="checkbox" value="manager" checked> 李经理 · 上级</label>
+              <label><input type="checkbox" value="report" checked> 王同事 · 下级</label>
+              <label><input type="checkbox" value="peer" checked> 陈同事 · 跨部门协作者</label>
+            </fieldset>
+            <p class="simulation-practice-status" id="simulationPracticeStatus" role="status">待确认评价名单</p>
+          </aside>
+        </div>
+        <div class="simulation-detail-layout" id="simulationGuidedWorkspace" hidden>
+          <section class="simulation-panel simulation-practice-panel">
+            <h2>实操步骤</h2>
+            <p class="simulation-hint" id="simulationExerciseProgress"></p>
+            <form id="simulationExerciseForm">
+              <fieldset class="simulation-exercise-step" aria-describedby="simulationExercisePrompt">
+                <legend id="simulationExerciseLegend"></legend>
+                <p id="simulationExercisePrompt"></p>
+                <div id="simulationExerciseOptions"></div>
+              </fieldset>
+              <button type="submit" class="btn btn-primary">验证本步</button>
+            </form>
+            <p class="simulation-practice-status" id="simulationExerciseFeedback" role="status" tabindex="-1"></p>
+            <ol class="simulation-outline" id="simulationExerciseResults"></ol>
+            <button type="button" class="btn btn-default" id="simulationExerciseRestart" hidden>重新练习</button>
+          </section>
+          <aside class="simulation-panel simulation-practice-panel">
+            <h2>仿真环境</h2>
+            <p id="simulationExerciseEnvironment"></p>
+            <p class="simulation-tags" id="simulationExerciseSystems"></p>
+            <p class="simulation-hint">使用预置样例在本地练习，不连接真实系统。</p>
+            <h2 class="simulation-exercise-material-title">实训素材</h2>
+            <ul class="simulation-materials" id="simulationExerciseMaterials"></ul>
+          </aside>
+        </div>
+      </main>
+      <main class="page-content simulation-library simulation-detail-page" id="simulationDetail" hidden aria-labelledby="simulationDetailTitle">
+        <a class="simulation-detail-back-btn" id="simulationDetailBack" href="my-courses-restore.html?view=simulation" aria-label="返回">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+          返回
+        </a>
+        <div class="simulation-detail-card">
+          <header class="simulation-detail-head">
+            <div class="simulation-detail-head-copy">
+              <p class="simulation-hint" id="simulationDetailCategory"></p>
+              <h1 class="page-title" id="simulationDetailTitle"></h1>
+            </div>
+            <a class="btn btn-primary simulation-action-link" id="simulationStartPractice" href="training-workspace.html" target="_blank" rel="noopener">开始实操</a>
+          </header>
+          <div class="simulation-detail-body">
+            <section class="simulation-detail-section">
+              <h2>实训导入</h2>
+              <p id="simulationDetailOverview"></p>
+            </section>
+            <section class="simulation-detail-section">
+              <h2>实训要求</h2>
+              <p id="simulationDetailRequirements"></p>
+            </section>
+            <section class="simulation-detail-section">
+              <h2>实训步骤</h2>
+              <ol class="simulation-outline" id="simulationDetailOutline"></ol>
+              <button type="button" class="simulation-steps-toggle" id="simulationStepsToggle" hidden>展开全部步骤</button>
+            </section>
+            <section class="simulation-detail-section">
+              <h2>实训素材</h2>
+              <ul class="simulation-file-list" id="simulationDetailMaterials"></ul>
+            </section>
+            <section class="simulation-detail-section">
+              <h2>仿真环境</h2>
+              <p id="simulationDetailEnvironment"></p>
+              <p class="simulation-tags" id="simulationDetailProducts"></p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="simulation-case-library.js"></script>
+  <script>
+    var COURSES = [
+      { title: '测试课程录入1', teacher: '演示教师', intro: '', cover: 'wps', kind: 'logo', classes: 5, res: 0 },
+      { title: '大学计算机教育哈工大2026年', teacher: '演示教师', intro: '<h2 style="line-height:2">一、课程概述...</h2>', cover: 'banner', title2: '大学生计算机教育', sub: '数字未来 · 课程启航', classes: 0, res: 2 },
+      { title: '人工智能通识课程', teacher: '演示教师', intro: '<h2>一、演绎通过</h2><p>人工智能...</p>', cover: 'banner', title2: '人工智能通识', sub: 'AI 核心技术', classes: 14, res: 1 },
+      { title: '测试课程录入4', teacher: '测试课', intro: '', cover: 'wps', kind: 'logo', classes: 0, res: 1 },
+      { title: '示例同学字课题 门次课程0601', teacher: '演示教师', intro: '<p><img src="assets/comate-icon.png', cover: 'pink', kind: 'banner', title2: '人工智能通识', sub: '基础知识 + 应用实践', classes: 10, res: 4 },
+      { title: '示例同学创建过这一门测试课程0525', teacher: '演示教师', intro: '本课程内容质量很重要，会带学生去开拓眼界...', cover: 'wps', kind: 'logo', classes: 2, res: 1 },
+      { title: '测试课程录入2', teacher: '天职 也', intro: '<p>213</p>', cover: 'wps', kind: 'logo', classes: 0, res: 0 },
+      { title: 'xzh测试6', teacher: '谁来定义谁能玩测试', intro: '', cover: 'orange', kind: 'emoji', emoji: '🐶', classes: 9, res: 0 },
+      { title: '再测试一次', teacher: '天职也', intro: '<p><img src="assets/comate-icon.png', cover: 'sky', kind: 'emoji', emoji: '🐱', classes: 14, res: 0 },
+      { title: '苹果有点多多教师', teacher: '天职也谁来测试', intro: '', cover: 'sky', kind: 'logo', classes: 0, res: 0 },
+      { title: '2026春季 WPS 办公实训', teacher: '演示教师', intro: '表格、文字、演示三大组件实操训练。', cover: 'orange', kind: 'emoji', emoji: '🌅', classes: 3, res: 6 },
+      { title: '创意设计与表达', teacher: '天职也', intro: '海报、版式与配色基础。', cover: 'purple', kind: 'emoji', emoji: '🎨', classes: 1, res: 2 },
+      { title: '计算机基础期末复习', teacher: '演示教师', intro: '知识点串讲与真题演练。', cover: 'green', kind: 'emoji', emoji: '🐕', classes: 4, res: 8 },
+      { title: '作业与练习合集', teacher: '演示教师', intro: '随堂作业与课后练习。', cover: 'sky', kind: 'logo', classes: 2, res: 5 },
+      { title: 'Python 程序设计入门', teacher: '刘强', intro: 'Python 语法、面向对象与常用库。', cover: 'wps', kind: 'logo', classes: 6, res: 12 }
+    ];
+
+    var ICON_CLASS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="11" height="9" rx="1.2"/><path d="M1.5 5.5h11"/></svg>';
+    var ICON_RES = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 1.5h6l2.5 2.5v8.5H3z"/><path d="M9 1.5V4h2.5"/></svg>';
+
+    function renderCover(c) {
+      if (c.kind === 'emoji') {
+        return '<div class="course-cover ' + c.cover + '"><span class="emoji">' + c.emoji + '</span></div>';
+      }
+      if (c.kind === 'banner' || c.cover === 'banner') {
+        var cls = c.cover === 'banner' ? 'wps' : c.cover;
+        return '<div class="course-cover ' + cls + '"><div class="banner-title">' + c.title2 +
+          (c.sub ? '<span class="banner-sub">' + c.sub + '</span>' : '') + '</div></div>';
+      }
+      return '<div class="course-cover wps"><span class="wps-logo">W</span></div>';
+    }
+
+    function renderCard(c) {
+      var href = 'course-learning.html?course=' + encodeURIComponent(c.title);
+      return '<a class="course-card" href="' + href + '">' +
+        renderCover(c) +
+        '<div class="course-body">' +
+          '<h3 class="course-title" title="' + c.title + '">' + c.title + '</h3>' +
+          '<p class="course-meta"><span class="label">创建教师：</span>' + c.teacher + '</p>' +
+          '<p class="course-intro"><span class="label">课程简介：</span>' + (c.intro ? escapeHtml(c.intro) : '') + '</p>' +
+          '<div class="course-footer">' +
+            '<span>' + ICON_CLASS + c.classes + '</span>' +
+            '<span>' + ICON_RES + c.res + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</a>';
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function render(list) {
+      document.getElementById('courseGrid').innerHTML = list.map(renderCard).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      var kw = e.target.value.trim().toLowerCase();
+      render(COURSES.filter(function (c) { return c.title.toLowerCase().indexOf(kw) > -1; }));
+    });
+
+    document.querySelectorAll('.course-tab').forEach(function (t) {
+      t.addEventListener('click', function () {
+        document.querySelectorAll('.course-tab').forEach(function (x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        render(COURSES);
+      });
+    });
+
+    document.querySelectorAll('.view-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.view-btn').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+
+    render(COURSES);
+  </script>
+</body>
+</html>

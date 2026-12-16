@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仿真案例 - 计算机应用基础</title>
+  <link rel="stylesheet" href="assets/wps-theme.css">
+  <link rel="stylesheet" href="student-course-cover.css">
+  <style>
+    body.edu-root { margin: 0; background: var(--edu-bg-page); }
+    a { text-decoration: none; }
+    button, select, input { font-family: inherit; }
+    .topbar {
+      height: 56px; display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center;
+      background: var(--edu-white); border-bottom: 1px solid var(--edu-line-light);
+    }
+    .topbar-side { display: flex; align-items: center; height: 100%; padding-left: 16px; }
+    .topbar-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 100%; padding: 0 24px; min-width: 0; }
+    .bar-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--edu-text-primary); }
+    .teacher-links:not([hidden]) { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .back {
+      display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
+      border: 0; background: transparent; border-radius: 6px; font-size: 16px; font-weight: 600;
+      cursor: pointer; color: var(--edu-text-primary);
+    }
+    .back:hover { background: var(--edu-fill-light); }
+    .layout { display: flex; min-height: calc(100vh - 56px); }
+    .course-side {
+      width: 220px; flex-shrink: 0; background: var(--edu-white);
+      border-right: 1px solid var(--edu-line-light); padding: 16px 12px;
+    }
+    .course-nav { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .course-nav a {
+      display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+      border-radius: 6px; color: var(--edu-text-primary); font-size: 14px;
+    }
+    .course-nav a.active { background: var(--edu-brand-1); color: var(--edu-brand-7); font-weight: 600; }
+    .course-nav a:hover:not(.active) { background: var(--edu-bg-hover); }
+    .course-nav a[hidden], #filterSubmit[hidden] { display: none; }
+    .course-nav svg { width: 16px; height: 16px; }
+    .main { flex: 1; min-width: 0; padding: 20px 24px 32px; }
+    .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--edu-line-light); margin-bottom: 16px; }
+    .tabs button {
+      height: 40px; padding: 0; border: 0; background: none; color: var(--edu-text-secondary);
+      cursor: pointer; position: relative; font-size: 14px;
+    }
+    .tabs button.on { color: var(--edu-brand-6); font-weight: 600; }
+    .tabs button.on::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      background: var(--edu-brand-6); border-radius: 2px;
+    }
+    .filters { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .search { width: 220px; padding-left: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%236B6B6B' stroke-width='1.5'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px 50%; }
+    .filters select.edu-input { width: 160px; }
+    .table-wrap { background: var(--edu-white); border-radius: 8px; overflow: auto; }
+    .edu-table th { font-weight: 600; white-space: nowrap; }
+    .edu-table td { white-space: nowrap; }
+    .name { color: var(--edu-text-primary); font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+    .name:hover { color: var(--edu-brand-6); }
+    .req { max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: var(--edu-text-secondary); }
+    .pub { display: inline-flex; align-items: center; gap: 8px; }
+    .avatar { width: 16px; height: 16px; border-radius: 999px; background: var(--edu-brand-2); display: inline-block; }
+    .ops a { margin-right: 8px; }
+    .ops a.disabled { color: var(--edu-text-disabled); pointer-events: none; }
+    .pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; color: var(--edu-text-secondary); font-size: 12px; }
+    .pager .total { margin-right: auto; }
+    .page-no {
+      min-width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--edu-brand-6);
+      color: var(--edu-brand-6); background: var(--edu-white); font-size: 12px;
+    }
+    .empty { padding: 48px 16px; text-align: center; color: var(--edu-text-secondary); background: var(--edu-white); border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body class="edu-root">
+  <header class="topbar">
+    <div class="topbar-side">
+      <button type="button" class="back" id="backBtn" aria-label="返回我的课程">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        <span id="courseName">计算机应用基础</span>
+      </button>
+    </div>
+    <div class="topbar-main">
+      <h1 class="bar-title">仿真案例</h1>
+      <div class="teacher-links" id="teacherLinks" hidden>
+        <a class="edu-btn edu-btn--text" id="caseManagement">案例管理</a>
+        <a class="edu-btn edu-btn--text switch-student" href="student-home.html">切换到学生端</a>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="course-side">
+      <div class="student-course-cover">
+        <div class="student-course-cover__title">计算机<br>应用基础</div>
+        <div class="student-course-cover__actions"><a class="student-course-cover__intro" href="student-course-study.html?course=cs">课程介绍</a></div>
+      </div>
+      <nav class="course-nav">
+        <a id="courseStudy" href="student-course-study.html?course=cs"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h12M4 10h12M4 15h8"/></svg>课程学习</a>
+        <a data-student-only href="student-course-study.html?course=cs&tab=quiz"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="10" height="14" rx="1.5"/><path d="M8 9.5 9.4 11 12.5 8"/></svg>实训测验</a>
+        <a class="active" id="courseCases" href="student-simulation-list.html" aria-current="page"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m10 3 6.2 3.3v6.4L10 16l-6.2-3.3V6.3z"/></svg>仿真案例</a>
+        <a data-student-only href="student-course-study.html?course=cs&tab=exam"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 8h6M7 11h6"/></svg>我的考试</a>
+        <a data-student-only href="student-course-study.html?course=cs&tab=learn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15V9M10 15V5M16 15v-6"/></svg>我的学情</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <div class="tabs" id="tabs">
+        <button type="button" class="on" data-window="">全部</button>
+        <button type="button" data-window="ongoing">进行中</button>
+        <button type="button" data-window="ended">已结束</button>
+      </div>
+      <div class="filters">
+        <input class="edu-input search" id="filterName" type="search" placeholder="搜索案例名称" autocomplete="off">
+        <select class="edu-input" id="filterSubmit" aria-label="提交状态">
+          <option value="">提交状态 全部</option>
+          <option value="no">未提交</option>
+          <option value="yes">已提交</option>
+        </select>
+        <button type="button" class="edu-btn edu-btn--default" id="btnQuery">查询</button>
+        <button type="button" class="edu-btn edu-btn--text" id="btnReset">重置</button>
+      </div>
+      <div id="listHost"></div>
+    </main>
+  </div>
+  <script src="student-simulation-cases.js"></script>
+  <script>
+    var CASES = window.WPSStudentSimulation.cases;
+    var params = new URLSearchParams(location.search);
+    var preview = params.get('from') === 'teacher' ? window.WPSStudentSimulation.teacherPreview(params) : null;
+    var applied = { window: '', submit: '', name: '' };
+    var backBtn = document.getElementById('backBtn');
+
+    if (preview) {
+      document.title = '仿真案例 - ' + preview.title + ' · 教师端';
+      document.getElementById('courseName').textContent = preview.title;
+      backBtn.setAttribute('aria-label', params.has('course') ? '返回课程学习' : '返回教师首页');
+      if (preview.title !== window.WPSStudentSimulation.courseName) {
+        document.querySelector('.student-course-cover__title').textContent = preview.title;
+      }
+      document.querySelector('.student-course-cover__intro').href = preview.courseHref;
+      document.getElementById('courseStudy').href = preview.courseHref;
+      document.getElementById('courseCases').href = preview.listHref;
+      document.querySelectorAll('[data-student-only]').forEach(function (link) { link.hidden = true; });
+      document.getElementById('caseManagement').href = preview.managementHref;
+      document.getElementById('teacherLinks').hidden = false;
+      document.getElementById('filterSubmit').hidden = true;
+    }
+
+    backBtn.onclick = function () { location.href = preview ? preview.listBackHref : 'student-my-courses.html'; };
+    document.getElementById('tabs').onclick = function (event) {
+      var btn = event.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#tabs button').forEach(function (item) { item.classList.remove('on'); });
+      btn.classList.add('on');
+      applied.window = btn.getAttribute('data-window');
+      render();
+    };
+    document.getElementById('btnQuery').onclick = function () {
+      applied.submit = document.getElementById('filterSubmit').value;
+      applied.name = document.getElementById('filterName').value.trim();
+      render();
+    };
+    document.getElementById('filterName').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') document.getElementById('btnQuery').click();
+    });
+    document.getElementById('btnReset').onclick = function () {
+      document.getElementById('filterSubmit').value = '';
+      document.getElementById('filterName').value = '';
+      applied.submit = '';
+      applied.name = '';
+      render();
+    };
+
+    function caseStatus(item) {
+      return item.window === 'ongoing'
+        ? '<span class="edu-tag edu-tag--brand">进行中</span>'
+        : '<span class="edu-tag">已结束</span>';
+    }
+    function submitStatus(item) {
+      return item.submit === 'yes'
+        ? '<span class="edu-tag edu-tag--success">已提交</span>'
+        : '<span class="edu-tag edu-tag--warning">未提交</span>';
+    }
+    function ops(item) {
+      if (preview) {
+        return '<a class="edu-btn edu-btn--text" href="' + preview.workspaceHref(item.id, true) + '">开始实操</a>' +
+          '<a class="edu-btn edu-btn--text" href="' + preview.detailHref(item.id) + '">案例详情</a>';
+      }
+      var answer = item.window === 'ongoing'
+        ? '<a class="edu-btn edu-btn--text" href="training-workspace.html?from=student&case=' + item.id + '">' + (item.started ? '继续作答' : '开始作答') + '</a>'
+        : '<a class="edu-btn edu-btn--text disabled">开始作答</a>';
+      return answer + '<a class="edu-btn edu-btn--text" href="student-simulation-detail.html?id=' + item.id + '">案例详情</a>';
+    }
+
+    function render() {
+      var list = CASES.filter(function (item) {
+        if (applied.window && item.window !== applied.window) return false;
+        if (applied.submit && item.submit !== applied.submit) return false;
+        if (applied.name && item.name.indexOf(applied.name) === -1) return false;
+        return true;
+      });
+      var host = document.getElementById('listHost');
+      if (!list.length) {
+        host.innerHTML = '<div class="empty">没有符合条件的仿真案例</div>';
+        return;
+      }
+      host.innerHTML = '<div class="table-wrap"><table class="edu-table"><thead><tr>' +
+        '<th>案例名称</th><th>案例要求</th><th>开始时间</th><th>截止时间</th><th>发布人</th><th>来源</th><th>作答次数</th><th>案例状态</th>' +
+        (preview ? '' : '<th>提交状态</th><th>我的成绩</th>') + '<th>操作</th>' +
+        '</tr></thead><tbody>' + list.map(function (item) {
+          var score = item.score == null ? '-' : String(item.score);
+          var times = item.limit;
+          var detail = preview ? preview.detailHref(item.id) : window.WPSStudentSimulation.detailHref(item.id);
+          return '<tr><td><a class="name" href="' + detail + '">' + item.name + '</a></td>' +
+            '<td><div class="req" title="' + item.requirement + '">' + item.requirement + '</div></td>' +
+            '<td>' + item.start + '</td><td>' + item.end + '</td>' +
+            '<td><span class="pub"><i class="avatar"></i>' + item.publisher + '</span></td>' +
+            '<td>' + item.source + '</td><td>' + times + '</td>' +
+            '<td>' + caseStatus(item) + '</td>' + (preview ? '' : '<td>' + submitStatus(item) + '</td><td>' + score + '</td>') +
+            '<td class="ops">' + ops(item) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="pager"><span class="total">第 1-' + list.length + ' 条 / 共 ' + list.length + ' 条</span><button type="button" class="page-no">1</button><span>20条/页</span></div>';
+    }
+    render();
+  </script>
+</body>
+</html>

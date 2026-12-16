@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>标书与合同要素抽取智能体开发 · 案例仿真</title>
+<style>
+  :root {
+    font-size: clamp(10px, .977vw, 14px);
+    --ink: #293040; --muted: #626d7f; --light: #6a7588;
+    --line: #e8ebf2; --line-strong: #e3e7ef; --page: #f5f6fb;
+    --primary: #5b46f6; --primary-dark: #503cce; --tint: #f4f1ff;
+    --text-ui: .79rem; --text-detail: .73rem; --text-body: .82rem;
+    --radius: .8rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--ink); background: var(--page); font: .93rem/1.5 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.27rem; font-weight: 650; }
+  h2 { font-size: .99rem; font-weight: 600; }
+  h3 { font-size: .94rem; font-weight: 600; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .icon { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .app { display: grid; grid-template: auto auto minmax(0, 1fr) / 11.6% minmax(0, 1fr) 19.2%; height: 100vh; height: 100dvh; }
+  .topbar, .tools, .rail, .task, .card { background: #fff; }
+  .topbar { grid-area: 1 / 1 / 2 / -1; min-height: 2.95rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .37rem .8rem; border-bottom: 1px solid var(--line); }
+  .top-left, .top-actions, .crumbs, .timer, .tool-group, .tool-row, .inline { display: flex; align-items: center; }
+  .top-left { gap: .47rem; min-width: 0; }
+  .top-actions, .inline, .tool-row { gap: .48rem; }
+  .crumbs { gap: .35rem; color: var(--muted); min-width: 0; white-space: nowrap; font-size: var(--text-detail); }
+  .crumbs strong { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+  .crumb-sep { color: #a1a2ad; }
+  .status { display: inline-flex; align-items: center; gap: .25rem; flex: none; color: var(--primary-dark); background: var(--tint); border-radius: 2rem; padding: .08rem .4rem; font-size: var(--text-detail); white-space: nowrap; }
+  .status::before { content: ""; width: .32rem; height: .32rem; border-radius: 50%; background: currentColor; }
+  .status.done { background: #e8f6ed; color: #267246; }
+  .timer { gap: .34rem; padding: .2rem .5rem; background: #f8f9fc; border: 1px solid #eef0f5; border-radius: .45rem; color: var(--muted); font-size: var(--text-ui); white-space: nowrap; }
+  .timer strong { color: var(--ink); font: 600 .91rem/1 ui-monospace, monospace; }
+  .timer.urgent strong { color: #b03d48; }
+  .button, .plain, .link {
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    white-space: nowrap; color: var(--ink); background: #fff; border: 1px solid var(--line-strong);
+    border-radius: .45rem; padding: .24rem .48rem; min-height: 1.78rem; font-size: var(--text-ui); line-height: 1.25;
+  }
+  .button:hover:not(:disabled) { color: var(--primary-dark); border-color: #b9b1ed; background: #faf9ff; }
+  .button.primary { background: var(--primary); color: #fff; border-color: var(--primary); padding-inline: .6rem; }
+  .button.primary:hover:not(:disabled) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
+  .button.subtle { color: var(--primary-dark); background: var(--tint); border-color: #e6dfff; }
+  .button.subtle:hover:not(:disabled) { background: #eae4ff; }
+  .plain, .link { background: transparent; border-color: transparent; }
+  .plain:hover, .link:hover { background: var(--tint); color: var(--primary-dark); }
+  .link { color: #5549a5; min-height: 1.6rem; padding: .16rem .25rem; }
+  .link.danger { color: #c03d61; }
+  .link.secondary { color: #4c586c; }
+  .top-home { padding-inline: .38rem; border-left-color: var(--line); border-right-color: var(--line); border-radius: 0; }
+  .tools { grid-area: 2 / 1 / 3 / -1; display: flex; align-items: center; gap: .49rem; min-height: 2.85rem; padding: .4rem .8rem; border-bottom: 1px solid var(--line); z-index: 5; }
+  .tool-group { gap: .38rem; padding-left: .48rem; border-left: 1px solid var(--line); }
+  .tool-caption { color: var(--light); font-size: var(--text-detail); line-height: 1.2; white-space: nowrap; }
+  .tools .button { gap: .28rem; }
+  .tool-row .button { min-height: 1.65rem; padding: .16rem .4rem; }
+  .tool-row .pill { border-radius: 2rem; }
+  .tool-row .selected { color: var(--primary-dark); border-color: #e8e2ff; background: var(--tint); }
+  .tool-logo { width: .96rem; height: .96rem; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font: 600 .65rem/1 system-ui; }
+  .tool-logo.alt { background: #068bb6; }
+  .recommended, .tool-count { padding: .08rem .27rem; border-radius: .3rem; font-size: .65rem; background: #edeff5; color: var(--muted); }
+  .recommended { background: var(--primary); color: #fff; border-radius: 2rem; }
+  .sim-trigger { background: #f7f8fb; }
+  .dropdown { position: relative; }
+  .dropdown-panel { position: absolute; top: calc(100% + .55rem); left: 0; z-index: 2; width: min(18.5rem, calc(100vw - 1.6rem)); padding: .7rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; box-shadow: 0 .4rem 1.4rem #25213d14; }
+  .create-panel { width: min(19rem, calc(100vw - 1.6rem)); padding: .4rem; }
+  .dropdown-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; color: var(--primary-dark); font-size: var(--text-ui); font-weight: 600; margin-bottom: .55rem; }
+  .dropdown-heading small { font-size: .68rem; padding: .1rem .3rem; border-radius: .25rem; background: var(--tint); }
+  .dropdown-item { width: 100%; display: flex; align-items: center; gap: .5rem; text-align: left; padding: .46rem; border: 1px solid transparent; border-radius: .5rem; background: transparent; color: var(--ink); font-size: var(--text-body); line-height: 1.4; }
+  .dropdown-item:hover { background: #f7f7fc; }
+  .dropdown-item small { display: block; color: var(--muted); margin-top: .12rem; font-size: var(--text-detail); }
+  .dropdown-item.featured { background: #f7f5ff; border-color: #e7dfff; }
+  .dropdown-item.featured:hover { background: var(--tint); }
+  .dropdown-icon { display: grid; place-items: center; flex: none; width: 1.42rem; height: 1.42rem; border-radius: 50%; color: #3b5fbe; background: #edf2ff; font-size: .72rem; font-weight: 600; }
+  .featured .dropdown-icon, .create-panel .dropdown-icon { width: 1.82rem; height: 1.82rem; border-radius: .5rem; }
+  .featured .dropdown-icon { color: #fff; background: var(--primary); }
+  .dropdown-icon.green { color: #187550; background: #e6f8ef; }
+  .dropdown-icon.orange { color: #a05721; background: #fff2df; }
+  .dropdown-icon.violet { color: var(--primary-dark); background: var(--tint); }
+  .enter-system { margin-left: auto; color: var(--primary-dark); white-space: nowrap; font-size: var(--text-detail); }
+  .dropdown-section-label { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .65rem; color: var(--light); font-size: var(--text-detail); }
+  .system-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .25rem; }
+  .tool-aux { margin-left: auto; }
+  .tool-aux .plain { color: var(--muted); }
+  .rail { grid-area: 3 / 1; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .rail-heading { display: flex; align-items: center; justify-content: space-between; min-height: 2.65rem; padding: 0 .75rem; }
+  .rail-heading h2 { font-size: .9rem; }
+  .rail-heading span { font-size: var(--text-detail); color: var(--primary-dark); background: var(--tint); padding: .06rem .4rem; border-radius: 2rem; }
+  .step-list { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .35rem; list-style: none; margin: .95rem 0 0; padding: 0 .72rem .8rem; overflow: hidden auto; }
+  .step { display: flex; align-items: flex-start; gap: .42rem; width: 100%; text-align: left; border: 1px solid transparent; border-radius: .55rem; background: transparent; padding: .43rem .45rem; color: var(--ink); }
+  .step:hover { background: #f6f5fb; }
+  .step[aria-current="step"] { color: var(--primary-dark); background: var(--tint); border-color: #e7dfff; }
+  .step-index { display: grid; place-items: center; flex: none; width: 1.02rem; height: 1.02rem; margin-top: .12rem; border-radius: 50%; background: #edf0f7; color: #55647c; font-size: .68rem; font-weight: 600; }
+  .step[aria-current="step"] .step-index { color: #fff; background: var(--primary); }
+  .step.is-done:not([aria-current]) .step-index { color: #197855; background: #e0f6ea; }
+  .step-copy { min-width: 0; }
+  .step b, .step small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step b { font-size: var(--text-body); font-weight: 600; }
+  .step small { color: var(--muted); font-size: var(--text-detail); }
+  .rail-foot { margin-top: auto; border-top: 1px solid var(--line); background: #f9fafd; padding: .75rem; color: var(--muted); font-size: var(--text-detail); }
+  .rail-foot p + p { margin-top: .2rem; color: var(--light); }
+  .ready-dot { display: inline-block; vertical-align: .08em; width: .48rem; height: .48rem; margin-right: .4rem; border-radius: 50%; background: #0c9a70; }
+  .progress { height: .32rem; margin: 0 .75rem; background: #edf0f6; border-radius: 2rem; overflow: hidden; flex: none; }
+  .progress span { display: block; height: 100%; width: 25%; border-radius: inherit; background: var(--primary); transition: width .2s; }
+  .workspace { grid-area: 3 / 2; overflow: auto; min-width: 0; padding: 1.2rem 1.65rem 2rem; }
+  .workspace-inner { max-width: 56.3rem; margin-inline: auto; }
+  .workspace-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
+  .workspace-title { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+  .category { font-size: var(--text-detail); color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: .35rem; padding: .1rem .42rem; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 2px #20233806; }
+  .card.is-current { outline: 2px solid #cec3ff; outline-offset: -2px; }
+  .card + .card { margin-top: 1.1rem; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem; min-height: 2.7rem; padding: .45rem 1rem; border-bottom: 1px solid #f0f1f5; }
+  .card-caption { color: var(--light); font-size: var(--text-detail); }
+  .card-caption.count { padding: .1rem .45rem; border-radius: 2rem; background: #f1f3f8; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--text-body); }
+  th, td { padding: .35rem .58rem; height: 2.88rem; text-align: left; border-bottom: 1px solid #eff0f5; vertical-align: middle; }
+  th { height: 2.1rem; font-weight: 500; color: var(--muted); background: #f8f9fc; font-size: var(--text-detail); }
+  th:first-child, td:first-child { padding-left: 1rem; }
+  th:last-child, td:last-child { padding-right: 1rem; }
+  td.file-size, td.modified { color: var(--muted); font: var(--text-detail)/1.45 ui-monospace, monospace; }
+  tbody tr:hover { background: #fafaff; }
+  th:first-child { border-radius: .35rem 0 0 0; }
+  th:last-child { border-radius: 0 .35rem 0 0; }
+  th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+  .file-name { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+  .filename { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font-weight: 500; }
+  .filename:hover { color: var(--primary-dark); }
+  .file-icon { display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: .38rem; background: #4b586d; color: #fff; font-size: .59rem; font-weight: 700; }
+  .file-icon.xls { background: #098962; font-size: .83rem; }
+  .file-icon.doc { background: #245de0; font-size: .83rem; }
+  .file-icon.work { background: var(--primary); font-size: .83rem; }
+  .badge { flex: none; background: #edf4fe; color: #42659a; border-radius: .25rem; padding: .09rem .35rem; font-size: .68rem; white-space: nowrap; }
+  .action-set { display: inline-flex; align-items: center; gap: .15rem; }
+  .action-set > :not(:first-child) { border-left-color: var(--line); border-radius: 0; padding-left: .35rem; }
+  .empty { color: var(--muted); text-align: center !important; }
+  .drop-wrap { background: #fafbfe; padding: .8rem; }
+  .drop-area { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-height: 2.55rem; padding: .4rem .55rem; border: 1px dashed var(--line-strong); border-radius: .5rem; background: transparent; color: var(--muted); font-size: var(--text-ui); }
+  .drop-area:hover, .drop-area.dragging { background: var(--tint); border-color: var(--primary); color: var(--primary-dark); }
+  .task { grid-area: 3 / 3; min-height: 0; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+  .task.is-hidden { display: none; }
+  .app.wide .workspace { grid-column-end: 4; }
+  .task.is-floating { position: fixed; inset: 7rem 1.5rem auto auto; width: min(32rem, calc(100vw - 3rem)); height: min(43rem, calc(100dvh - 8.5rem)); border: 1px solid var(--line); border-radius: .8rem; box-shadow: 0 .6rem 3rem #20203527; z-index: 4; overflow: hidden; }
+  .task.is-floating .task-head { cursor: grab; touch-action: none; }
+  .task.is-floating .task-head.dragging { cursor: grabbing; }
+  .task-head { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .43rem .75rem; border-bottom: 1px solid #f0f1f5; }
+  .task-head h2 { display: flex; align-items: center; gap: .45rem; font-size: .91rem; }
+  .task-head h2::before { content: ""; height: 1.05rem; width: .32rem; background: var(--primary); border-radius: .5rem; flex: none; }
+  .task-head .plain { color: var(--muted); }
+  .task-head .inline { gap: .12rem; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fbfbfd; padding-inline: .5rem; }
+  .tab { color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: .45rem .1rem .37rem; white-space: nowrap; font-size: var(--text-ui); }
+  .tab:hover { color: var(--primary-dark); }
+  .tab[aria-selected="true"] { color: var(--primary-dark); border-bottom-color: var(--primary); font-weight: 600; }
+  .task-body { flex: 1; min-height: 0; overflow: auto; padding: 1.02rem; font-size: var(--text-body); line-height: 1.64; }
+  .task-body h2 { font-size: 1.03rem; margin-bottom: .88rem; line-height: 1.4; }
+  .task-body h3 { margin-bottom: .26rem; font-size: .87rem; }
+  .task-body section + section { margin-top: .8rem; }
+  .task-body p, .task-body li { color: #546073; }
+  .task-body ol, .task-body ul { margin: 0; padding-left: 1.2rem; }
+  .task-body li + li { margin-top: .32rem; }
+  .task-body code { font-size: .88em; background: #f0f2f8; padding: .06em .24em; border-radius: .22rem; overflow-wrap: anywhere; }
+  .task-body mark { color: #9c5809; background: #fff4dc; }
+  .guide-card { padding: .65rem; border: 1px solid var(--line); border-radius: .55rem; }
+  .guide-card.strong { background: #f9f7ff; border-color: #eae5fb; }
+  .guide-card.strong h3 { color: var(--primary-dark); }
+  .guide-card.neutral { background: #f8f9fc; }
+  .guide-steps { border-left: 2px solid #e6deff; padding-left: .75rem; }
+  .task-footer { display: flex; align-items: center; gap: .35rem; padding: .58rem .75rem; border-top: 1px solid var(--line); }
+  .task-footer .primary { margin-left: auto; }
+  .toast { position: fixed; z-index: 6; left: 50%; bottom: 1.5rem; transform: translateX(-50%); max-width: calc(100vw - 2rem); background: #282636; color: #fff; padding: .65rem 1rem; border-radius: .5rem; box-shadow: 0 .25rem 1rem #2826362b; }
+  dialog { width: min(43rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); border: 1px solid var(--line); border-radius: .75rem; padding: 0; color: var(--ink); box-shadow: 0 .6rem 3rem #20203528; }
+  dialog::backdrop { background: #22213354; }
+  .dialog-head, .dialog-foot { display: flex; align-items: center; gap: .6rem; padding: .95rem 1.2rem; }
+  .dialog-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .dialog-content { padding: 1.15rem 1.2rem; overflow-wrap: anywhere; }
+  .dialog-content pre { margin: .75rem 0 0; max-height: 38vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem; border-radius: .45rem; background: var(--page); font: .86rem/1.65 ui-monospace, monospace; }
+  .dialog-foot { justify-content: flex-end; border-top: 1px solid var(--line); }
+  .dialog-content label { display: grid; gap: .45rem; margin-top: .75rem; }
+  .dialog-content input { width: 100%; border: 1px solid var(--line-strong); border-radius: .4rem; padding: .55rem; }
+  @media (max-width: 1000px) {
+    .crumb-context, .tool-aux { display: none; }
+    .app { grid-template-columns: 12rem minmax(0, 1fr) 20rem; }
+  }
+  @media (max-width: 870px) {
+    .file-size, .size-col { display: none; }
+    .modified, .modified-col { display: none; }
+    .workspace { padding-inline: .95rem; }
+  }
+  @media (max-width: 760px) {
+    :root { font-size: 13px; --text-ui: .89rem; --text-detail: .82rem; --text-body: .94rem; }
+    .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+    .topbar { flex-wrap: wrap; justify-content: flex-start; }
+    .top-left { width: 100%; }
+    .top-actions { flex-wrap: wrap; }
+    .rail { border-right: 0; border-bottom: 1px solid var(--line); order: 1; }
+    .rail-heading { min-height: 2.75rem; }
+    .step-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .step { flex-direction: column; align-items: center; padding: .38rem .12rem; text-align: center; gap: .15rem; }
+    .step small, .rail-foot { display: none; }
+    .tools { flex-wrap: wrap; gap: .65rem; padding: .65rem .9rem; }
+    .workspace { overflow: visible; padding: 1rem .85rem; order: 2; }
+    .workspace-head { flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    .task { border-left: 0; border-top: 1px solid var(--line); order: 3; }
+    .task-body { overflow: visible; }
+    .task.is-floating .task-body { overflow: auto; }
+    .drop-area { text-align: center; }
+    .sim-dropdown .dropdown-panel { left: auto; right: 0; }
+  }
+  @media (max-width: 540px) {
+    .tool-caption, .badge { display: none; }
+    .tools .tool-group { padding-left: 0; border-left: 0; }
+    .sim-dropdown .dropdown-panel { left: 0; right: auto; }
+    th:first-child, td:first-child, th:last-child, td:last-child { padding-inline: .55rem; }
+    .task.is-floating { top: auto; bottom: .6rem; right: .6rem; width: calc(100vw - 1.2rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="m7 4-4 4 4 4M3 8h10"/></symbol>
+  <symbol id="i-home" viewBox="0 0 16 16"><path d="m2 7 6-5 6 5v6H2zM6 13V9h4v4"/></symbol>
+  <symbol id="i-time" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.25"/><path d="M8 6.5V9l1.5 1M6.5 1.25h3"/></symbol>
+  <symbol id="i-full" viewBox="0 0 16 16"><path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13.3 6A5.7 5.7 0 1 0 13 11M13.5 2.5V6H10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></symbol>
+  <symbol id="i-float" viewBox="0 0 16 16"><path d="M9 3h4v4m0-4L7 9M6 5H3v8h8v-3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 10v3h10v-3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+  <symbol id="i-server" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="4" rx="1"/><rect x="2.5" y="9" width="11" height="4" rx="1"/><path d="M5 5h.2M5 11h.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="m2 2 12 6-12 6 2-6-2-6zm2 6h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zm5 0v3h3M6 8h4m-4 3h4"/></symbol>
+</svg>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="plain" type="button" data-action="exit"><svg class="icon"><use href="#i-back"/></svg>返回</button>
+      <button class="plain top-home" type="button" data-action="exit"><svg class="icon"><use href="#i-home"/></svg>首页</button>
+      <nav class="crumbs" aria-label="当前位置">
+        <span class="crumb-sep crumb-context">/</span><span class="crumb-context">案例仿真</span><span class="crumb-sep crumb-context">/</span>
+        <span class="crumb-context">交通运输行业 · 合同管理</span><span class="crumb-sep crumb-context">/</span>
+        <strong>标书与合同要素抽取智能体开发</strong>
+      </nav>
+      <span class="status" id="status">进行中</span>
+    </div>
+    <div class="top-actions">
+      <div class="timer" id="timer"><svg class="icon"><use href="#i-time"/></svg><span>倒计时</span><strong id="clock">45:50</strong></div>
+      <button class="button subtle" type="button" data-action="toggle-task" aria-controls="task" aria-expanded="true"><svg class="icon"><use href="#i-doc"/></svg>题目小窗</button>
+      <button class="button" type="button" data-action="exit">退出实训</button>
+      <button class="button" id="fullscreen" type="button" data-action="fullscreen"><svg class="icon"><use href="#i-full"/></svg><span>进入全屏</span></button>
+      <button class="button" type="button" data-action="reset"><svg class="icon"><use href="#i-refresh"/></svg>重置实训</button>
+      <button class="button primary" id="submit" type="button" data-action="submit"><svg class="icon"><use href="#i-send"/></svg>提交实训</button>
+    </div>
+  </header>
+
+  <section class="tools" aria-label="实训工具">
+    <div class="dropdown">
+      <button class="button primary" id="create-trigger" type="button" data-action="dropdown" aria-controls="create-menu" aria-expanded="false"><svg class="icon"><use href="#i-plus"/></svg>新建智能体<svg class="icon"><use href="#i-chevron"/></svg></button>
+      <div class="dropdown-panel create-panel" id="create-menu" aria-label="新建作品" hidden>
+        <button class="dropdown-item" type="button" data-action="create"><span class="dropdown-icon violet">AI</span><span><b>新建智能体</b><small>配置合同要素抽取智能体</small></span></button>
+        <button class="dropdown-item" type="button" data-action="create-sheet"><span class="dropdown-icon green">S</span><span><b>新建多维表格</b><small>建立合同要素结构化台账</small></span></button>
+        <button class="dropdown-item" type="button" data-action="create-doc"><span class="dropdown-icon">W</span><span><b>新建空白文档</b><small>撰写人工复核说明</small></span></button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <span class="tool-caption">AI 应用</span>
+      <div class="tool-row">
+        <button class="button pill selected" type="button" data-action="studio"><span class="tool-logo" aria-hidden="true">C</span>Comate Studio<span class="recommended">推荐</span></button>
+        <button class="button pill" type="button" data-action="desktop"><span class="tool-logo alt" aria-hidden="true">C</span>comate系统</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <span class="tool-caption">仿真环境</span>
+      <div class="dropdown sim-dropdown">
+        <button class="button sim-trigger" id="sim-trigger" type="button" data-action="dropdown" aria-controls="sim-menu" aria-expanded="false"><svg class="icon"><use href="#i-server"/></svg>仿真系统<span class="tool-count">10+</span><svg class="icon"><use href="#i-chevron"/></svg></button>
+        <div class="dropdown-panel" id="sim-menu" aria-label="仿真系统列表" hidden>
+          <div class="dropdown-heading"><span>当前任务关联系统</span><small>交通运输·合同</small></div>
+          <button class="dropdown-item featured" type="button" data-action="systems" data-system="合同管理系统"><span class="dropdown-icon" aria-hidden="true">合</span><span><b>合同管理系统</b><small>支持模拟文档抽取与字段核对</small></span><span class="enter-system">进入 →</span></button>
+          <p class="dropdown-section-label">其他行业通用仿真系统</p>
+          <div class="system-grid">
+            <button class="dropdown-item" type="button" data-action="systems" data-system="绩效系统"><span class="dropdown-icon" aria-hidden="true">绩</span>绩效系统</button>
+            <button class="dropdown-item" type="button" data-action="systems" data-system="招聘系统"><span class="dropdown-icon orange" aria-hidden="true">招</span>招聘系统</button>
+            <button class="dropdown-item" type="button" data-action="systems" data-system="OA 系统"><span class="dropdown-icon green" aria-hidden="true">OA</span>OA 系统</button>
+            <button class="dropdown-item" type="button" data-action="systems" data-system="CRM 系统"><span class="dropdown-icon violet" aria-hidden="true">C</span>CRM 系统</button>
+            <button class="dropdown-item" type="button" data-action="systems" data-system="财务系统"><span class="dropdown-icon orange" aria-hidden="true">财</span>财务系统</button>
+            <button class="dropdown-item" type="button" data-action="systems" data-system="ERP 系统"><span class="dropdown-icon violet" aria-hidden="true">E</span>ERP 系统</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="inline tool-aux">
+      <button class="plain" type="button" data-action="feedback">意见反馈</button>
+      <button class="plain" type="button" data-action="help">使用帮助</button>
+    </div>
+  </section>
+
+  <aside class="rail" aria-label="实训流程">
+    <div class="rail-heading"><h2>实训流程</h2><span id="step-count">2/4</span></div>
+    <div class="progress" id="progress" role="progressbar" aria-label="当前步骤" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2"><span></span></div>
+    <ol class="step-list">
+      <li><button class="step" type="button" data-step="0"><span class="step-index" aria-hidden="true">1</span><span class="step-copy"><b>阅读题目</b><small>了解任务背景与目标</small></span></button></li>
+      <li><button class="step" type="button" data-step="1" aria-current="step"><span class="step-index" aria-hidden="true">2</span><span class="step-copy"><b>实训要求</b><small>确认交付物与考核标准</small></span></button></li>
+      <li><button class="step" type="button" data-step="2"><span class="step-index" aria-hidden="true">3</span><span class="step-copy"><b>实训步骤</b><small>按操作指引完成实训</small></span></button></li>
+      <li><button class="step" type="button" data-step="3"><span class="step-index" aria-hidden="true">4</span><span class="step-copy"><b>作品提交</b><small>核对文件并提交作品</small></span></button></li>
+    </ol>
+    <div class="rail-foot"><p><span class="ready-dot"></span>本地演示环境已就绪</p><p>作品保留在当前页面</p></div>
+  </aside>
+
+  <main class="workspace">
+    <div class="workspace-inner">
+    <div class="workspace-head">
+      <div class="workspace-title"><h1>素材与作品</h1><span class="category">交通运输行业 · 合同管理</span></div>
+      <div class="inline">
+        <button class="button" type="button" data-action="refresh"><svg class="icon"><use href="#i-refresh"/></svg>刷新</button>
+        <button class="button" type="button" data-action="toggle-task" aria-controls="task" aria-expanded="true"><svg class="icon"><use href="#i-menu"/></svg>实训说明</button>
+      </div>
+    </div>
+    <section class="card" aria-labelledby="materials-title">
+      <div class="card-head"><div class="inline"><h2 id="materials-title">素材文件</h2><span class="card-caption" id="materials-count"></span></div><button class="link" type="button" data-action="download-all">全部下载</button></div>
+      <div class="table-wrap">
+        <table aria-labelledby="materials-title">
+          <colgroup><col><col class="size-col" style="width:11%"><col class="modified-col" style="width:15%"><col style="width:8.5rem"></colgroup>
+          <thead><tr><th scope="col">文件名</th><th scope="col" class="file-size">大小</th><th scope="col" class="modified">修改时间</th><th scope="col">操作</th></tr></thead>
+          <tbody id="materials"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="works-card" aria-labelledby="works-title">
+      <div class="card-head">
+        <div class="inline"><h2 id="works-title">我的作品</h2><span class="card-caption count" id="works-count"></span></div>
+        <div class="inline">
+          <button class="button" type="button" data-action="upload"><svg class="icon"><use href="#i-upload"/></svg>上传文件</button>
+          <button class="button subtle" type="button" data-action="import"><svg class="icon"><use href="#i-download"/></svg>从 Comate Studio 导入</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-labelledby="works-title">
+          <colgroup><col><col class="size-col" style="width:11%"><col class="modified-col" style="width:17%"><col style="width:9rem"></colgroup>
+          <thead><tr><th scope="col">名称</th><th scope="col" class="file-size">大小</th><th scope="col" class="modified">修改时间</th><th scope="col">操作</th></tr></thead>
+          <tbody id="works"></tbody>
+        </table>
+      </div>
+      <div class="drop-wrap"><button class="drop-area" id="drop-area" type="button" data-action="upload"><svg class="icon"><use href="#i-upload"/></svg><span>拖动文件至此或点击添加实训交付物（支持 .xlsx / .docx / .json / 智能体包）</span></button></div>
+      <input id="upload" type="file" multiple hidden>
+    </section>
+    </div>
+  </main>
+
+  <aside class="task" id="task" aria-labelledby="task-title">
+    <div class="task-head"><h2 id="task-title">题目任务说明</h2><div class="inline"><button class="plain" type="button" data-action="float" aria-pressed="false"><svg class="icon"><use href="#i-float"/></svg><span>浮窗</span></button><button class="plain" type="button" data-action="close-task" aria-label="收起题目任务说明"><svg class="icon"><use href="#i-close"/></svg></button></div></div>
+    <div class="tabs" role="tablist" aria-label="实训说明">
+      <button class="tab" id="tab-0" role="tab" type="button" aria-controls="tab-panel" aria-selected="false" tabindex="-1" data-tab="0">阅读题目</button>
+      <button class="tab" id="tab-1" role="tab" type="button" aria-controls="tab-panel" aria-selected="true" data-tab="1">实训要求</button>
+      <button class="tab" id="tab-2" role="tab" type="button" aria-controls="tab-panel" aria-selected="false" tabindex="-1" data-tab="2">实训步骤</button>
+    </div>
+    <div class="task-body" id="tab-panel" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+      <h2>标书与合同要素抽取智能体开发</h2>
+      <section class="guide-card neutral"><h3>任务背景</h3><p>在交通运输采购文件中，对关键条款要点进行结构化提炼与提取。对缺失或不一致的内容进行标注，不自动补全。</p></section>
+      <section><h3>实训环境</h3><p>模拟文件抽取和字段核对工作台。</p></section>
+      <section><h3>开始之前</h3><ol><li>先确认自己要解决的问题，打开「素材文件」查看已有信息和对应材料。</li><li>记录其他核心评价与要求，对素材中给出的条件进行确认，不随意补全未知信息。</li><li>核对交付内容，配合「实训步骤」从素材出发完成作品。</li></ol></section>
+    </div>
+    <footer class="task-footer">
+      <button class="button" id="prev" type="button" data-action="prev" disabled>上一步</button>
+      <button class="button" id="next" type="button" data-action="next">下一步</button>
+      <button class="button primary" id="complete" type="button" data-action="complete"><svg class="icon"><use href="#i-check"/></svg><span>完成本步</span></button>
+    </footer>
+  </aside>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog" id="dialog-form">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="plain" type="button" data-action="close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content" id="dialog-content"></div>
+    <div class="dialog-foot"><button class="button" type="button" data-action="close">关闭</button><button class="button primary" id="dialog-confirm" type="submit" hidden>确定</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const clockStart = 45 * 60 + 50;
+  let deadline = Date.now() + clockStart * 1000;
+  let clockValue = clockStart;
+  let current = 1, submitted = false, dock = 'inline', lastOpenDock = 'inline', openDropdown, toastTimer, confirmAction;
+  const completed = new Set();
+  const dialog = $('#dialog');
+  const initialPanel = $('#tab-panel').innerHTML;
+  const title = '标书与合同要素抽取智能体开发';
+  const taskContent = [
+    initialPanel,
+    `<h2>交付物与考核标准</h2>
+    <section class="guide-card strong"><h3>1. 核心智能体作品（必交）</h3><p>在 Comate Studio 配置可解析标书和合同的抽取智能体，再导入「我的作品」。</p></section>
+    <section class="guide-card"><h3>2. 结构化抽取结果台账（必交）</h3><p>按 <code>初始化数据.json</code> 输出项目编号、甲方名称、中标金额、履约期限及违约责任条款。</p></section>
+    <section><h3>评分红线（防幻觉规则）</h3><ul><li>标书与合同金额不一致时，保留两处出处并标记 <mark>[待人工复核]</mark>。</li><li>缺项标「待确认」，不得留空或编造。</li></ul></section>`,
+    `<h2>标准操作指引</h2><div class="guide-steps">
+    <section><h3>步骤一：解析 Schema 与素材</h3><p>预览 API 文档与初始化数据，明确输入材料和输出字段。</p></section>
+    <section><h3>步骤二：编排要素抽取智能体</h3><p>在 Comate Studio 配置字段规则，并使用标书和合同样例验证原文定位。</p></section>
+    <section><h3>步骤三：仿真系统交叉核验</h3><p>打开「仿真系统 → 合同管理系统」查看样例，核对采购金额及其他冲突项。</p></section>
+    <section><h3>步骤四：导入作品并提交</h3><p>添加智能体配置及结构化台账，确认无误后提交实训。</p></section></div>`,
+    `<h2>作品提交</h2><section><h3>提交前核对</h3><p>确认「我的作品」已包含抽取结果，且缺失、冲突字段和原文出处均有标注。</p></section>
+    <section><h3>提交方式</h3><p>可以上传本地文件，或使用「从 Comate Studio 导入」添加本地导出文件。确认后点击「提交实训」。</p></section>`
+  ];
+
+  // Store-mode ZIP for the two small Office samples (no runtime dependencies).
+  function zip(parts, type) {
+    const enc = new TextEncoder();
+    const locals = [], entries = [];
+    let offset = 0, centralSize = 0;
+    for (const [path, text] of Object.entries(parts)) {
+      const name = enc.encode(path), bytes = typeof text === 'string' ? enc.encode(text) : text;
+      let crc = -1;
+      for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+      crc = ~crc;
+      const local = new DataView(new ArrayBuffer(30));
+      const entry = new DataView(new ArrayBuffer(46));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true); local.setUint16(12, 0x5d8f, true);
+      local.setUint32(14, crc, true); local.setUint32(18, bytes.length, true); local.setUint32(22, bytes.length, true); local.setUint16(26, name.length, true);
+      entry.setUint32(0, 0x02014b50, true); entry.setUint16(4, 20, true); entry.setUint16(6, 20, true); entry.setUint16(8, 0x0800, true); entry.setUint16(14, 0x5d8f, true);
+      entry.setUint32(16, crc, true); entry.setUint32(20, bytes.length, true); entry.setUint32(24, bytes.length, true); entry.setUint16(28, name.length, true);
+      entry.setUint32(42, offset, true);
+      locals.push(local.buffer, name, bytes); entries.push(entry.buffer, name);
+      offset += 30 + name.length + bytes.length; centralSize += 46 + name.length;
+    }
+    const end = new DataView(new ArrayBuffer(22)), count = Object.keys(parts).length;
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, count, true); end.setUint16(10, count, true);
+    end.setUint32(12, centralSize, true); end.setUint32(16, offset, true);
+    return new Blob([...locals, ...entries, end.buffer], { type });
+  }
+  const docNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006';
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>';
+  const rels = (target, kind) => `${xml}<Relationships xmlns="${packageNS}/relationships"><Relationship Id="rId1" Type="${docNS}/${kind}" Target="${target}"/></Relationships>`;
+  const types = (files) => `${xml}<Types xmlns="${packageNS}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${Object.entries(files).map(([path, type]) => `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`).join('')}</Types>`;
+  const x = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fields = ['项目编号', '甲方名称', '中标金额', '履约期限', '违约责任条款'];
+  const sheetRows = [['条款', '采购标书内容'], ['第 1.1 条', '项目编号：JT-2026-015；甲方：示例交通运输中心。'], ['第 3.2 条', '服务期限为 12 个月，自合同签订之日起计算。'], ['第 5.1 条', '中标金额为人民币 120 万元。']];
+  const docLines = ['合同条款片段', '第 1 条：项目编号为 JT-2026-015，甲方为示例交通运输中心。', '第 4 条：履约期限为 10 个月。', '第 5 条：合同金额为人民币 118 万元。'];
+  const sheetNS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const spreadsheet = (rows, sheetName) => zip({
+    '[Content_Types].xml': types({'xl/workbook.xml': 'spreadsheetml.sheet.main', 'xl/worksheets/sheet1.xml': 'spreadsheetml.worksheet'}),
+    '_rels/.rels': rels('xl/workbook.xml', 'officeDocument'),
+    'xl/_rels/workbook.xml.rels': rels('worksheets/sheet1.xml', 'worksheet'),
+    'xl/workbook.xml': `${xml}<workbook xmlns="${sheetNS}" xmlns:r="${docNS}"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/worksheets/sheet1.xml': `${xml}<worksheet xmlns="${sheetNS}"><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="58" customWidth="1"/><col min="3" max="3" width="36" customWidth="1"/></cols><sheetData>${rows.map((row, i) => `<row r="${i + 1}">${row.map((cell, j) => `<c r="${String.fromCharCode(65 + j)}${i + 1}" t="inlineStr"><is><t>${x(cell)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`
+  }, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  const wordDocument = (lines) => zip({
+    '[Content_Types].xml': types({'word/document.xml': 'wordprocessingml.document.main'}),
+    '_rels/.rels': rels('word/document.xml', 'officeDocument'),
+    'word/document.xml': `${xml}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${lines.map((line) => `<w:p><w:r><w:t>${x(line)}</w:t></w:r></w:p>`).join('')}</w:body></w:document>`
+  }, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  const apiText = '# 标书与合同要素抽取 API 文档\n\nPOST /extract（接口示例，不连接服务）\n\n输入：文件名、文档原文、目标字段。\n输出：字段名、字段值、文件名、原文章节、核对状态。\n\n缺失时返回「待确认」；内容不一致时返回「待人工复核」，并保留各自的原文出处。';
+  const seed = JSON.stringify({ project: '交通运输服务采购', fields, reviewStatuses: ['已提取', '待确认', '待人工复核'] }, null, 2);
+  const textFile = (text, type = 'text/plain') => new Blob([text], { type: `${type};charset=utf-8` });
+  const asText = (rows) => rows.map((row) => row.join('  ·  ')).join('\n');
+  const materials = [
+    { name: '采购标书片段.xlsx', icon: 'S', tone: 'xls', blob: spreadsheet(sheetRows, '采购标书'), preview: asText(sheetRows), modified: '2026-12-15 14:20' },
+    { name: '合同条款片段.docx', icon: 'W', tone: 'doc', blob: wordDocument(docLines), preview: docLines.join('\n\n'), modified: '2026-12-15 14:22' },
+    { name: 'API文档.md', icon: 'MD', blob: textFile(apiText, 'text/markdown'), preview: apiText, modified: '2026-12-15 14:25' },
+    { name: '初始化数据.json', icon: 'JSON', blob: textFile(seed, 'application/json'), preview: seed, modified: '2026-12-15 14:28' }
+  ];
+  const safeName = (name, fallback) => name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '') || fallback;
+  const agent = (name, modified, badge = '专业技能') => {
+    const content = JSON.stringify({ name, description: title, fields, output: ['字段值', '原文出处', '核对状态'] }, null, 2);
+    return { name, icon: 'AI', tone: 'work', badge, modified, preview: content, blob: textFile(content, 'application/json'), downloadName: `${safeName(name, '智能体')}.json`, editableAgent: true };
+  };
+  const ledgerHeader = ['字段', '抽取值', '原文出处', '核对状态'];
+  const ledger = (name, modified, rows) => ({
+    name: `${safeName(name.replace(/\.xlsx$/i, ''), '抽取台账')}.xlsx`, icon: 'S', tone: 'xls', badge: '结构化结果',
+    blob: spreadsheet(rows, '要素抽取结果'), preview: asText(rows), modified
+  });
+  const sampleWorks = () => [
+    agent('标书合同要素抽取智能体_v1.2', '2026-12-15 16:18', 'Comate 同步'),
+    agent('教学平台专家（智能体）', '2026-12-15 16:10'),
+    ledger('合同关键要素抽取结果_3.xlsx', '2026-12-15 16:19', [ledgerHeader,
+      ['项目编号', 'JT-2026-015', '标书 1.1 / 合同 1', '已提取'],
+      ['甲方名称', '示例交通运输中心', '标书 1.1 / 合同 1', '已提取'],
+      ['中标金额', '120 万元 / 118 万元', '标书 5.1 / 合同 5', '待人工复核'],
+      ['履约期限', '12 个月 / 10 个月', '标书 3.2 / 合同 4', '待人工复核'],
+      ['违约责任条款', '待确认', '两份样例均未提供', '待确认']])
+  ];
+  let works = sampleWorks();
+  const dateLabel = () => {
+    const d = new Date(), pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const bytesLabel = (n) => n >= 1048576 ? `${+(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${+(n / 1024).toFixed(1)} KB` : `${n} B`;
+  function notify(message) {
+    const toast = $('#toast');
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+  }
+  function renderRows(items, selector, isWork) {
+    const body = $(selector);
+    body.replaceChildren();
+    if (!items.length) {
+      const cell = el('td', '还没有作品，可上传文件或将文件拖到下方。', 'empty');
+      cell.colSpan = 4;
+      const row = el('tr');
+      row.append(cell); body.append(row);
+    }
+    items.forEach((item, index) => {
+      const row = el('tr'), name = el('td'), label = el('div', undefined, 'file-name');
+      const buildAction = (text, action, className) => {
+        const button = el('button', text, className);
+        button.type = 'button';
+        button.dataset.action = action;
+        button.dataset.collection = isWork ? 'work' : 'material';
+        button.dataset.index = index;
+        return button;
+      };
+      const icon = el('span', item.icon, `file-icon ${item.tone || ''}`);
+      icon.setAttribute('aria-hidden', 'true');
+      label.append(icon, buildAction(item.name, 'preview', 'filename'));
+      label.title = item.name;
+      if (item.badge) label.append(el('span', item.badge, 'badge'));
+      name.append(label);
+      const actions = el('td'), set = el('div', undefined, 'action-set');
+      const options = isWork
+        ? [['查看', 'preview'], ['编辑', 'edit'], ['删除', 'delete']]
+        : [['预览', 'preview'], ['下载', 'download']];
+      for (const [text, action] of options) {
+        const tone = action === 'delete' ? 'danger' : action === 'preview' ? '' : 'secondary';
+        const button = buildAction(text, action, `link ${tone}`);
+        button.setAttribute('aria-label', `${text} ${item.name}`);
+        button.disabled = isWork && submitted && (action === 'edit' || action === 'delete');
+        set.append(button);
+      }
+      actions.append(set);
+      row.append(name, el('td', bytesLabel(item.blob.size), 'file-size'), el('td', item.modified, 'modified'), actions);
+      body.append(row);
+    });
+  }
+  const renderWorks = () => {
+    renderRows(works, '#works', true);
+    $('#works-count').textContent = `${works.length} 项交付物`;
+  };
+  function closeDropdown(restoreFocus = false) {
+    if (!openDropdown) return;
+    const { trigger, panel } = openDropdown;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    openDropdown = undefined;
+    if (restoreFocus) trigger.focus();
+  }
+  function toggleDropdown(trigger) {
+    const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+    closeDropdown();
+    if (wasOpen) return;
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+    panel.hidden = false;
+    const viewport = document.documentElement.clientWidth;
+    panel.style.maxWidth = `${viewport - 16}px`;
+    panel.style.right = 'auto';
+    const anchor = trigger.parentElement.getBoundingClientRect().left;
+    const left = Math.max(8, Math.min(anchor, viewport - panel.offsetWidth - 8));
+    panel.style.left = `${left - anchor}px`;
+    trigger.setAttribute('aria-expanded', 'true');
+    openDropdown = { trigger, panel };
+    if (trigger.matches(':focus-visible')) panel.querySelector('button').focus();
+  }
+  function setDock(mode) {
+    dock = mode;
+    const task = $('#task');
+    task.classList.toggle('is-hidden', mode === 'hidden');
+    task.classList.toggle('is-floating', mode === 'float');
+    $('#app').classList.toggle('wide', mode !== 'inline');
+    if (mode !== 'hidden') lastOpenDock = mode;
+    if (mode === 'inline') task.removeAttribute('style');
+    $$('[data-action="toggle-task"]').forEach((button) => {
+      button.setAttribute('aria-expanded', String(mode !== 'hidden'));
+      if (button.closest('.topbar')) button.classList.toggle('subtle', mode !== 'hidden');
+    });
+    $('[data-action="float"]').setAttribute('aria-pressed', String(mode === 'float'));
+    $('[data-action="float"] span').textContent = mode === 'float' ? '停靠' : '浮窗';
+  }
+  const task = $('#task'), taskHead = $('.task-head');
+  let drag;
+  taskHead.addEventListener('pointerdown', (event) => {
+    if (dock !== 'float' || event.button !== 0 || event.target.closest('button')) return;
+    const rect = task.getBoundingClientRect();
+    drag = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
+    taskHead.setPointerCapture(event.pointerId);
+    taskHead.classList.add('dragging');
+    event.preventDefault();
+  });
+  taskHead.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const left = Math.max(0, Math.min(event.clientX - drag.x, document.documentElement.clientWidth - task.offsetWidth));
+    const top = Math.max(0, Math.min(event.clientY - drag.y, window.innerHeight - task.offsetHeight));
+    Object.assign(task.style, { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto' });
+  });
+  taskHead.addEventListener('lostpointercapture', () => { drag = undefined; taskHead.classList.remove('dragging'); });
+  addEventListener('resize', () => { task.removeAttribute('style'); closeDropdown(); });
+  function showStep(index, reveal = true) {
+    current = Math.max(0, Math.min(3, index));
+    if (reveal && dock === 'hidden') setDock(lastOpenDock);
+    $$('.step').forEach((step, i) => {
+      if (i === current) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+      step.classList.toggle('is-done', completed.has(i));
+      step.querySelector('.step-index').textContent = completed.has(i) ? '✓' : i + 1;
+    });
+    $('#works-card').classList.toggle('is-current', current === 3);
+    $('#step-count').textContent = `${current + 1}/4`;
+    $('#progress').setAttribute('aria-valuenow', current + 1);
+    $('#progress span').style.width = `${(current + 1) * 25}%`;
+    $('.tabs').hidden = current === 3;
+    $$('.tab').forEach((tab, i) => {
+      const selected = i === current;
+      tab.tabIndex = selected ? 0 : -1;
+      tab.setAttribute('aria-selected', String(selected));
+    });
+    const panel = $('#tab-panel');
+    panel.innerHTML = taskContent[current];
+    panel.scrollTop = 0;
+    panel.setAttribute('role', current === 3 ? 'region' : 'tabpanel');
+    panel.setAttribute('aria-labelledby', current === 3 ? 'task-title' : `tab-${current}`);
+    $('#prev').disabled = current === 0;
+    $('#next').disabled = current === 3;
+    $('#complete span').textContent = current === 3 ? '提交实训' : '完成本步';
+    $('#complete').disabled = submitted && current === 3;
+  }
+  function tick() {
+    if (!submitted) clockValue = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    const pad = (n) => String(n).padStart(2, '0');
+    $('#clock').textContent = `${pad(Math.floor(clockValue / 60))}:${pad(clockValue % 60)}`;
+    $('#timer').classList.toggle('urgent', clockValue < 300);
+  }
+  function showDialog(heading, content, options = {}) {
+    $('#dialog-title').textContent = heading;
+    const body = $('#dialog-content');
+    body.replaceChildren(typeof content === 'string' ? el('p', content) : content);
+    const action = $('#dialog-confirm');
+    action.hidden = !options.confirm;
+    action.textContent = options.label || '确定';
+    confirmAction = options.confirm;
+    dialog.showModal();
+  }
+  function editName(heading, value, onSave) {
+    const node = el('div');
+    const label = el('label', '作品名称');
+    const input = el('input');
+    input.required = true;
+    input.maxLength = 100;
+    input.value = value;
+    input.autofocus = true;
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    label.append(input); node.append(label);
+    showDialog(heading, node, { label: '保存', confirm: () => {
+      const name = input.value.trim();
+      if (!name) {
+        input.setCustomValidity('请输入作品名称');
+        input.reportValidity();
+        return false;
+      }
+      onSave(name);
+    } });
+  }
+  function download(item) {
+    const url = URL.createObjectURL(item.blob);
+    const link = el('a');
+    link.href = url; link.download = item.downloadName || item.name;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function downloadMaterials() {
+    try {
+      const entries = await Promise.all(materials.map(async ({ name, blob }) => [name, new Uint8Array(await blob.arrayBuffer())]));
+      download({ name: '实训素材.zip', blob: zip(Object.fromEntries(entries), 'application/zip') });
+    } catch { notify('素材打包失败，请尝试逐个下载。'); }
+  }
+  async function preview(item) {
+    const node = el('div');
+    node.append(el('p', `${bytesLabel(item.blob.size)} · ${item.modified}`));
+    let text = item.preview;
+    if (text === undefined && (/^text\//.test(item.blob.type) || /\.(txt|csv|tsv|md|json|xml|ya?ml|log)$/i.test(item.name))) {
+      try { text = await item.blob.slice(0, 64 * 1024).text(); }
+      catch { text = '读取失败，请下载后查看。'; }
+      if (item.blob.size > 64 * 1024) text += '\n\n… 仅显示前 64 KB，请下载查看完整文件。';
+    }
+    if (dialog.open) return;
+    if (text !== undefined) node.append(el('pre', text));
+    else node.append(el('p', '该文件类型不支持在线预览，可下载后在本地打开。'));
+    showDialog(item.name, node, { label: '下载', confirm: () => download(item) });
+  }
+  function addFiles(files, imported = false) {
+    if (!files.length || submitted) return;
+    const items = Array.from(files, (file) => {
+      const [icon, tone] = /\.xlsx$/i.test(file.name) ? ['S', 'xls'] : /\.docx$/i.test(file.name) ? ['W', 'doc'] : imported ? ['AI', 'work'] : ['文件', ''];
+      return { name: file.name, icon, tone, badge: imported ? 'Comate 导入' : '', blob: file, modified: dateLabel() };
+    });
+    works.push(...items);
+    renderWorks();
+    notify(`已添加 ${items.length} 个文件`);
+  }
+  function createWork(label, initialName, makeWork) {
+    if (submitted) return;
+    editName(label, initialName, (name) => {
+      works.push(makeWork(name, dateLabel()));
+      renderWorks();
+      notify('已创建本地作品');
+    });
+  }
+  function chooseFiles(imported = false) {
+    if (submitted) return;
+    $('#upload').dataset.imported = String(imported);
+    $('#upload').click();
+  }
+  function setSubmitted(value) {
+    if (value) tick();
+    submitted = value;
+    const status = $('#status');
+    status.textContent = value ? '已提交' : '进行中';
+    status.classList.toggle('done', value);
+    $$('#create-trigger, [data-action="create"], [data-action="create-sheet"], [data-action="create-doc"], [data-action="upload"], [data-action="import"], #submit').forEach((button) => { button.disabled = value; });
+  }
+  function submit() {
+    if (submitted) return;
+    if (!works.length) { notify('请先添加一份作品。'); return; }
+    showDialog('提交实训', `当前共有 ${works.length} 份作品。确认后，本次实训的作品列表将锁定。`, { label: '确认提交', confirm: () => {
+      setSubmitted(true);
+      completed.add(3); renderWorks(); showStep(3); notify('已提交实训（本地演示）');
+    } });
+  }
+  const actions = {
+    close: () => dialog.close(),
+    float: () => setDock(dock === 'float' ? 'inline' : 'float'),
+    'toggle-task': () => {
+      const reopening = dock === 'hidden';
+      setDock(reopening ? lastOpenDock : 'hidden');
+      if (reopening && dock === 'inline' && matchMedia('(max-width: 760px)').matches) task.scrollIntoView();
+    },
+    'close-task': () => {
+      setDock('hidden');
+      $('.topbar [data-action="toggle-task"]').focus();
+    },
+    dropdown: toggleDropdown,
+    prev: () => showStep(current - 1),
+    next: () => showStep(current + 1),
+    complete: () => {
+      if (current === 3) { submit(); return; }
+      completed.add(current); showStep(current + 1);
+    },
+    submit,
+    refresh: () => { renderRows(materials, '#materials', false); renderWorks(); notify('素材与作品列表已刷新'); },
+    'download-all': downloadMaterials,
+    upload: () => chooseFiles(),
+    import: () => showDialog('从 Comate Studio 导入', '请先在 Comate Studio 导出作品，再选择已保存到本地的文件。', { label: '选择文件', confirm: () => chooseFiles(true) }),
+    create: () => createWork('新建智能体', '', agent),
+    'create-sheet': () => createWork('新建多维表格', '合同要素抽取台账', (name, modified) => ledger(name, modified, [ledgerHeader, ...fields.map((field) => [field, '', '', ''])])),
+    'create-doc': () => createWork('新建空白文档', '人工复核说明', (name, modified) => ({
+      name: `${safeName(name.replace(/\.docx$/i, ''), '人工复核说明')}.docx`, icon: 'W', tone: 'doc', modified, blob: wordDocument(['']), preview: '空白文档，可下载后在本地编辑。'
+    })),
+    studio: () => showDialog('Comate Studio', '此独立页面未连接 Comate Studio。可新建本地样例，或导入从 Studio 导出的作品。'),
+    desktop: () => showDialog('comate 系统', '此独立页面未接入 comate 系统。本页可预览素材和上传作品。'),
+    systems: (button) => {
+      const name = button.dataset.system;
+      if (name !== '合同管理系统') { showDialog(name, '当前实训仅提供合同管理系统的本地样例，未接入该系统。'); return; }
+      const node = el('div');
+      node.append(el('p', '以下是可在素材文件中核对的合同样例。'), el('pre', '项目编号：JT-2026-015\n标书中标金额：120 万元（第 5.1 条）\n合同金额：118 万元（第 5 条）\n核对状态：待人工复核'));
+      showDialog(name, node);
+    },
+    feedback: () => showDialog('意见反馈', '此独立页面未接入反馈渠道。'),
+    help: () => showDialog('使用帮助', '先在右侧查看任务，再预览或下载素材。作品可通过上传、拖放或本地导入添加。数据仅保留在当前页面，刷新浏览器前请下载需保留的作品。'),
+    exit: () => showDialog('退出实训', '此页面是独立演示，没有外部首页。关闭页面前，请先下载需要保留的作品。'),
+    reset: () => showDialog('重置实训', '重置将清除本页新增的作品和步骤进度，并重新开始倒计时。', { label: '确认重置', confirm: () => {
+      works = sampleWorks(); completed.clear(); deadline = Date.now() + clockStart * 1000;
+      setSubmitted(false); renderWorks(); showStep(0); tick(); notify('实训已重置');
+    } }),
+    fullscreen: async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { notify('当前浏览器不支持进入全屏'); }
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    $('#fullscreen span').textContent = document.fullscreenElement ? '退出全屏' : '进入全屏';
+  });
+  $('#dialog-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (confirmAction?.() !== false) dialog.close();
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (openDropdown && button !== openDropdown.trigger && !openDropdown.panel.contains(event.target)) closeDropdown();
+    if (!button || button.disabled) return;
+    const { action, collection, index, step, tab } = button.dataset;
+    if (step !== undefined || tab !== undefined) {
+      showStep(Number(step ?? tab));
+      if (step === '3') $('#works-card').scrollIntoView({ block: 'nearest' });
+      else if (step !== undefined && dock === 'inline' && matchMedia('(max-width: 760px)').matches) task.scrollIntoView();
+      return;
+    }
+    if (collection) {
+      const item = (collection === 'work' ? works : materials)[Number(index)];
+      if (!item) return;
+      if (action === 'preview') preview(item);
+      else if (action === 'download') download(item);
+      else if (action === 'edit' && !submitted) editName('编辑作品名称', item.name, (name) => {
+        if (item.editableAgent) Object.assign(item, agent(name, dateLabel(), item.badge));
+        else Object.assign(item, { name, modified: dateLabel() });
+        renderWorks(); notify('已保存作品名称');
+      });
+      else if (action === 'delete' && !submitted) showDialog('删除作品', `确认删除「${item.name}」？`, { label: '删除', confirm: () => {
+        works = works.filter((work) => work !== item); renderWorks(); notify('作品已删除');
+      } });
+      return;
+    }
+    if (action && Object.hasOwn(actions, action)) {
+      if (openDropdown?.panel.contains(button)) closeDropdown(true);
+      actions[action](button);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openDropdown) { event.preventDefault(); closeDropdown(true); }
+  });
+  document.addEventListener('focusin', (event) => {
+    if (openDropdown && event.target !== openDropdown.trigger && !openDropdown.panel.contains(event.target)) closeDropdown();
+  });
+  $('.tabs').addEventListener('keydown', (event) => {
+    const next = { ArrowLeft: (current + 2) % 3, ArrowRight: (current + 1) % 3, Home: 0, End: 2 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    showStep(next); $(`#tab-${next}`).focus();
+  });
+  $('#upload').addEventListener('change', (event) => {
+    addFiles(event.target.files, event.target.dataset.imported === 'true');
+    event.target.value = '';
+  });
+  const drop = $('#drop-area');
+  drop.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = submitted ? 'none' : 'copy';
+    drop.classList.toggle('dragging', !submitted);
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('dragging'));
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault(); drop.classList.remove('dragging'); addFiles(event.dataTransfer.files);
+  });
+  document.addEventListener('dragover', (event) => {
+    if (Array.from(event.dataTransfer.types).includes('Files')) event.preventDefault();
+  });
+  document.addEventListener('drop', (event) => {
+    if (event.dataTransfer.files.length) event.preventDefault();
+  });
+  renderRows(materials, '#materials', false);
+  $('#materials-count').textContent = `共 ${materials.length} 份实训基准资料`;
+  renderWorks();
+  showStep(current, false);
+  tick();
+  setInterval(tick, 250);
+})();
+</script>
+</body>
+</html>

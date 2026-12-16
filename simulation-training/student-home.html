@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPS 教学平台 - 学生端首页</title>
+  <link rel="stylesheet" href="teacher-platform-shared.css">
+  <style>
+    .sidebar-logo .logo-ext {
+      margin-left: auto;
+      color: #bfbfbf;
+      display: inline-flex;
+    }
+    .sidebar-profile-avatar.is-photo {
+      background: #ffe7d6;
+      overflow: hidden;
+      border: none;
+      box-shadow: none;
+    }
+    .sidebar-profile-avatar.is-photo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-user-brief .role-inline {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 0 5px;
+      margin-left: 4px;
+      border-radius: 4px;
+      background: #e6f4ff;
+      color: #1677ff;
+      border: 1px solid #91caff;
+      vertical-align: 1px;
+    }
+
+    .main-content { padding: 16px 16px 24px 20px; }
+    .right-panel {
+      width: 312px;
+      flex-shrink: 0;
+      padding: 16px 16px 24px 0;
+      overflow-y: auto;
+    }
+
+    .home-banner {
+      height: 148px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: linear-gradient(100deg, #d7ecff 0%, #eef6ff 42%, #c9e4ff 100%);
+    }
+    .home-banner svg { width: 100%; height: 100%; display: block; }
+
+    .section-card { padding: 14px 16px 16px; margin-bottom: 16px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-header h3 { font-size: 15px; font-weight: 600; color: #1f1f1f; }
+    .section-header .more { font-size: 13px; color: #8c8c8c; text-decoration: none; }
+    .section-header .more:hover { color: #1677ff; }
+
+    .todo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .todo-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 86px;
+      padding: 12px 12px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid transparent;
+    }
+    .todo-card:hover { border-color: #91caff; }
+    .todo-card.video { background: linear-gradient(180deg, #f3f7ff 0%, #eef3ff 100%); }
+    .todo-card.video.alt { background: linear-gradient(180deg, #f4f3ff 0%, #eef0ff 100%); }
+    .todo-card.quiz { background: linear-gradient(180deg, #f7f5ff 0%, #f3f0ff 100%); }
+    .todo-card.simulation { background: #f7f4ff; }
+    .todo-card.simulation:hover { border-color: #b69af2; }
+    .todo-type {
+      font-size: 12px;
+      line-height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      color: #1677ff;
+      background: #e6f4ff;
+    }
+    .todo-card.quiz .todo-type { color: #722ed1; background: #f9f0ff; }
+    .todo-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #262626;
+      line-height: 1.35;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .todo-course { font-size: 12px; color: #8c8c8c; }
+
+    .home-middle {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+    }
+    .home-middle .section-card { margin-bottom: 0; }
+
+    .exam-row, .notice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .exam-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #e6fffb;
+      color: #13c2c2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .exam-title { font-size: 14px; font-weight: 600; color: #262626; margin-bottom: 4px; }
+    .exam-meta { font-size: 12px; color: #8c8c8c; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag-ondemand {
+      font-size: 12px;
+      color: #13c2c2;
+      background: #e6fffb;
+      border-radius: 4px;
+      padding: 0 6px;
+      line-height: 20px;
+    }
+
+    .notice-list { display: flex; flex-direction: column; gap: 14px; }
+    .notice-tag {
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 12px;
+      line-height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      color: #fa8c16;
+      background: #fff7e6;
+    }
+    .notice-title {
+      font-size: 13px;
+      color: #262626;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .notice-meta { margin-top: 4px; font-size: 12px; color: #bfbfbf; }
+    .todo-card.simulation .todo-type { color: #531dab; background: #f0e6ff; }
+    .notice-item.simulation > span:last-child { min-width: 0; }
+    .notice-item.simulation:hover .notice-title { color: #1677ff; }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .case-card {
+      position: relative;
+      height: 132px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: block;
+      color: #fff;
+      text-decoration: none;
+    }
+    .case-card .cap {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+    }
+    .case-card strong { display: block; font-size: 14px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .case-card span { display: block; font-size: 12px; opacity: .92; }
+    .case-chat { background: linear-gradient(160deg, #7ec8ff, #3d8dff 55%, #6aa7ff); }
+    .case-read { background: linear-gradient(160deg, #ffe7a3, #f0b429 40%, #7dbe6a); }
+    .case-ai { background: linear-gradient(160deg, #5dcaa5, #1f9d78 60%, #0e7a63); }
+    .case-team { background: linear-gradient(160deg, #8eb6e8, #3d6eab 50%, #1e3a5f); }
+
+    .panel-block { padding: 14px 14px 12px; }
+    .panel-block h3 { font-size: 15px; font-weight: 600; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 8px;
+    }
+    .stat {
+      padding: 12px 4px 10px;
+      text-align: center;
+    }
+    .stat b { font-size: 20px; font-weight: 600; color: #262626; }
+    .stat em { font-style: normal; font-size: 12px; font-weight: 400; color: #8c8c8c; margin-left: 2px; }
+    .stat .label { margin-top: 4px; font-size: 12px; color: #8c8c8c; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .info-i {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1px solid #d9d9d9; color: #bfbfbf;
+      font-size: 10px; line-height: 12px; text-align: center;
+      cursor: help;
+    }
+    .recent-list { display: flex; flex-direction: column; gap: 12px; }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .recent-thumb {
+      width: 72px;
+      height: 40px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .recent-thumb svg { width: 100%; height: 100%; display: block; }
+    .recent-item strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #262626;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-item span { font-size: 12px; color: #bfbfbf; }
+    .recent-item div { min-width: 0; }
+
+    .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .exp-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 12px 8px 10px;
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      background: #fff;
+    }
+    .exp-item:hover { border-color: #91caff; }
+    .exp-ico { width: 36px; height: 36px; }
+    .exp-item strong { font-size: 13px; font-weight: 600; color: #262626; }
+    .exp-item span { font-size: 11px; color: #bfbfbf; line-height: 1.35; }
+
+    @media (max-width: 1200px) {
+      .todo-grid { grid-template-columns: repeat(4, minmax(128px, 1fr)); overflow-x: auto; }
+      .cases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-middle { grid-template-columns: 1fr; }
+      .right-panel { width: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#1677FF"/>
+          <path d="M8 10h12v2H8v-2zm0 4h8v2H8v-2zm0 4h10v2H8v-2z" fill="#fff"/>
+        </svg>
+        WPS 教学平台
+        <span class="logo-ext" title="新窗口" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3.5H3.5V12.5H12.5V10"/><path d="M8.5 3.5H12.5V7.5"/><path d="M12.2 3.8 7.5 8.5"/></svg>
+        </span>
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-item active" href="student-home.html">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2L2 7v9h5v-5h4v5h5V7L9 2z"/></svg>
+          首页
+        </a>
+        <a class="nav-item" href="student-my-courses.html">
+          <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>
+          我的课程
+        </a>
+      </nav>
+      <div class="sidebar-footer-area">
+        <a class="switch-student" href="student-simulation-list.html?from=teacher">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3H5a2 2 0 0 0-2 2v6"/><path d="M5 13h6a2 2 0 0 0 2-2V5"/><path d="M6 8h6M10 6l2 2-2 2"/></svg>
+          切换到教师端
+        </a>
+        <div class="sidebar-user-wrap">
+          <div class="sidebar-user-trigger">
+            <div class="sidebar-profile-avatar is-photo" aria-hidden="true">
+              <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#f3d2b8"/><circle cx="18" cy="15" r="6" fill="#e8b89a"/><path d="M6 32c1.5-6 6-9 12-9s10.5 3 12 9" fill="#f7e1cf"/><path d="M10 14c1-4 4-7 8-7 5 0 8 3 8 7-2 1-4-2-8-2s-6 3-8 2z" fill="#3a2a24"/></svg>
+            </div>
+            <div class="sidebar-user-brief">
+              <span class="sidebar-user-name">演示学员<span class="role-inline">学生</span></span>
+              <span class="sidebar-user-school">示例教学机构</span>
+            </div>
+            <span class="sidebar-user-more">···</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <main class="main-content">
+        <section class="home-banner" aria-label="首页横幅">
+          <svg viewBox="0 0 960 148" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+              <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+            </defs>
+            <rect width="960" height="148" fill="#e7f3ff"/>
+            <ellipse cx="250" cy="150" rx="220" ry="40" fill="#d4e9ff"/>
+            <g transform="translate(620 18)">
+              <path d="M70 20 130 50 70 80 10 50Z" fill="#bfdbfe"/>
+              <path d="M70 20 130 50 70 50Z" fill="#93c5fd"/>
+              <path d="M130 50 70 80 70 110 130 80Z" fill="url(#g2)"/>
+              <path d="M10 50 70 80 70 110 10 80Z" fill="url(#g1)"/>
+              <rect x="150" y="8" width="54" height="54" rx="8" fill="#3b82f6" transform="rotate(18 177 35)"/>
+              <rect x="168" y="36" width="36" height="36" rx="6" fill="#60a5fa" opacity=".85"/>
+            </g>
+            <circle cx="560" cy="74" r="46" fill="none" stroke="#3b82f6" stroke-width="14"/>
+            <circle cx="560" cy="74" r="22" fill="none" stroke="#93c5fd" stroke-width="8"/>
+          </svg>
+        </section>
+
+        <section class="card section-card">
+          <div class="section-header">
+            <h3>待完成任务 (5)</h3>
+            <a class="more" href="student-course-study.html?course=cs">更多</a>
+          </div>
+          <div class="todo-grid">
+            <a class="todo-card video" href="student-course-study.html?course=cs">
+              <span class="todo-type">视频</span>
+              <span class="todo-title">计算机网络基础.mp4</span>
+              <span class="todo-course">计算机应用基础</span>
+            </a>
+            <a class="todo-card video alt" href="student-course-study.html?course=cs">
+              <span class="todo-type">视频</span>
+              <span class="todo-title">信息与编码.mp4</span>
+              <span class="todo-course">计算机应用基础</span>
+            </a>
+            <a class="todo-card video" href="student-course-study.html?course=cs" data-simulation-task-slot>
+              <span class="todo-type">视频</span>
+              <span class="todo-title">计算机的诞生与发展.mp4</span>
+              <span class="todo-course">计算机应用基础</span>
+            </a>
+            <a class="todo-card quiz" href="student-course-study.html?course=cs">
+              <span class="todo-type">测验</span>
+              <span class="todo-title">计算机基础-小节测验</span>
+              <span class="todo-course">计算机应用基础</span>
+            </a>
+          </div>
+        </section>
+
+        <div class="home-middle">
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>最近考试 (1)</h3>
+              <a class="more" href="student-course-study.html?course=cs&tab=exam">更多</a>
+            </div>
+            <a class="exam-row" href="student-course-study.html?course=cs&tab=exam">
+              <span class="exam-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+              </span>
+              <span>
+                <span class="exam-title">遇到随考的操作</span>
+                <span class="exam-meta"><span>12月14日00:00</span><span>计算机应用基础</span><span class="tag-ondemand">随到随考</span></span>
+              </span>
+            </a>
+          </section>
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>通知公告</h3>
+              <a class="more" href="notice-announcement-drawer.html">更多</a>
+            </div>
+            <div class="notice-list">
+              <a class="notice-item" href="notice-announcement-drawer.html">
+                <span class="notice-tag">任务通知</span>
+                <span>
+                  <span class="notice-title">你有一个新的考试任务《遇到随考的操作》，请准时参加…</span>
+                  <span class="notice-meta">任务通知　2026-12-14 14:00:00　计算机应用基础</span>
+                </span>
+              </a>
+              <a class="notice-item" href="notice-announcement-drawer.html">
+                <span class="notice-tag">任务通知</span>
+                <span>
+                  <span class="notice-title">演示学员 老师下发了一个《试题分数验证给分》学习任务，请及时进行学习哦～</span>
+                  <span class="notice-meta">任务通知　2026-11-20 10:58:31　演示学员</span>
+                </span>
+              </a>
+              <a class="notice-item" href="notice-announcement-drawer.html">
+                <span class="notice-tag">任务通知</span>
+                <span>
+                  <span class="notice-title">演示学员 老师下发了一个《计算机的工作原理-小节测验》学习任务，请及时进行…</span>
+                  <span class="notice-meta">任务通知　2026-11-18 11:37:09　演示学员</span>
+                </span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <section class="card section-card" style="margin-top:16px">
+          <div class="section-header">
+            <h3>优秀案例</h3>
+            <a class="more" href="student-my-courses.html">更多</a>
+          </div>
+          <div class="cases-grid">
+            <a class="case-card case-chat" href="student-my-courses.html?course=ai" aria-label="案例">
+              <svg viewBox="0 0 240 132" width="100%" height="100%" aria-hidden="true"><rect width="240" height="132" fill="none"/><rect x="28" y="36" width="78" height="48" rx="12" fill="#fff" opacity=".9"/><rect x="118" y="52" width="86" height="40" rx="12" fill="#dbeafe"/><circle cx="48" cy="58" r="6" fill="#93c5fd"/><circle cx="66" cy="58" r="6" fill="#60a5fa"/><circle cx="84" cy="58" r="6" fill="#3b82f6"/></svg>
+            </a>
+            <a class="case-card case-read" href="student-my-courses.html?course=ai">
+              <svg viewBox="0 0 240 132" width="100%" height="100%" aria-hidden="true"><circle cx="168" cy="28" r="16" fill="#fff3bf"/><rect x="78" y="48" width="70" height="46" rx="6" fill="#f4e1b5"/><circle cx="112" cy="42" r="14" fill="#f6d7b0"/><path d="M96 56c8 10 24 10 32 0" fill="#2457a6"/><rect x="96" y="78" width="36" height="22" rx="2" fill="#fff"/></svg>
+              <span class="cap"><strong>人工智能通识课程</strong><span>课程理论与综合实践</span></span>
+            </a>
+            <a class="case-card case-ai" href="student-my-courses.html?course=ai">
+              <span class="cap"><strong>人工智能通识课程</strong><span>课程理论与综合实践</span></span>
+            </a>
+            <a class="case-card case-team" href="student-my-courses.html">
+              <svg viewBox="0 0 240 132" width="100%" height="100%" aria-hidden="true"><rect x="18" y="78" width="204" height="36" fill="#16324f"/><circle cx="70" cy="62" r="14" fill="#f3d2b8"/><circle cx="108" cy="56" r="16" fill="#e8b89a"/><circle cx="148" cy="60" r="14" fill="#f3d2b8"/><rect x="58" y="74" width="24" height="28" fill="#1d4ed8"/><rect x="94" y="70" width="28" height="32" fill="#0f172a"/><rect x="136" y="74" width="24" height="28" fill="#334155"/></svg>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right-panel">
+        <section class="card panel-block">
+          <h3>我的数据</h3>
+          <div class="stats-grid">
+            <div class="stat"><b>3</b><em>门</em><div class="label">我的课程</div></div>
+            <div class="stat"><b>0</b><em>h 0 min</em><div class="label">本周学习时长 <span class="info-i" title="统计本周一至今天的学习时长">i</span></div></div>
+            <div class="stat"><b>5</b><em>项</em><div class="label">待完成任务</div></div>
+            <div class="stat"><b>0</b><em>个</em><div class="label">获得证书</div></div>
+          </div>
+        </section>
+        <section class="card panel-block">
+          <div class="section-header">
+            <h3>最近访问课程</h3>
+            <a class="more" href="student-my-courses.html">更多</a>
+          </div>
+          <div class="recent-list">
+            <a class="recent-item" href="student-course-study.html?course=cs">
+              <span class="recent-thumb" aria-hidden="true"><svg viewBox="0 0 72 40"><rect width="72" height="40" fill="#7eb6ff"/><rect x="8" y="8" width="28" height="18" rx="2" fill="#fff"/><circle cx="52" cy="20" r="8" fill="#ffd591"/></svg></span>
+              <div><strong>计算机应用基础</strong><span>学习进度0% · 3小时前</span></div>
+            </a>
+            <a class="recent-item" href="student-course-study.html?course=kos">
+              <span class="recent-thumb" aria-hidden="true"><svg viewBox="0 0 72 40"><rect width="72" height="40" fill="#4c6fff"/><text x="8" y="24" fill="#fff" font-size="9" font-family="Microsoft YaHei, sans-serif">金山办公</text></svg></span>
+              <div><strong>金山办公的第一堂课</strong><span>学习进度0% · 1天前</span></div>
+            </a>
+            <a class="recent-item" href="student-course-study.html?course=ai">
+              <span class="recent-thumb" aria-hidden="true"><svg viewBox="0 0 72 40"><rect width="72" height="40" fill="#6d5efc"/><text x="8" y="24" fill="#fff" font-size="10" font-family="Microsoft YaHei, sans-serif">AI 通识</text></svg></span>
+              <div><strong>人工智能通识</strong><span>学习进度0% · 3天前</span></div>
+            </a>
+          </div>
+        </section>
+        <section class="card panel-block">
+          <div class="section-header"><h3>体验中心</h3></div>
+          <div class="exp-grid">
+            <a class="exp-item" href="index.html#scope">
+              <svg class="exp-ico" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#e6f4ff"/><rect x="8" y="10" width="20" height="12" rx="2" fill="none" stroke="#1677ff" stroke-width="1.6"/><path d="M12 26h12" stroke="#1677ff" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <strong>计算机一级</strong>
+              <span>全国计算机等级考试<br>一级WPS Office</span>
+            </a>
+            <a class="exp-item" href="index.html#scope">
+              <svg class="exp-ico" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#f6ffed"/><rect x="8" y="10" width="20" height="12" rx="2" fill="none" stroke="#52c41a" stroke-width="1.6"/><path d="M12 26h12" stroke="#52c41a" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <strong>计算机二级</strong>
+              <span>全国计算机等级考试<br>二级WPS Office</span>
+            </a>
+            <a class="exp-item" href="index.html#scope">
+              <svg class="exp-ico" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#f9f0ff"/><circle cx="18" cy="18" r="7" fill="none" stroke="#722ed1" stroke-width="1.6"/><path d="M18 12v6l4 2" stroke="#722ed1" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <strong>comate</strong>
+              <span>WPS AI 教学助手</span>
+            </a>
+            <a class="exp-item" href="index.html#scope">
+              <svg class="exp-ico" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#e6fffb"/><path d="M12 24V14h12v10M15 17h6" stroke="#13c2c2" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <strong>KOS认证</strong>
+              <span>WPS 办公技能认证</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <script src="student-simulation-cases.js"></script>
+  <script src="student-home-simulation.js"></script>
+</body>
+</html>
