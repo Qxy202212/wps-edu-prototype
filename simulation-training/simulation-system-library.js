@@ -16,10 +16,9 @@
     document.head.append(link);
   }
 
-  const jump = '<svg class="jump" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3.5H3.5v9h9V9M9 3.5h3.5V7m0-3.5L7 9"/></svg>';
   const ai = [
-    { name: 'Comate', href: 'https://comate.wps.cn/', desc: '访问 WPS Comate，了解 AI 助手、专家和技能。' },
-    { name: 'Comate Studio', href: 'https://comate.wps.cn/studio', desc: '进入开发工作台，搭建和调试智能体与应用。' }
+    { name: 'Comate', href: 'https://comate.wps.cn/', desc: '用 AI 助手、专家和技能协助处理日常办公任务。' },
+    { name: 'Comate Studio', href: 'https://comate.wps.cn/studio', desc: '搭建和调试面向办公场景的智能体与应用。' }
   ];
 
   function load(path, globalName) {
@@ -37,7 +36,7 @@
     const li = document.createElement('li');
     li.innerHTML = `<a class="edu-card edu-card--bordered system-card" target="_blank" rel="noopener noreferrer">
       <span class="system-mark" aria-hidden="true"></span>
-      <div class="system-copy"><h3></h3><p></p></div>${jump}</a>`;
+      <div class="system-copy"><h3></h3><p></p></div></a>`;
     const link = li.querySelector('a');
     link.href = resolve(href);
     link.setAttribute('aria-label', `${name}（新标签页打开）`);
@@ -61,7 +60,7 @@
     panel.innerHTML = `<div class="sim-library-content">
       <header class="page-heading">
         <div><h1 id="systemLibraryTitle" tabindex="-1">仿真系统库</h1><p>集中打开实训常用的 AI 应用和业务系统。</p></div>
-        <span class="open-note">${jump}系统卡片在新标签页打开</span>
+        <span class="open-note">系统卡片在新标签页打开</span>
       </header>
       <section class="group" aria-labelledby="aiHeading">
         <header class="section-heading"><h2 id="aiHeading">AI 应用</h2><p>进入 WPS Comate 应用及开发平台</p></header>
@@ -83,7 +82,7 @@
       const directory = window.TrainingSimulationSystems;
       const contract = window.WPSSimulationCase.getPracticeContent('contract-extraction');
       const cards = directory.forCase(contract).map(system =>
-        card({ ...system, href: directory.href(system.id), desc: system.nav.join(' · ') }));
+        card({ ...system, href: directory.href(system.id), desc: system.desc.split('。', 1)[0] + '。' }));
       panel.querySelector('#systems').append(...cards);
       status.hidden = true;
     }).catch(() => {
