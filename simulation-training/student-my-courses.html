@@ -309,7 +309,7 @@
         </a>
       </nav>
       <div class="sidebar-footer-area">
-        <a class="switch-student" href="student-simulation-list.html?from=teacher" style="text-decoration:none;color:inherit">
+        <a class="switch-student" href="teacher-home.html" style="text-decoration:none;color:inherit">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h8M4 10h8M2 4l2-2 2 2M10 12l2 2 2-2"/></svg>
           切换到教师端
         </a>
@@ -465,7 +465,8 @@
     document.getElementById('courseGrid').addEventListener('click', function (e) {
       var card = e.target.closest('.course-card');
       if (!card) return;
-      location.href = 'student-course-study.html?course=' + card.dataset.id;
+      var courseId = card.dataset.id;
+      location.href = courseId === 'cs' ? 'student-simulation-list.html' : 'student-course-study.html?course=' + courseId;
     });
 
     renderGrid();

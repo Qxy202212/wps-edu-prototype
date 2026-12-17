@@ -94,6 +94,7 @@
     .course-nav a svg { width: 16px; height: 16px; flex-shrink: 0; }
     .course-nav a.active { background: #e6f4ff; color: #1677ff; font-weight: 600; }
     .course-nav a:hover:not(.active) { background: #fafafa; }
+    .course-nav a[hidden] { display: none; }
 
     .main { flex: 1; min-width: 0; padding: 16px 20px 40px; }
     .page-title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
@@ -346,9 +347,7 @@
     var course = COURSES[courseKey];
     document.getElementById('courseName').textContent = course.name;
     document.title = '课程学习 - ' + course.name + ' · WPS 教学平台';
-    if (courseKey === 'cs') {
-      document.getElementById('simulationEntry').href = 'training-workspace.html?from=student&case=contract-extraction&back=case-list';
-    }
+    document.getElementById('simulationEntry').hidden = courseKey !== 'cs';
 
     var cover = document.getElementById('coverArt');
     if (course.tone !== 'cs') {
