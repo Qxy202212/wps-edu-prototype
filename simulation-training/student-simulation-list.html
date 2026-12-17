@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>仿真案例 - 计算机应用基础</title>
+  <script>
+    (() => {
+      // Older student pages used this bare URL for switching roles.
+      const params = new URLSearchParams(location.search);
+      if (params.get('from') === 'teacher' && [...params].length === 1) {
+        document.documentElement.hidden = true;
+        location.replace('teacher-home.html');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="assets/wps-theme.css">
   <link rel="stylesheet" href="student-course-cover.css">
   <style>
@@ -83,7 +93,7 @@
       <h1 class="bar-title">仿真案例</h1>
       <div class="teacher-links" id="teacherLinks" hidden>
         <a class="edu-btn edu-btn--text" id="caseManagement">案例管理</a>
-        <a class="edu-btn edu-btn--text switch-student" href="student-home.html">切换到学生端</a>
+        <a class="edu-btn edu-btn--text switch-student" href="student-home.html?v=role-home">切换到学生端</a>
       </div>
     </div>
   </header>
